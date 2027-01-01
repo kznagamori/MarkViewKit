@@ -17,7 +17,7 @@ import { applyScroll, holdUntil, releaseHold } from "./js/readpos.js";
 import { isOwnRef, ownFrontMatter } from "./js/refs.js";
 import { state } from "./js/state.js";
 import { S } from "./js/strings.js";
-import { imageUnit } from "./js/util.js";
+import { imageUnit, withoutTransitions } from "./js/util.js";
 
 const DIAGRAMS = ["mermaid", "plantuml", "wavedrom"];
 const MATH = ":is(.math-inline, .math-block):not([data-as-text])";
@@ -238,4 +238,9 @@ initMedia(markdown, { onDiagram, onImage });
 //             本文を組み込む。keepScroll が真なら、place（前の iframe の leave の戻り値）か、なければ今の位置を保つ。
 //             notify(type, event) は、通知のたびに別のタスクで呼ぶ。type は "error" か "complete"、event は id を除いた中身
 //   focus()   #viewer にフォーカスを移す
-window.markviewFrame = { leave, embed, focus: () => viewer.focus({ preventScroll: true }) };
+window.markviewFrame = {
+  leave,
+  // 色の変化を遅らせない。「動きを減らす」設定では、同期元の CSS が、すべての変化を1フレーム遅らせるためである
+  embed: (result, options) => withoutTransitions(() => embed(result, options)),
+  focus: () => viewer.focus({ preventScroll: true }),
+};

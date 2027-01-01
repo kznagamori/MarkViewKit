@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/cdproto/input"
 	"github.com/chromedp/cdproto/network"
 	cdppage "github.com/chromedp/cdproto/page"
@@ -127,6 +128,7 @@ type cdpParams struct {
 //	closeOthers                        この画面のほかの、開いた画面を閉じる
 //	eval     text                      画面で式を実行し、JSON にできる値を返す
 //	drop     x, y, path                ファイルをドラッグして落とす
+//	motion   text                      OS の「動きを減らす」設定を、reduce か no-preference にする
 func (p *page) cdp(raw json.RawMessage) (any, error) {
 	var a cdpParams
 	if err := json.Unmarshal(raw, &a); err != nil {
@@ -213,6 +215,13 @@ func (p *page) cdp(raw json.RawMessage) (any, error) {
 		p.rec.mu.Lock()
 		defer p.rec.mu.Unlock()
 		return append([]string{}, p.rec.dialogs...), nil
+	case "motion":
+		return nil, func() error {
+			_, err := chromedp.Call(p.ctx, emulation.SetEmulatedMedia, emulation.SetEmulatedMediaParams{
+				Features: []*emulation.MediaFeature{{Name: "prefers-reduced-motion", Value: a.Text}},
+			})
+			return err
+		}()
 	case "targets", "closeOthers":
 		return p.targets(a.Action == "closeOthers")
 	case "drop":

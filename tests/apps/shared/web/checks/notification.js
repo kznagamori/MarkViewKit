@@ -411,7 +411,9 @@ async function recordSwitch(t, request) {
   return { states, wait, final: look(t.area) };
 }
 
-check("T-123", "切り替わりの記録", { envs: ["chrome"] }, async (t) => {
+for (const motion of ["no-preference", "reduce"]) check("T-123", `切り替わりの記録（動きの設定 ${motion}）`, { envs: ["chrome"] }, async (t) => {
+  await t.cdp("motion", { text: motion });
+  t.need(matchMedia("(prefers-reduced-motion: reduce)").matches === (motion === "reduce"), "動きの設定が当たっている（対照）", motion);
   const settings = { ...OFF, theme: "dark" };
   const a = { source: "# 文書 A\n\nA の段落です。\n\n```js\nconst a = 1;\n```", settings };
   const b = { source: "# 文書 B\n\nB の段落です。\n\n- 項目", settings };
@@ -430,6 +432,11 @@ check("T-123", "切り替わりの記録", { envs: ["chrome"] }, async (t) => {
   await t.case("同じ iframe", async () => {
     const { states, final } = await recordSwitch(t, b);
     t.equal(states, [shownA, expected("文書 B", final)], "記録した画面の移り変わり");
+  });
+  await t.case("同じ iframe で Light に変える", async () => {
+    await t.draw(a);
+    const { states, final } = await recordSwitch(t, { ...b, settings: { ...settings, theme: "light" } });
+    t.equal(states, [shownA, { ...expected("文書 B", final), background: "#ffffff" }], "記録した画面の移り変わり");
   });
   await t.case("iframe の入れ替え", async () => {
     await t.draw(a);
