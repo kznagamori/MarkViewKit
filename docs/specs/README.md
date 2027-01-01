@@ -47,7 +47,7 @@ MarkViewKit のすべての仕様書の入口。質問への回答と、複数�
 
 ## テスト仕様書
 
-単体テスト仕様書とシステムテスト仕様書を作成済みである。E2E テスト仕様書は未作成である。
+単体テスト、システムテスト、E2E テストの3種類に分ける。それぞれの役割は[テスト仕様書の目次](testing/README.md#構成)で定める。
 
 | 文書 | 内容 | ID |
 | --- | --- | --- |
@@ -61,6 +61,9 @@ MarkViewKit のすべての仕様書の入口。質問への回答と、複数�
 | [testing/system-interaction.md](testing/system-interaction.md) | システムテスト（自動）: 通知、リンク、利用アプリの画面への影響、表示領域の変更 | T-119〜T-142、T-160〜T-162 |
 | [testing/system-platform.md](testing/system-platform.md) | システムテスト（自動）: 安全性、About API、取り込み、同期、描画時間 | T-143〜T-151 |
 | [testing/system-manual.md](testing/system-manual.md) | システムテスト（手動） | T-152〜T-159 |
+| [testing/e2e.md](testing/e2e.md) | E2E テストの指針、環境、共通の準備、要求との対応 | — |
+| [testing/e2e-auto.md](testing/e2e-auto.md) | E2E テスト（自動）: 文書を読む人の流れ、同期から取り込みまでの流れ | T-163〜T-171 |
+| [testing/e2e-manual.md](testing/e2e-manual.md) | E2E テスト（手動）: 本物の同期、新しいアプリへの組み込み、実際の操作での閲覧 | T-172〜T-174 |
 
 ## ID の規則
 
