@@ -12,6 +12,8 @@ export const state = {
   wavedromTheme: "default", // "default" | "mono"
   frontMatter: "hidden", // "hidden" | "table" | "source"
   lazy: { mermaid: false, katex: false, plantuml: false, wavedrom: false }, // 読み込み済みの部品
+  // mermaidlimit.js と frame.js が共有する（同期元にはない）。abort は今の依頼の打ち切りの合図、failure は最後に始めた図の失敗の種類
+  mermaidRun: { abort: new AbortController(), failure: "" }, // failure は "" | "timeout" | "load-failed"
 };
 
 // diagramLook は、図の見え方を決める設定を1つの文字列にする。計算は同期元と同じ。

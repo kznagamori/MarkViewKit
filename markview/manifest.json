@@ -66,7 +66,7 @@
     {
       "path": "assets/frame.js",
       "kind": "added",
-      "sha256": "3ddcb8d2debafef03edd28f8aedc50a95f0997d7d125d7c825228bd11c4600af"
+      "sha256": "6acf27de6ce6984e99c8c9cf6ff60fd3f07b0b6a0ccb184ab1a17188cf6ff2b9"
     },
     {
       "path": "assets/js/api.js",
@@ -173,7 +173,7 @@
     {
       "path": "assets/js/mermaidlimit.js",
       "kind": "added",
-      "sha256": "2fc13fe7e6cf3c2fc7ce4d468269dbfaf17509ac815480534258f5311cc72899"
+      "sha256": "a98a51c6e59aa88266602f66a55375a8ef68f0361f5dce98023cc76465ad34cb"
     },
     {
       "path": "assets/js/mermaidstyle.js",
@@ -227,7 +227,7 @@
       "path": "assets/js/state.js",
       "kind": "replaced",
       "source": "frontend/js/state.js",
-      "sha256": "3b28629a7801256b7d6e19547f5850679fa9a4901a8d454888bc7827eac8f584"
+      "sha256": "590b2e3953219abc3fd1d9c8a2b13737fd3d815e26553ea93e4aed0b825dd4e9"
     },
     {
       "path": "assets/js/status.js",

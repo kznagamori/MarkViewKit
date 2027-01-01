@@ -12,9 +12,9 @@ import { drawDiagrams, drawMath, startDrawing } from "./js/lazy.js";
 import { initLinkRing } from "./js/linkring.js";
 import { initMedia, numberImages, wrapImages } from "./js/media.js";
 import { applyPictureTheme } from "./js/picturetheme.js";
-import { isErrorDiagram } from "./js/pumlstyle.js";
+import { isErrorDiagram, usesTheme } from "./js/pumlstyle.js";
 import { applyScroll, holdUntil, releaseHold } from "./js/readpos.js";
-import { isOwnRef, ownFrontMatter } from "./js/refs.js";
+import { isOwnRef, ownFrontMatter, ownSource } from "./js/refs.js";
 import { state } from "./js/state.js";
 import { S } from "./js/strings.js";
 import { imageUnit, withoutTransitions } from "./js/util.js";
@@ -89,6 +89,8 @@ function onDiagram(block) {
 function diagramCode(block, kind, text) {
   if (block.dataset.pumlError === "include") return "render-failed";
   if (!state.lazy[kind]) return "load-failed";
+  if (kind === "mermaid") return state.mermaidRun.failure || "render-failed";
+  if (kind === "plantuml" && !window.PLANTUML_THEMES && usesTheme((ownSource(block) ?? "").split("\n"))) return "load-failed";
   return kind === "plantuml" && text === S.pumlFailed ? "timeout" : "render-failed";
 }
 
@@ -178,6 +180,7 @@ function leave() {
   current = null;
   queue = [];
   startDrawing(); // 残りの図を描かせない
+  state.mermaidRun.abort.abort(); // 描いている途中の Mermaid の図をやめる
   const held = releaseHold();
   return { scrollTop: viewer.scrollTop, ...(held && held.target) };
 }
@@ -188,6 +191,7 @@ function embed({ html, view }, { keepScroll, place, notify }) {
   const previous = place || own;
   const request = { notify, startedAt: performance.now(), imageLines: [], completed: false };
   current = request;
+  state.mermaidRun.abort = new AbortController();
   applySettings(view);
 
   markdown.innerHTML = html; // Render がサニタイズした HTML
