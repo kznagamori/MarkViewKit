@@ -3,6 +3,10 @@ paths:
   - "**/*_test.go"
   - "tests/**"
   - "internal/markviewtest/**"
+  - "internal/testenv/**"
+  - "internal/githubtest/**"
+  - "internal/moduletest/**"
+  - "internal/**/testdata/**"
   - "docs/specs/testing/**"
 ---
 
@@ -44,6 +48,14 @@ paths:
 - 検証用の文書と画像は `tests/testdata/` を直す。確認用アプリのフォルダーの写しと `tests/testdata/generated/` は、補助のプログラムが作るので直さない（D-06）。
 - 環境が足りない場合は、手元では理由を表示してスキップし、GitHub Actions では失敗にする（共通の関数で判断する）。OS ごとのテストは、スキップではなく、ファイル名やビルドの条件で分ける。
 - システムテストと E2E テストは、描画の終わりを完了の通知で待ち、通知に余分がないことも確かめる。E2E テストは画面の操作だけで行い、前の手順の状態を引き継ぐ。
+
+## テストの構成
+
+- 共通の処理を使う: 環境の不足とリポジトリの場所は `internal/testenv`、代わりの GitHub は `internal/githubtest`、タグを付けて `go get` する仮のモジュールは `internal/moduletest`。
+- `moduletest.CopyRepo` はコミット済みの内容（HEAD）を写す。これを使うテスト（取り込みなど）は、変更をコミットしてから実行する。
+- 画面の確認は `tests/apps/shared/web/checks/` に `check(id, 部分の名前, 条件, 関数)` で書き、Chrome と確認用アプリで共有する。`tests/browser/` には ID ごとのテスト関数を置く。
+- `tests/apptest/` はビルドタグ（`apps`、`perf`、`realsync`）で分ける。確認用アプリの組は、その組と OS で行うすべての ID の結果がそろわないと失敗する。
+- 手動テストを加えたら、`tests/manualsheet/kinds.go` の分類と優先度にも加える。
 
 ## テスト仕様を変えるとき
 

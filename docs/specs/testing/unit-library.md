@@ -261,6 +261,7 @@
 | --- | --- |
 | 4行の YAML の後、6行目に読めない画像と Mermaid のコードブロック（2通り） | 6 |
 | 4行の TOML の後、同じもの | 6 |
+| 4行の YAML の後、`<div class="front-matter-body">` の中の読めない画像（8行目）。本文に書かれた同じ名前のクラスを、Front Matter と取り違えない | 8 |
 | GitHub view がオンで、TOML の Front Matter の2行目に `title = "a $x$ ![i](none.png)"` がある | 数式も画像も 1 |
 | GitHub view がオンで、YAML の Front Matter に `title: a $x$` がある | 数式が 1 |
 
@@ -369,7 +370,7 @@ GitHub view がオフのときに、この画像を通知しないこと（D-24�
 | `base/` の外にある、`base/images/` へのリンク `link/` の下の `a.png`（`../link/a.png`）。書かれたパスだけで外に出るので、許可がなければリンクをたどらない | 枠、`outside-not-allowed` | 内容が一致する |
 | `base` と名前の先頭が同じ `base2/` の画像（`../base2/c.png`） | 枠、`outside-not-allowed` | 内容が一致する |
 
-`base/` 自体がリンクの場合も、その中の画像は許可なしで読み込む。Windows では、基準フォルダーと大文字、小文字が違う絶対パスも、中にあると判断する。
+`base/` 自体がリンクの場合も、その中の画像は許可なしで読み込む。Windows では、基準フォルダーと大文字、小文字が違う絶対パスも、中にあると判断する。ただし、Windows が別の名前として扱う文字（`s` と U+017F の `ſ`）は区別し、`base/` の隣にある `baſe/` の画像は、許可がなければ枠、`outside-not-allowed` になる。許可があれば内容が一致する。
 
 ### T-66 共有フォルダーのパスは、許可があっても読み込まない
 
@@ -420,6 +421,7 @@ Windows だけで行う。外の画像の許可を指定し、Markdown の画像
 | `x.png` → `y.png` → `x.png` | 10秒以内に終わり、枠、`image-unreadable` |
 | 256 個のリンクを順にたどると画像に着く | 枠、`image-unreadable` |
 | 255 個のリンクを順にたどると画像に着く | 内容が一致する |
+| ないフォルダーを 64,000 段重ねたパス `a/a/…/x.png`（リンクは使わない） | 10秒以内に終わり、枠、`image-unreadable` |
 | `s.png` → `\\localhost\C$\…\b.png`（Windows） | 枠、`shared-folder` |
 
 ### T-69 基準フォルダーが共有フォルダーの場合だけ、その中の画像を読み込む（Windows）

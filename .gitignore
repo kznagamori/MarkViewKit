@@ -32,3 +32,30 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# 同期の作業用フォルダー（D-09）
+/.mvksync/
+
+# Task の記録
+/.task/
+
+# テストの出力と、比較に使う同期元のソース（D-02、D-06）
+/tests/results/
+/tests/.upstream/
+
+# ビルドの前に補助のプログラムが写すか作る、検証用の文書と共通の部分（D-06）
+/tests/testdata/generated/
+/tests/apps/shared/docs/
+/tests/apps/wailsv3/shared/
+/tests/apps/wailsv2/shared/
+
+# ビルドの前に補助のプログラムが写すアイコンと、作るプロパティ（D-04、D-05）
+/tests/apps/shared/web/icon.png
+/tests/apps/wailsv3/appicon.png
+/tests/apps/wailsv3/icon.ico
+/tests/apps/wailsv3/*.syso
+/tests/apps/wailsv2/appicon.png
+/tests/apps/wailsv2/build/
+
+# 確認用アプリのビルドの出力
+/tests/apps/wailsv3/bin/

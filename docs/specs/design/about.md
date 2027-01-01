@@ -46,7 +46,7 @@ func ThirdPartyLicenses() string // THIRD-PARTY-LICENSES.txt の全文
   - `frontend/vendor/` の直下のファイルは `vendor.json` だけである。
   - 直下のフォルダーごとに、`bundledIn` のない項目がちょうど1件ある（`v1.2.0` では Mermaid、KaTeX、PlantUML、WaveDrom、JSON5）。
   - ライセンス文書（`LICENSE*`、`THIRD_PARTY_NOTICES`、`licenses/` の中）は、どれも `vendor.json` のどれかの項目から参照されている。
-  - `THIRD_PARTY_NOTICES` の節の見出しと、それを含むソフトウェアの `bundledIn` の項目が、過不足なく一致する。
+  - `THIRD_PARTY_NOTICES` のどの節にも、同じ名称の `bundledIn` の項目がある。反対に、文書として `THIRD_PARTY_NOTICES` を示すどの項目にも、同じ名称の節がある（`licenses/` の中の文書を示す部品には、節がなくてもよい）。
 - ライセンスの種類は、`LICENSE*`、`LICENCE*`、`COPYING*`、`ATTRIB*` と、`vendor.json` が示す文書から決める。`NOTICE*` と `PATENTS*` は、載せるだけで、種類の判定には使わない。`ATTRIB*` を使うのは、取り込んだほかのソフトウェアのライセンスが書かれているためである（`v1.2.0` の `regexp2` は `MIT AND BSD-3-Clause` になる）。判定は次の順に行う。
   1. 文書、または `THIRD_PARTY_NOTICES` の節に `SPDX-License-Identifier:` があれば、それを使う。
   2. なければ、行頭のコメントの記号、空白、大文字と小文字、引用符の違いをそろえ、著作権表示の行を除いてから、種類ごとの特徴となる文があるかで決める。BSD の条文の中の名前の部分は、どの名前でも認める。Apache-2.0 は、全文のない短い告知文でも認める。

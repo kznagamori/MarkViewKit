@@ -1,0 +1,17 @@
+/* page.css — 同期元の画面を、表示領域と同じ条件にする（system-rendering.md の T-106「条件をそろえる方法」）。
+   ここで変えるのは、画面の部品、操作部品、操作部品のための余白だけにする。 */
+
+/* 画面の部品を除き、#viewer を画面の全体に広げる */
+#app { grid-template-rows: minmax(0, 1fr) !important; }
+#toolbar, #statusbar, #pane-filetree, #pane-outline, .resizer { display: none !important; }
+
+/* 操作部品を隠す。対照（T-107）で数えるので、要素は消さない */
+.copy-btn, .media-actions, .media-btn, .sort-btn, .table-actions, .hscroll { display: none !important; }
+
+/* 操作部品のための余白を、D-28 と同じ値にする */
+.markdown-body .code-block > pre { padding-right: var(--md-16) !important; }
+.markdown-body :is(.mermaid-error, .plantuml-error, .wavedrom-error) { padding-right: var(--md-16) !important; }
+.markdown-body table th:has(> .sort-btn) { padding-right: var(--md-13) !important; }
+#app[data-view="github"] .markdown-body.is-markdown :is(.code-block:not([data-mermaid]), .front-matter-source) { justify-content: flex-start !important; }
+#app[data-view="github"] .markdown-body.is-markdown li .code-block:not([data-mermaid]) { column-gap: 0 !important; }
+#app[data-view="github"] .markdown-body.is-markdown li .code-block:not([data-mermaid])::before { margin-right: 0 !important; }

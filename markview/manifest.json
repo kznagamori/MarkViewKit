@@ -1,0 +1,2523 @@
+{
+  "upstream": "v1.2.0",
+  "files": [
+    {
+      "path": "THIRD-PARTY-LICENSES.txt",
+      "kind": "generated",
+      "sha256": "e953ef19c866503d3a5061483cce3f3b7059242cbde9b9874af31b3a3f5f96e6"
+    },
+    {
+      "path": "about.go",
+      "kind": "added",
+      "sha256": "2b60e3031fc997328f22d4de9d59d6ebcb72082039e2acaf73d6dbcc503c12b1"
+    },
+    {
+      "path": "assets.go",
+      "kind": "added",
+      "sha256": "7270ebd5f745ed3efcbaf0829ffb668260500c402c7805d8ed093abb38e7eb22"
+    },
+    {
+      "path": "assets/css/base.css",
+      "kind": "copied",
+      "source": "frontend/css/base.css",
+      "sha256": "cf618e06afd9f03c9ce386b1562ae2d57b8a776022160c9c048dd0db459a60cd"
+    },
+    {
+      "path": "assets/css/chroma.css",
+      "kind": "copied",
+      "source": "frontend/css/chroma.css",
+      "sha256": "c74f43205cf339d8a53a0375bdeec2bbb26396e6d831dd270abf19e02f8668aa"
+    },
+    {
+      "path": "assets/css/components.css",
+      "kind": "copied",
+      "source": "frontend/css/components.css",
+      "sha256": "3b7873954da76b8014e1dc17b50fbe06cad139839e76df0539494348a110bc16"
+    },
+    {
+      "path": "assets/css/github.css",
+      "kind": "copied",
+      "source": "frontend/css/github.css",
+      "sha256": "3ebcedec97c507e49c0817d8af9620f45f097d1833b7395b3d2b276b1698a65f"
+    },
+    {
+      "path": "assets/css/markdown.css",
+      "kind": "copied",
+      "source": "frontend/css/markdown.css",
+      "sha256": "0518b20897f55fe664b3ec1bc9c43d0601ba77df5c8db46ed062ef592f0463e2"
+    },
+    {
+      "path": "assets/css/tokens.css",
+      "kind": "copied",
+      "source": "frontend/css/tokens.css",
+      "sha256": "f4d159498f1b97eb4858913bfadbb3fa5fb4f2b214ccd70b1a4e2454d2864702"
+    },
+    {
+      "path": "assets/frame.css",
+      "kind": "added",
+      "sha256": "87d12c900de58d5bf0ed2c35387561cd30b38b4cf684c5701876e59cf946c8dc"
+    },
+    {
+      "path": "assets/frame.html",
+      "kind": "generated",
+      "source": "frontend/index.html",
+      "sha256": "7223cc089984956c826ba4075a94b2c83957665516ee4754b25ffef4de7a581f"
+    },
+    {
+      "path": "assets/frame.js",
+      "kind": "added",
+      "sha256": "6acf27de6ce6984e99c8c9cf6ff60fd3f07b0b6a0ccb184ab1a17188cf6ff2b9"
+    },
+    {
+      "path": "assets/js/api.js",
+      "kind": "replaced",
+      "source": "frontend/js/api.js",
+      "sha256": "0e59d98f344ffaa350127064a39fb7e4d1594262af605670aad4b3e6bd9458d2"
+    },
+    {
+      "path": "assets/js/copy.js",
+      "kind": "rewritten",
+      "source": "frontend/js/copy.js",
+      "sha256": "6d968049bd9bfed41dd18965f1179e4cdaee942bb92701a1ba1331bd7cf951c1"
+    },
+    {
+      "path": "assets/js/decorate.js",
+      "kind": "copied",
+      "source": "frontend/js/decorate.js",
+      "sha256": "305987b368c18e4b123c0ef354c62da61c91271726e7495f1ab4caae12f3a2db"
+    },
+    {
+      "path": "assets/js/diagramcolors.js",
+      "kind": "copied",
+      "source": "frontend/js/diagramcolors.js",
+      "sha256": "591bc71577dfd6e7891d14b3cdbc6590bbf462c39c35032f8c6aa57efc3401fc"
+    },
+    {
+      "path": "assets/js/diagramfix.js",
+      "kind": "copied",
+      "source": "frontend/js/diagramfix.js",
+      "sha256": "716c8f23610f2388203d33afc30f68c29a80b4d0a56dce5199cc30c1a09ff769"
+    },
+    {
+      "path": "assets/js/drawing.js",
+      "kind": "copied",
+      "source": "frontend/js/drawing.js",
+      "sha256": "c34f0914fdab01f19896521e330cc99fd48074eea7be8a448279683d2a7bac9f"
+    },
+    {
+      "path": "assets/js/frontmatter.js",
+      "kind": "copied",
+      "source": "frontend/js/frontmatter.js",
+      "sha256": "d81473f833821783eb2d2e2d61eaeaf9e4cd2cc2001a992eaaa811f44ffa84a1"
+    },
+    {
+      "path": "assets/js/ghlabels.js",
+      "kind": "copied",
+      "source": "frontend/js/ghlabels.js",
+      "sha256": "3b2a7c65ebc8d4b6717ac24f82a3a0210f5867533b16a282b57e7cfaa52dd688"
+    },
+    {
+      "path": "assets/js/githublinks.js",
+      "kind": "copied",
+      "source": "frontend/js/githublinks.js",
+      "sha256": "51a26c02cfe5ff32d32c30f3fb2dc64056ae15f107c0fd55fb596a3942ced4f6"
+    },
+    {
+      "path": "assets/js/githubmath.js",
+      "kind": "copied",
+      "source": "frontend/js/githubmath.js",
+      "sha256": "9d006196eed927ed133897a70313d468c7b1d05e9e583c6661a598f09a901b2d"
+    },
+    {
+      "path": "assets/js/imageframe.js",
+      "kind": "copied",
+      "source": "frontend/js/imageframe.js",
+      "sha256": "29d106328ac5178bc9e8866b3d6c9c22138a39e592968845ba5e2b4d0a3f4d6c"
+    },
+    {
+      "path": "assets/js/imagewait.js",
+      "kind": "copied",
+      "source": "frontend/js/imagewait.js",
+      "sha256": "4fcbf9c66e05e92dbf7ac36072c9840fbc86ad4eb453b0118821348ae79c8992"
+    },
+    {
+      "path": "assets/js/lazy.js",
+      "kind": "rewritten",
+      "source": "frontend/js/lazy.js",
+      "sha256": "3b22fbfcc2131766550c4cd9ce5c7aefa011af33cf4f6b417c35ca0b9c241e2f"
+    },
+    {
+      "path": "assets/js/linenumbers.js",
+      "kind": "replaced",
+      "source": "frontend/js/linenumbers.js",
+      "sha256": "8082b8da58e3b74aec1d122a467e3fccf6cdf07fd4cd4e6d883a6eca95aa348c"
+    },
+    {
+      "path": "assets/js/linkcolor.js",
+      "kind": "copied",
+      "source": "frontend/js/linkcolor.js",
+      "sha256": "fa55006d6466b54b867f6313ff0883186c5ad913f4f945dee38db1ccc43aea20"
+    },
+    {
+      "path": "assets/js/linkring.js",
+      "kind": "copied",
+      "source": "frontend/js/linkring.js",
+      "sha256": "6c30abd3510fa30955074caed9207d1aafe07044ae404aad171a67e85f15fee6"
+    },
+    {
+      "path": "assets/js/media.js",
+      "kind": "replaced",
+      "source": "frontend/js/media.js",
+      "sha256": "df84da15a625ca51cd4558d733183db3926da8588b9518ca5af9d41e467f000b"
+    },
+    {
+      "path": "assets/js/mermaidlimit.js",
+      "kind": "added",
+      "sha256": "a98a51c6e59aa88266602f66a55375a8ef68f0361f5dce98023cc76465ad34cb"
+    },
+    {
+      "path": "assets/js/mermaidstyle.js",
+      "kind": "copied",
+      "source": "frontend/js/mermaidstyle.js",
+      "sha256": "aef8a7c07f1b2c21fceaca8e793a704eef178d5ad457c80413ea5aac93ebd6a9"
+    },
+    {
+      "path": "assets/js/picturetheme.js",
+      "kind": "copied",
+      "source": "frontend/js/picturetheme.js",
+      "sha256": "4d7548363798d5552265eb439c9a09fa189593b525ff0e49ef7029452600f465"
+    },
+    {
+      "path": "assets/js/puml.js",
+      "kind": "copied",
+      "source": "frontend/js/puml.js",
+      "sha256": "f0aa2c7f6f8983ff879cc9c6f861369d083f204ab481b91be8118129422b51c5"
+    },
+    {
+      "path": "assets/js/pumlengine.js",
+      "kind": "rewritten",
+      "source": "frontend/js/pumlengine.js",
+      "sha256": "f132662411e125e0b7a6f078f7e2a24d180668f1eebfe3b969e20fe2fa5b2917"
+    },
+    {
+      "path": "assets/js/pumlstyle.js",
+      "kind": "copied",
+      "source": "frontend/js/pumlstyle.js",
+      "sha256": "b71eae3e295dca9a1acf2ad2ea547371dab564177a76b4bf6193ccb23093af92"
+    },
+    {
+      "path": "assets/js/readpos.js",
+      "kind": "copied",
+      "source": "frontend/js/readpos.js",
+      "sha256": "0bb5da4f37bddde31bf971503fe4c56676d49bcc06d3e97b3e7d4810786968f4"
+    },
+    {
+      "path": "assets/js/refs.js",
+      "kind": "copied",
+      "source": "frontend/js/refs.js",
+      "sha256": "8a67d2df80a3b4155aa219365ce14f355e9f927071aef3e80ddd51d3f3205b9f"
+    },
+    {
+      "path": "assets/js/search.js",
+      "kind": "replaced",
+      "source": "frontend/js/search.js",
+      "sha256": "d6b35eadc029da86e7f77ec16fa25aeadf5402e4d072a173dbb5b64889e68fb9"
+    },
+    {
+      "path": "assets/js/state.js",
+      "kind": "replaced",
+      "source": "frontend/js/state.js",
+      "sha256": "590b2e3953219abc3fd1d9c8a2b13737fd3d815e26553ea93e4aed0b825dd4e9"
+    },
+    {
+      "path": "assets/js/status.js",
+      "kind": "replaced",
+      "source": "frontend/js/status.js",
+      "sha256": "efe2d7f5f213bc730cc003970ce9b3478a2e66f0af26ed48a943461610317f32"
+    },
+    {
+      "path": "assets/js/strings.js",
+      "kind": "copied",
+      "source": "frontend/js/strings.js",
+      "sha256": "188ad4b898189bc580ebd8a91957ce08fb2d39ae4f54a0451293ea648e9236af"
+    },
+    {
+      "path": "assets/js/toolbar.js",
+      "kind": "replaced",
+      "source": "frontend/js/toolbar.js",
+      "sha256": "58f8540f7d7764b34a4c98240e3fe9daa4996eef63b6dca186b32f8067289cec"
+    },
+    {
+      "path": "assets/js/util.js",
+      "kind": "copied",
+      "source": "frontend/js/util.js",
+      "sha256": "20cb2be3376151b4a1e220c3d7f38f36ea3b26704bc674aa0562a84fe0676ace"
+    },
+    {
+      "path": "assets/js/wave.js",
+      "kind": "rewritten",
+      "source": "frontend/js/wave.js",
+      "sha256": "22fdbd7296f89506dd927ac4fcf380ed86679493f6c161a1ec6d49de687a15ee"
+    },
+    {
+      "path": "assets/js/waveskin.js",
+      "kind": "copied",
+      "source": "frontend/js/waveskin.js",
+      "sha256": "8165878b0e27fe15530d670c1d2044faea6c69f199a36cdd8ed82cf6fda8c8ff"
+    },
+    {
+      "path": "assets/lib/json5/LICENSE.md",
+      "kind": "copied",
+      "source": "frontend/vendor/json5/LICENSE.md",
+      "sha256": "53e59feb13058722d977c699eb0407c7bce2f93c949b681bbd2ff31698535927"
+    },
+    {
+      "path": "assets/lib/json5/index.min.js",
+      "kind": "copied",
+      "source": "frontend/vendor/json5/index.min.js",
+      "sha256": "4bb96d9d53f380ac801819411b8c10868ac9a984de863e56402ac00c2289b9f1"
+    },
+    {
+      "path": "assets/lib/json5/licenses/core-js-MIT.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/json5/licenses/core-js-MIT.txt",
+      "sha256": "722e1193901ad1ed4460753dded483d68ca2ad0528c67f86f76abc46b9aa25f5"
+    },
+    {
+      "path": "assets/lib/katex/LICENSE",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/LICENSE",
+      "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_AMS-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_AMS-Regular.ttf",
+      "sha256": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_AMS-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_AMS-Regular.woff",
+      "sha256": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_AMS-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+      "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Caligraphic-Bold.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Caligraphic-Bold.ttf",
+      "sha256": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Caligraphic-Bold.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff",
+      "sha256": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+      "sha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Caligraphic-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Caligraphic-Regular.ttf",
+      "sha256": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Caligraphic-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff",
+      "sha256": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+      "sha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Fraktur-Bold.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Fraktur-Bold.ttf",
+      "sha256": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Fraktur-Bold.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff",
+      "sha256": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+      "sha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Fraktur-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Fraktur-Regular.ttf",
+      "sha256": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Fraktur-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff",
+      "sha256": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+      "sha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Bold.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Bold.ttf",
+      "sha256": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Bold.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Bold.woff",
+      "sha256": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Bold.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+      "sha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-BoldItalic.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-BoldItalic.ttf",
+      "sha256": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-BoldItalic.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff",
+      "sha256": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+      "sha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Italic.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Italic.ttf",
+      "sha256": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Italic.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Italic.woff",
+      "sha256": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Italic.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+      "sha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Regular.ttf",
+      "sha256": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Regular.woff",
+      "sha256": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Main-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+      "sha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Math-BoldItalic.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Math-BoldItalic.ttf",
+      "sha256": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Math-BoldItalic.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff",
+      "sha256": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+      "sha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Math-Italic.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Math-Italic.ttf",
+      "sha256": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Math-Italic.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Math-Italic.woff",
+      "sha256": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Math-Italic.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+      "sha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Bold.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Bold.ttf",
+      "sha256": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Bold.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff",
+      "sha256": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+      "sha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Italic.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Italic.ttf",
+      "sha256": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Italic.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff",
+      "sha256": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+      "sha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Regular.ttf",
+      "sha256": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff",
+      "sha256": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+      "sha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Script-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Script-Regular.ttf",
+      "sha256": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Script-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Script-Regular.woff",
+      "sha256": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Script-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+      "sha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size1-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size1-Regular.ttf",
+      "sha256": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size1-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size1-Regular.woff",
+      "sha256": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size1-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+      "sha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size2-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size2-Regular.ttf",
+      "sha256": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size2-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size2-Regular.woff",
+      "sha256": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size2-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+      "sha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size3-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size3-Regular.ttf",
+      "sha256": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size3-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size3-Regular.woff",
+      "sha256": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size3-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+      "sha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size4-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size4-Regular.ttf",
+      "sha256": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size4-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size4-Regular.woff",
+      "sha256": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Size4-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+      "sha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Typewriter-Regular.ttf",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Typewriter-Regular.ttf",
+      "sha256": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Typewriter-Regular.woff",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff",
+      "sha256": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7"
+    },
+    {
+      "path": "assets/lib/katex/fonts/KaTeX_Typewriter-Regular.woff2",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
+      "sha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b"
+    },
+    {
+      "path": "assets/lib/katex/katex.min.css",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/katex.min.css",
+      "sha256": "f9ea30ee38c955057cbcddcf71e210cf1e257230751dbe4a106eb7944528594c"
+    },
+    {
+      "path": "assets/lib/katex/katex.min.js",
+      "kind": "copied",
+      "source": "frontend/vendor/katex/katex.min.js",
+      "sha256": "44911655bc66ff7c0e5c0b9b60b6cc9a8f53aafee64c7e3398da672d306c5cf8"
+    },
+    {
+      "path": "assets/lib/mermaid/LICENSE",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/LICENSE",
+      "sha256": "15df3015b013b1cf80d70fcc108c59d5acb281dac7571379dc45c4e4e5be4aaf"
+    },
+    {
+      "path": "assets/lib/mermaid/THIRD_PARTY_NOTICES",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/THIRD_PARTY_NOTICES",
+      "sha256": "cdfbcf868fff024e24ed909e75c1934ad8a953f7e0e57a4d154eba9db7f8a5f9"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-2PNHLVFS.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-2PNHLVFS.mjs",
+      "sha256": "4f0419f815b3229ac9bed25304a5f0cab258f0cabfd2062059e23aafbd41ee74"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-2TOIIJ3M.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-2TOIIJ3M.mjs",
+      "sha256": "6c891596a4f0e34b64554d937273c3094dd85f9571d6945b806278380229d3fd"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-2TTHIZY7.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-2TTHIZY7.mjs",
+      "sha256": "c2a24d9c968f12d7d5ebe5d163b3ffafe4e002e08fbb8c7dc801a32801d6129b"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-44CV2AST.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-44CV2AST.mjs",
+      "sha256": "2e41b22e663ec305f56f13132391c8190979bd6ae548397b68d1edd787986cc5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-5AKHDKFP.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-5AKHDKFP.mjs",
+      "sha256": "83fc507d44d8cf1d43d40509f92e1b23afe0214d50967a0bb2aaa912b2da4601"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-63NOMMW5.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-63NOMMW5.mjs",
+      "sha256": "99daa605336bb35367e226823d2f8d0828950a446a687be91a90b824c1194e34"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-6MW32XXV.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-6MW32XXV.mjs",
+      "sha256": "8a7f65196337ec096e22e11563467f1c2584d96a448bbae77b7b65fd2258c35a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-6RWIAWSZ.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-6RWIAWSZ.mjs",
+      "sha256": "2f64f3f696f61704697fa8d0aa471aaa466130ee058667d46588f2e0e5b43e74"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-6TLEVQDV.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-6TLEVQDV.mjs",
+      "sha256": "2f2be7e8ed8e4263529dec87e1f85c1fc953c2562525d09dc4b8a4d0608b76f2"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-6U4IZAUM.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-6U4IZAUM.mjs",
+      "sha256": "5872a736b7fed88ce4afd128c1ec2bac5cc2a62c38fec301895def0e5e2f7376"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-737GVAHV.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-737GVAHV.mjs",
+      "sha256": "2896eda7bbba9330970b6957530c7bd4453b68741094ea6f6c636aeaaac3af7c"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-73UD4YQH.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-73UD4YQH.mjs",
+      "sha256": "350af513a41d1cb2add5b348e1bf7c6e748071af99855802ce801fa039f70b97"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-ATVWEA6D.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-ATVWEA6D.mjs",
+      "sha256": "fe0cc535cdfe90fbe9a17d288bd217798f62ef681aed6b84ecf56898006addf4"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-BORDS5VL.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-BORDS5VL.mjs",
+      "sha256": "0fab5b28fe6dc840d2930a0c01f8af79df1cf36951fa76a18490bca65e466d99"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-BQRYXNXI.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-BQRYXNXI.mjs",
+      "sha256": "e006452a7205f459cd36d8777f9bcf536721b09abe6f54362ca6aefc8ccb73d9"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-BQY2M365.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-BQY2M365.mjs",
+      "sha256": "00a3378e88d55d8f42f1ab638edc7afaaf65745449d627d2d1d35bf25c1552e8"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-BY6VF6MX.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-BY6VF6MX.mjs",
+      "sha256": "c65da111a932c080a516d797395ef24385096077f3c75621d0ddb904325dc128"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-D6B6F4EV.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-D6B6F4EV.mjs",
+      "sha256": "afb6c4d78be8d97e7a0313f68c8c18bf175178696a98e1cb8db216b1f72390e4"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-EBU5REXX.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-EBU5REXX.mjs",
+      "sha256": "86c22ebc8da7d248ff436e48dc4ae02e6f4c587e9cb3420771522354ba6eef96"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-ELAZ3YVV.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-ELAZ3YVV.mjs",
+      "sha256": "326ac39199174d1771c886f4cadacab47f470955a73f7178be93a5aa9798aee8"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-F5G3YI5I.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-F5G3YI5I.mjs",
+      "sha256": "405c745ffb94e51ad3f81df16c514fd14c2e5aac537f45dece42482e95964425"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-F6HV67QB.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-F6HV67QB.mjs",
+      "sha256": "039c8949584c5405d2ab2a97e3cb1585365e5a91c8125f5f848469b8179c0a85"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-FHHL6WHK.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-FHHL6WHK.mjs",
+      "sha256": "b84b0d5d76b83fb6aba5eb696b3ea7c0af6eac26c32c60e53202752e8ac1b2a5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-FQOCS6VD.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-FQOCS6VD.mjs",
+      "sha256": "74220bf62ba0083e7674a3f9869f9129b89e53c062d929c51d99d43aaafd529d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-GKN4CFFC.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-GKN4CFFC.mjs",
+      "sha256": "4e71bfda5f5ec4854b5323219db3df9f8cf956457ee3a606d550d8aa9504ae6b"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-GQEXUVA3.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-GQEXUVA3.mjs",
+      "sha256": "9b791139d085816d82bd78108be3115ef26fc29d70500fcb05f4880dc581730e"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-HF24GTLE.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-HF24GTLE.mjs",
+      "sha256": "47c62f0a01659d79283ad6172f65f640171ea7d6c3fb6dc13a10668ef4425807"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-HMLVNJI4.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-HMLVNJI4.mjs",
+      "sha256": "12a8fa416ce581b9697b9ea9c3cceaadc0e94f19f35ca40f583d14a5f2ed83d3"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-HMQ3NBHR.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-HMQ3NBHR.mjs",
+      "sha256": "c7d73954f658a3d79bf2cdb0f1b997b9c1da442a0f6fee36d95ac05ed35e089a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-HSBNDMSW.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-HSBNDMSW.mjs",
+      "sha256": "36b9061af3041e09425cee3ecd766a61cadc65312182bb07a6381a428fed6cab"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-IDWZWY7C.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-IDWZWY7C.mjs",
+      "sha256": "ea793b56f765705aa8f1be8887b3392b1da3c70abccef24824b168a76e7a2ca1"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-IMM6ZMSC.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-IMM6ZMSC.mjs",
+      "sha256": "0f4fe0b15920b33865f108a86b2d79850e8412a684025287c0666d71e6f7ef9e"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-IXPA2A3J.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-IXPA2A3J.mjs",
+      "sha256": "33bc47f48c2909b1ddb7eda8e4d7e9f6c6d87a98e3ebc2560d3f192535272ac2"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-IXRDDNN5.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-IXRDDNN5.mjs",
+      "sha256": "3e56572ca983c6ccec3691a59c7111f2b09016119ee5a43fcfc44723929b61b9"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-J27ZZSRQ.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-J27ZZSRQ.mjs",
+      "sha256": "73c756d4ece85859f3c8e197c5ec0efae962aa467c54ff6628c543932095438d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-K5P5CDYF.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-K5P5CDYF.mjs",
+      "sha256": "2fc9cfde24908193234361132afd2937281913c9c6dd59ebb0f377e11277b147"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-L24NHCVA.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-L24NHCVA.mjs",
+      "sha256": "1a8c91936d648dfe38eb2946d806e8756447f1d70e4cca4ece9fc391bead8e80"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-LBQNOFZT.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-LBQNOFZT.mjs",
+      "sha256": "2c76087d403193b1a5ab2e01d76c69d27e0286179e1d7dd51bbdab2f3b60c6f9"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-LPYPMZHL.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-LPYPMZHL.mjs",
+      "sha256": "f8ba60f1e56e404410fb8a5717332290c9476d3bb9285836cb19e965d849dde7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-M4TZ6SO4.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-M4TZ6SO4.mjs",
+      "sha256": "5db1f1b5595abf6b2ed3853891ebdfb274ebf01bf317265777ee880a75763ee7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-M5J3R4SI.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-M5J3R4SI.mjs",
+      "sha256": "67f71a006eb7f55fece3273874afacd26e9c4fd59ce6e79ea2a5f54c4a5912df"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-M7WSTUAC.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-M7WSTUAC.mjs",
+      "sha256": "df3f74c3de2cb938b9c1d5e31013c44d39fd36cdaeab394cd1c0a6cb7e8bae31"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-MD5EUZXD.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-MD5EUZXD.mjs",
+      "sha256": "1ff953c75918777e0fe9b11ac664122f387dae04d1721dc39001c036b41134f5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-MHR3SHSD.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-MHR3SHSD.mjs",
+      "sha256": "218e46c1d38ac3d872710e90b2d970c9948d3ec0fa1b62586ceed76e9cbaa256"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-MVU567UA.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-MVU567UA.mjs",
+      "sha256": "a36340ba90db07b75ae01d4af613756554a42dba8e4ceabee4326beff8efd130"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-N6UGDBFH.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-N6UGDBFH.mjs",
+      "sha256": "2467e470bc7810ef2dc9179070f35919febd989ed2fa3a4fb14c07fa17ed3760"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-NAJV6LN2.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-NAJV6LN2.mjs",
+      "sha256": "1d0a040e0d9b6853bcde660a0d9ab6ad36b2c0029c14c24977e58609b1d67ca1"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-OB2JOZ5Y.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-OB2JOZ5Y.mjs",
+      "sha256": "2cec8fb107ed2cd021ced9b68d8bfbb3d7157f3057ea442dc26c86bb401d314a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-OCBABKLV.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-OCBABKLV.mjs",
+      "sha256": "5590b096ae12cb18e3f76f17e84e8a941a1efd8623d3ce84ea222deebbccd63a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-OCNREOWT.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-OCNREOWT.mjs",
+      "sha256": "40a5cc5ba4eafd8fa3a8b7a5c86ecb5ecf3a849065a38fd3cec0e9c8513c879d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-OGIVAD3C.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-OGIVAD3C.mjs",
+      "sha256": "d11e8f79ff622fb411b783bdf08d65c2f1d2cbe4d9c8cedb3f612057879d47c8"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-ONSIBTYD.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-ONSIBTYD.mjs",
+      "sha256": "303452dbd39320c64ba20be09117a406dacf4eef02b51484c3dea2bb9d610094"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-OTWELE5R.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-OTWELE5R.mjs",
+      "sha256": "5ca8d4cf50a8ffc0e70fcbf83379f6b1232fbe29ccfa2068d2bde23fe3032492"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-OUVMH4LH.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-OUVMH4LH.mjs",
+      "sha256": "9d2ee37ac9bc20bce8a2b4eeade380ab83c452f76edeba686f638f8471e83f8f"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-OYVXWMVW.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-OYVXWMVW.mjs",
+      "sha256": "0f3af5ae1d1be34edc35527e47adfd01e3ec3ba1a930b02ac1f6fe188644305c"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-PEPHFSPH.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-PEPHFSPH.mjs",
+      "sha256": "0f701900bdf0ea7dc799b9742e924e28fc64f00ac28158119c98a977addaa906"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-PKX7WHYQ.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-PKX7WHYQ.mjs",
+      "sha256": "55b182afb90798a571bb520b32c175af72000e179879509a9be0b755224cd445"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-PWKSEOFZ.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-PWKSEOFZ.mjs",
+      "sha256": "a7799ef62f646b48156f50d3173ef10a4186bf414ca58c6b7814306916960141"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-PXQQZH7K.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-PXQQZH7K.mjs",
+      "sha256": "8052fd6c6c815a85ef6a0d0ab553bd3c595c7a9813c97520bd9413c6c0deda7e"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-QPSZ5EM4.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-QPSZ5EM4.mjs",
+      "sha256": "ddd0bb2090cb4a32eacacb7946b1a93c18c91742a9cf982b9a102fdc3ad1d19a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-RIERIL45.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-RIERIL45.mjs",
+      "sha256": "8e22c54597adab6992c174233114ce4c9357f0ca4c25ba40fa7667a62f5f6501"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-RKDGQ76N.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-RKDGQ76N.mjs",
+      "sha256": "846ea5c7634c50fb7106bcc9e34c9aea8ca48cca6b69d3668b1e788da50aec77"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-RKVQD5DX.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-RKVQD5DX.mjs",
+      "sha256": "2b04b24f6df7b3c497ded27fc6d593844662ca4648a7d3becf32c137878209b2"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-RMOFNVC2.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-RMOFNVC2.mjs",
+      "sha256": "55be8eb115fd10a6d0e5a59c243be0f289b0947f18fd699330e283ebd43dd722"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-SFUXJ55C.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-SFUXJ55C.mjs",
+      "sha256": "a7321b1038fef30abe8e9c0fc2fe239f9cf0b7a0b87b49b6760c0cacf24bd941"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-T33FLTP4.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-T33FLTP4.mjs",
+      "sha256": "a10e12d5e2ba0cca3dde88be4dac779ccc10528655e3e33869afcb1b01919f0b"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-TDAV65WG.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-TDAV65WG.mjs",
+      "sha256": "4c2bc1e5f8510b7beb1d958b2784514db73f9f71c8891b39c6626aaa487c913f"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-THQFR5ZX.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-THQFR5ZX.mjs",
+      "sha256": "70dd8f86b997982286c7c9b65c0fe669b84b152aa2946f6eafe8e85305ca1c14"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-UCSIAOSE.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-UCSIAOSE.mjs",
+      "sha256": "3d8cc2e42dc6eeff39d130e1aa87c05705cfad8e51b10422b0688c51fb33150d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-URWOKKIL.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-URWOKKIL.mjs",
+      "sha256": "7047ca4d7b46c08098a562232a7320fd871af5725afdaa66fb3eae3349b90644"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-UZBBZOKN.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-UZBBZOKN.mjs",
+      "sha256": "d5c29bea58057671f0a26c43e8a806fbbac92c0d6afe95fe6416218d8e02d863"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-VZM3DH6E.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-VZM3DH6E.mjs",
+      "sha256": "5703f762dd651b10cfdb206a3479cf0bca09d4118943bca3254e189919fe3f31"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-W2ALNIFU.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-W2ALNIFU.mjs",
+      "sha256": "d4dae6ed59b43345cdd7c8323d4a62a8ab07dc8f147fe90921bd545c4fa46758"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-W3BM6HW5.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-W3BM6HW5.mjs",
+      "sha256": "e068dd7f6aad393ade5061023b2ce68cd8e1940dba15b67cb76ef2e06b2f75dc"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-WFLN55SY.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-WFLN55SY.mjs",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-WK654B4O.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-WK654B4O.mjs",
+      "sha256": "9abb4a0bdd6497682288fc2cf53494822b93f6554ef9a74257f0bba195bbd0d5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-WNF7BYN7.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-WNF7BYN7.mjs",
+      "sha256": "cc7794693d598224e7748b4bed382cf292714769abb241c9738c1c5fe41b741c"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-WNI6IBTY.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-WNI6IBTY.mjs",
+      "sha256": "856019583c507f7fcdfcfdbda12252d523aaff744e809acb486a7f78cd1994cd"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-WNKWLXWB.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-WNKWLXWB.mjs",
+      "sha256": "676031bfe22abed4c972c359dfa4fd04ea92f4063c07081d9d0683b05f6624b7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-WPZESK5D.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-WPZESK5D.mjs",
+      "sha256": "9dc891ef05910296ff41840ef8b10c2e86d4544b659aae3ec1447540b1e61fd1"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-XFRSNAUV.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-XFRSNAUV.mjs",
+      "sha256": "7b4cbd55524af9b118e684db8e3617599ccccb8ed47b2e051319b131bcdff6e5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-XGETV5BC.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-XGETV5BC.mjs",
+      "sha256": "f8b167957aa7c73d13c30b0f0dc2593ac705664c9ef3356cdbdec7fc6a002f57"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-XT2WYUN7.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-XT2WYUN7.mjs",
+      "sha256": "f0a716571ec16b0430e169f26bd3bd305cd4b87d751a0b6411ca71d655335c9b"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-XYJJL3YO.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-XYJJL3YO.mjs",
+      "sha256": "d24a5eeb70a26c270e5ffc5107f97ea9f1418e026ef19704214926de6ce8700c"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-YMGVQELZ.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-YMGVQELZ.mjs",
+      "sha256": "5654e869afa00623968638ee799fec7b8ee339bd02dbf94a1223a223f816dda9"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-YOXUNW2P.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-YOXUNW2P.mjs",
+      "sha256": "a2ac05be8a55a6a30508d4872e490ff372a9b0782e3a1ed4c7189ee375f4f0a3"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-YR2O3HIP.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-YR2O3HIP.mjs",
+      "sha256": "36020d3b566ed4f82d2c4980632fcc0a096ae7f33b4dfa5f038ab5acfce09362"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-YXIFEX23.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-YXIFEX23.mjs",
+      "sha256": "0a5bf23131f3ad6d9cc9eb185431e9b28a357046c2c0a2ef4ebf195df7be1dd6"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-Z56PTXAA.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-Z56PTXAA.mjs",
+      "sha256": "8335f086628b428e6e0e04aeb1100989d92e5db2e36b5daecb759c2dda8cf96a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-ZBHAOMIA.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-ZBHAOMIA.mjs",
+      "sha256": "58a327e314cda41872b7d61035247a9b6779bc3f492bbbe86a5dd5a668f6d184"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-ZDUIA56E.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-ZDUIA56E.mjs",
+      "sha256": "a422253aecc97fc0494bdf5a05c9b9a08b11e9a415cd314f7923b01aba5145f1"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-ZE2R67A4.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-ZE2R67A4.mjs",
+      "sha256": "3203b10fc5b973a2710a8b60294e025377e07fdc73bfb3402b768049819034bb"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/chunk-ZNW3ENTT.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/chunk-ZNW3ENTT.mjs",
+      "sha256": "f3a61a48e5d5f5c472f4b36c3203013fd7bf0b2b30a723e4c119e80dee948a7a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-layout-compass-index.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-layout-compass-index.mjs",
+      "sha256": "116ef518476d8d5a54ecc5b36105e07ca521be5654fa78722a78f1bdf2aff692"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-layout-swimlane-index.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-layout-swimlane-index.mjs",
+      "sha256": "750c4a2e3c1300e5eca4aaeede73d9096e85b9fd60d2b3e106207d2b3bb1a4f5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-layout-tree-index.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-layout-tree-index.mjs",
+      "sha256": "3aeea3057d47f16c7ca3dcf0dc5d7e666e2ec0e8bfb70f105f1d45b77c37465a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-text-font-tables.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-text-font-tables.mjs",
+      "sha256": "9893abbbdbd898714ebd73c8cea5e9c54728ec7e179e7c627ba88cd5ea2f87ac"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-base.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-base.mjs",
+      "sha256": "e3418c829ce0eb111b92463896d47d5fa718df593d1c5bd82ca16f2084dff38b"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-classic-dark.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-classic-dark.mjs",
+      "sha256": "293f796fc40f04f29f92144fc11646a7e214d84e4bc154d23ecf865395093f79"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-classic.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-classic.mjs",
+      "sha256": "b9061281908f7c410a926cc4054e65ca4a5766eb41aea78d235e979a22ea9e19"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-dark.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-dark.mjs",
+      "sha256": "0e0ee21bf42c6a1fb8d0230b674ebbab60b3792c373b8d37d1ad97fdc958c78d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-forest.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-forest.mjs",
+      "sha256": "a503ec9e9514c5c6d08fb12bfb69f4e1ce950a651041f23976d0799a06eca585"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-neo-dark.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-neo-dark.mjs",
+      "sha256": "720f61d75f6ae23db0b89149704681d1caacd5708c46423f10fffc32b104f4da"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-neo.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-neo.mjs",
+      "sha256": "27b60da9649984eaa15ecd7f6ca8675744651781650c43257c26d62ea45155a9"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-neutral.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-neutral.mjs",
+      "sha256": "3929c93bfe6f2c736720d169cd11a8a4fa9878f7e6de03177da67afc5ba8a0f6"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-redux-dark-color.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-redux-dark-color.mjs",
+      "sha256": "693afd744cf59575aa23d56fdf4486f171156424d6e3ebba46207372094182f5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/core-theme-specs-redux-dark.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/core-theme-specs-redux-dark.mjs",
+      "sha256": "b69d2b0e9fd9e8e3a0b51a581be050bf432c7f02b1764bcee1ec20aaae0f2d50"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-agentflow-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-agentflow-ascii.mjs",
+      "sha256": "2490eb9ebed4aaa1e487f7bb6384a69b67fbc42100a3e9d0543b802d3181e974"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-agentflow.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-agentflow.mjs",
+      "sha256": "6ca70bff4426fcfbcd7f2795fd26a48be70abbd033a992a486f856a847519a08"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-architecture-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-architecture-ascii.mjs",
+      "sha256": "7db37f091357512d1c53966d208275e912cf53f2ee74f551d9f3e9a64e10709b"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-architecture.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-architecture.mjs",
+      "sha256": "cd8c10daf2192a92e39414ce2d6b0f7e9470491e5265368828da4a627a24573f"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-block-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-block-ascii.mjs",
+      "sha256": "45cb008983abd3dd32e9d7f7a4d58a1611062d8ed6bcff70d858734ab07e3cfd"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-block.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-block.mjs",
+      "sha256": "e33cb56959cdc3f2f60c3b2f141edddfc74203948644bbd58cb97e3d9f8e9e9e"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-c4-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-c4-ascii.mjs",
+      "sha256": "70258fc5d5680a7cdf8def9bc658db3bb43b8a2d5f752bc8d562995cbacf58e5"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-c4.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-c4.mjs",
+      "sha256": "bdbbb556f7de64c5f4b071de33caa70f2b7ab026c9c49818deae2714684ab423"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-class-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-class-ascii.mjs",
+      "sha256": "41b8ce0de5e9adeb01eb3765445d922734a067aba93b8b18a1d04b00cd2ddc73"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-class.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-class.mjs",
+      "sha256": "8f414d6c895da470133ee57fdc9ec09ac1661664ec1ecb40fb7e6e017c1de4e2"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-cynefin-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-cynefin-ascii.mjs",
+      "sha256": "9555767b1fbd9a5765bfd8bb8c14b32276d1a9fff18a69086d105d17c76bd82f"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-cynefin.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-cynefin.mjs",
+      "sha256": "043568074c5ddf10c4b26ff120dfb303d9ac62fc9c40f27279ad03ed45d1d5e0"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-er-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-er-ascii.mjs",
+      "sha256": "0e9ecb86ed2397209a458e3bce88e3449348779a36e98db716a957be4a89eac3"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-er.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-er.mjs",
+      "sha256": "7268f04239b3fb2bf7bab654921bab49f01d594914a3a2070fbf446a846b1a31"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-eventmodeling-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-eventmodeling-ascii.mjs",
+      "sha256": "36457ec96a46f2d26fc9ba7ee64fd39117439540abf9f57d723c61ec9733cc64"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-eventmodeling.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-eventmodeling.mjs",
+      "sha256": "e3ad646d62fd1e44e02309e008a87d2426be525cbf7c02dbfbe676eebe4475a1"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-flowchart-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-flowchart-ascii.mjs",
+      "sha256": "61cc2c53ead231ccaef5847adeee384538250bf4186b7e1c81a81523844e262a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-flowchart-lanes.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-flowchart-lanes.mjs",
+      "sha256": "b92be1d8dac1777fa8f5eeee59570eabe8f16fa41feb838f32d3ead72048c0fa"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-flowchart.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-flowchart.mjs",
+      "sha256": "0820510ee4a3d246891a711084e7ed896b3bd4883ded9bf4a9ee050c816e2809"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-gantt-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-gantt-ascii.mjs",
+      "sha256": "a3dcc78898f1222a37bcbd78aa00717ee75a6e1810f948d55d7205d9b7cff18f"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-gantt.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-gantt.mjs",
+      "sha256": "1ce81b70969c8aeddf66db82fb86f0d69f01e5e0266591960f811b9584159e32"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-gitgraph-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-gitgraph-ascii.mjs",
+      "sha256": "e82f1c97001119b5be694a2981e3fd5b608d451e2db904a100cb42d6be6c8fb1"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-gitgraph.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-gitgraph.mjs",
+      "sha256": "c6ec5ba30d6e9512d69d86ba1755042488440de09156bc88e2b73deb86b09e70"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-info-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-info-ascii.mjs",
+      "sha256": "a284d8922efeece57a37c2afff56be93710513ed525203712b1e68ba3d4fab33"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-info.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-info.mjs",
+      "sha256": "e9681a7641ad92339a456ee63b3767220c9ad5558c28cca3f1047e29e14469f9"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-ishikawa-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-ishikawa-ascii.mjs",
+      "sha256": "79b69f2a08ff19bf717b12c2bd6799a827a5fa5a80936acd3dbe9a8a8ec345d8"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-ishikawa.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-ishikawa.mjs",
+      "sha256": "7e44b9abbe38c30505d2573f6269b412ddfbd037a39bee025101f06927ff79f0"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-journey-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-journey-ascii.mjs",
+      "sha256": "7c0bc72da4591bdb1f69b697bd15dae98b659afbf87555c6e17a84a5d6a3ae34"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-journey.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-journey.mjs",
+      "sha256": "2ad23c77725b4a90cb10d473194a198f9252a6c621b32efadcfb98dfacbd714d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-json-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-json-ascii.mjs",
+      "sha256": "06ee89604287d2908565d2a7cccc48e1307dcf12859fc936c935718f8a08ce12"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-json.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-json.mjs",
+      "sha256": "748d01d79edb7998ed62070fd54c2a1817e31744a1cf74891d4111db62f98b64"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-kanban-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-kanban-ascii.mjs",
+      "sha256": "d1c1b2f7fff45aae485adfe99550e92e95759bd339e799f4242f786636c95c4d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-kanban.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-kanban.mjs",
+      "sha256": "27fbcbbeef4728291a85fdc6965ace46c4a0094a31b38d5bf7663f09066bd7fa"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-mindmap-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-mindmap-ascii.mjs",
+      "sha256": "b9152a13da5f9dc4af584d2c62503291c00dc1fcbc1f91bb6723ce1baca00cf2"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-mindmap.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-mindmap.mjs",
+      "sha256": "ab3bd724899e16f128ed209cb95dfe3bdc7b3ca589ea884a0dc01f9e1eb2e882"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-packet-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-packet-ascii.mjs",
+      "sha256": "36f46ad99e4a5cb0e80b0b4af55fc992081c46efa21c9d2a176b5355c3c0ffe0"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-packet.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-packet.mjs",
+      "sha256": "82873627a10e33ad4e9c1be916ab3be74e09fdbcc81150b0ec30dc1829f7107d"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-pie-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-pie-ascii.mjs",
+      "sha256": "5625e2efa6069c98cd4178a36382542c4b360ac1751aaee9df161cd4d23d5aed"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-pie.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-pie.mjs",
+      "sha256": "054ff5de24960afdd824287799587f6cdecae6336ca61e2a3a4c50c562fd1ae6"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-quadrant-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-quadrant-ascii.mjs",
+      "sha256": "76a56b8aeede6d248ddf387518addfa0a4f12f4630debec7afe2904013ce654c"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-quadrant.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-quadrant.mjs",
+      "sha256": "fead3a52ff3be45c56f6103c2f1fb7cb46be766a38ba48db96aa05ac9cb815bb"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-radar-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-radar-ascii.mjs",
+      "sha256": "f02c45a5f96f9828a1055bfc8dad76c3be9b777d66786e10907af1a9ce52aacd"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-radar.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-radar.mjs",
+      "sha256": "89cae4189ad9a404bb364933daaffcd604f99a8e5caadee4ded4770d3d48df4a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-railroad-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-railroad-ascii.mjs",
+      "sha256": "6718335471a990592ec0655c6b2571c9234da5034083772911d9aef489e9da6c"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-railroad.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-railroad.mjs",
+      "sha256": "95394372a2639a1469bf4c3afad234ba7fe73c3bca861673dcf677cb7687a9bd"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-requirement-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-requirement-ascii.mjs",
+      "sha256": "c41dacb03582324ca0dd20b81ea8e9550c5e5c3f66cd548fc313032117e96fb7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-requirement.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-requirement.mjs",
+      "sha256": "1869a2868d4fe6c177c7d3bd7e780e9f71f8d78ed7e93e50ead1b9185fe6e1af"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-sankey-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-sankey-ascii.mjs",
+      "sha256": "39b4578b48bc207fd49f3e55ca64824c0987f34b3679271e0192c6768a6cb79f"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-sankey.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-sankey.mjs",
+      "sha256": "814cf67896a86f066428dbed85f66ce5b85f5422601e4573609df99ebd536660"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-sequence-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-sequence-ascii.mjs",
+      "sha256": "07f168a6b6d38d6bea45144d792d949e4407f6170555cca7a4814f41fbe0588e"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-sequence.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-sequence.mjs",
+      "sha256": "4fc4d5066c6d952364997f0132f67f8409f6aadae61ba754291a794792076701"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-state-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-state-ascii.mjs",
+      "sha256": "eb33c2eaad22416c0665b3b52fff13f05e6ca3b1925b8d7307ba0416dfad91ad"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-state.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-state.mjs",
+      "sha256": "e81158cd06abf395ff6c28db2ceacb3727bf7804c79ee5a84038550deb62c8f4"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-timeline-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-timeline-ascii.mjs",
+      "sha256": "ee0d0991ec22d3d1a0d2a35eabcec00714510c1ef2c78b32354e72ce5ba1f2ff"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-timeline.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-timeline.mjs",
+      "sha256": "3927f3cae5a054416e5b22818aeb46e72bdda277771f764833305fd897a94598"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-treemap-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-treemap-ascii.mjs",
+      "sha256": "bd7765411bb7de4f3dc854a22a073eed420913d47816b4053e813c4adc823a88"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-treemap.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-treemap.mjs",
+      "sha256": "87603fb5418a24f4ea63e1fdb8a04f370d1bfa37b5e1fd535b863b3a3d4c26c7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-treeview-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-treeview-ascii.mjs",
+      "sha256": "95aec27a8b677a43926607c7d85d97a478ce277b537ea9fb60c9cb7f8d01950c"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-treeview.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-treeview.mjs",
+      "sha256": "487cb1f034c8da03857d1d6d0083b19434813350ad54b7de3078ba3d0b988614"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-usecase-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-usecase-ascii.mjs",
+      "sha256": "ac8f2afcf800bd991e4068b33c9dacc213d5cefcdb42660ab9c6b07a74419328"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-usecase.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-usecase.mjs",
+      "sha256": "7676a5167f13c8bb029591731fe0e69199b813adaaf91b350c95a1a6f8305425"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-venn-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-venn-ascii.mjs",
+      "sha256": "38f5a941becdd6189451760ecc353a0714366a702c8872afbba9e4c5a691d79e"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-venn.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-venn.mjs",
+      "sha256": "5dafc467ceb46e6b50fc292f17b74604d0e06f74ea7b57424d53bff11cc87f19"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-wardley-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-wardley-ascii.mjs",
+      "sha256": "a5b3b0b013bcfc36ca299f9a5c19677beb70841e650d4f6b76d10c5738b1aec7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-wardley.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-wardley.mjs",
+      "sha256": "62813a6f176a27847d1b8202d09cd041f7e8ba2c834ac227674e4d5ca82cadff"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-xychart-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-xychart-ascii.mjs",
+      "sha256": "4cc4a2abae7eec8a809be9fa70ea807ce4145aa5d2eafe5aa399fb66aabbc6a2"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-xychart.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-xychart.mjs",
+      "sha256": "cb1c69e8749ed2836a67ae9b79362667d3092513c7c9de5498a8830bf5515e35"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-zenuml-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-zenuml-ascii.mjs",
+      "sha256": "e9fa56580e83741464b160da5e3f94dc81c159e04ea9bca49df97bed5a1b7ff7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/diagram-zenuml.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/diagram-zenuml.mjs",
+      "sha256": "c556a0eb0b8ca0ec48fbba31d7342b290ecc08c879a5659739486326343c0b26"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/layout-elk-adapter.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/layout-elk-adapter.mjs",
+      "sha256": "46d87a78a9f5ea3e07555e3687792f3aaa1734fae080e50f540fc75a7d292542"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/layout-grid-engine.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/layout-grid-engine.mjs",
+      "sha256": "62bfc5ca9c1d11f7829f17c7ee397fce8fd0d368bdab79059a15cbf572319d46"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/layout-tidy-tree-engine.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/layout-tidy-tree-engine.mjs",
+      "sha256": "5082015ede2dd7f1c32d57bba8f2b164a97a7fe0e6dafdaf987485cf79aab9e7"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/mermaid-ascii-generated-loaders.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/mermaid-ascii-generated-loaders.mjs",
+      "sha256": "7698f323458a17b4d61ee5542821ee88fbe6e36f1b1e7601918be424e33ed3cf"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/mermaid-base-ascii-load-hook.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/mermaid-base-ascii-load-hook.mjs",
+      "sha256": "b8e0e9b6ea00061febcbc2ad22c551221aab342eabb2e0e90b35e649a6d60bb8"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/mermaid-base-ascii.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/mermaid-base-ascii.mjs",
+      "sha256": "05ae97305fc7160da5132f82ce9a0a28901502b0eda9313433ed6ac868cad340"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/mermaid-base-block-pass.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/mermaid-base-block-pass.mjs",
+      "sha256": "b673582b7c41609328ef7d3eaf71ee285ecdd349050a68e92d7f26b74a47c81a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/mermaid-base-lazy.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/mermaid-base-lazy.mjs",
+      "sha256": "dd0feca67dc2ddaa679fbc7465e0a74c51854d758fb57d4f0e2f2b4e16f776b0"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/mermaid-base-manifest-loaders.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/mermaid-base-manifest-loaders.mjs",
+      "sha256": "7f9c90d2502e91acf715c86d60e9ebf55284fd4d007574b0b48802f15201fb11"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/mermaid-base-web-fonts.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/mermaid-base-web-fonts.mjs",
+      "sha256": "3041125a2073be4070420986b60d0c36359bc91d4b4bb2f5341aa30caf952d9b"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/plugin-hand-drawn.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/plugin-hand-drawn.mjs",
+      "sha256": "cd1c806878a9f5986bd570640f192044be954062f946a93b672ce9ff3634d2db"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/plugin-html-labels.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/plugin-html-labels.mjs",
+      "sha256": "25ba375fdc7b54b7f3a6628558cc3984a6204a697e175edb2979a56a30a72ace"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/plugin-icons.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/plugin-icons.mjs",
+      "sha256": "cb1fde72eb17ae90ee9c3b9ff470e68719049fd400f24f4d0ed29d33a14100e2"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/plugin-interactions.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/plugin-interactions.mjs",
+      "sha256": "fa05b290fbc105c13dd34c5387ab5bc9fc989ef2ab1a3f019177fc0786fb902a"
+    },
+    {
+      "path": "assets/lib/mermaid/chunks/plugin-math-engine.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/chunks/plugin-math-engine.mjs",
+      "sha256": "96d5e73a7831b65d9c3fc7b4b87923cde943d00e7d9596ef2e6414be0c061b89"
+    },
+    {
+      "path": "assets/lib/mermaid/licenses/elkjs-EPL-2.0.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/licenses/elkjs-EPL-2.0.txt",
+      "sha256": "637e81f4a1b6b4079535c499fca05e238cf7605c1ff5b76d60d7da7ce96700c9"
+    },
+    {
+      "path": "assets/lib/mermaid/mermaid-max.esm.min.mjs",
+      "kind": "copied",
+      "source": "frontend/vendor/mermaid/mermaid-max.esm.min.mjs",
+      "sha256": "c2659e707c2d53055f329b89db401a618c18a77457a76d9e68a72d8308cdbb2a"
+    },
+    {
+      "path": "assets/lib/plantuml/LICENSE",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/LICENSE",
+      "sha256": "b0475db7325c48eede0eee5e44aea92dad28c755aed4484a6cdde99cedea9446"
+    },
+    {
+      "path": "assets/lib/plantuml/licenses/expat-MIT.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/licenses/expat-MIT.txt",
+      "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"
+    },
+    {
+      "path": "assets/lib/plantuml/licenses/graphviz-EPL-2.0.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/licenses/graphviz-EPL-2.0.txt",
+      "sha256": "0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303"
+    },
+    {
+      "path": "assets/lib/plantuml/licenses/themes-Apache-2.0.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/licenses/themes-Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "assets/lib/plantuml/licenses/viz-js-MIT.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/licenses/viz-js-MIT.txt",
+      "sha256": "b9a0b3fcb35b2b675f3a199c31eb19edd1dec3aa08687be4fb0d317e865e35cd"
+    },
+    {
+      "path": "assets/lib/plantuml/plantuml.js",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/plantuml.js",
+      "sha256": "c6664799aaa464319b5e1070a69850b93a7ea23ee41a23e920a8f2086e7da21c"
+    },
+    {
+      "path": "assets/lib/plantuml/themes.js",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/themes.js",
+      "sha256": "02892ac6d95148ba8f48993ac11e67aee93aebab465f72809e13602bd80e71b5"
+    },
+    {
+      "path": "assets/lib/plantuml/viz-global.js",
+      "kind": "copied",
+      "source": "frontend/vendor/plantuml/viz-global.js",
+      "sha256": "fc6ca2de83dd4e3fca967d5214122777890a5cd1ab101115a1f716fc84e6dc5e"
+    },
+    {
+      "path": "assets/lib/vendor.json",
+      "kind": "copied",
+      "source": "frontend/vendor/vendor.json",
+      "sha256": "ae64293a1ca3ea711c36d9ea8cd53d43e2ff48b75139adb9f5254f0acb50b316"
+    },
+    {
+      "path": "assets/lib/wavedrom/LICENSE",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/LICENSE",
+      "sha256": "68f6442e5967ddb6a75ec8a4570215cac8cc415ea293c05cf857843c73fa5a57"
+    },
+    {
+      "path": "assets/lib/wavedrom/licenses/bit-field-MIT.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/licenses/bit-field-MIT.txt",
+      "sha256": "cd8d3a8da13716b3a2c207c515a7ca2ed6cf0d6c136bf085f0ada7c104a37406"
+    },
+    {
+      "path": "assets/lib/wavedrom/licenses/logidrom-MIT.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/licenses/logidrom-MIT.txt",
+      "sha256": "530fa58d7fe896e40b8c9f9806408c2862c4073816d229771c4026431950db92"
+    },
+    {
+      "path": "assets/lib/wavedrom/licenses/onml-MIT.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/licenses/onml-MIT.txt",
+      "sha256": "cd8d3a8da13716b3a2c207c515a7ca2ed6cf0d6c136bf085f0ada7c104a37406"
+    },
+    {
+      "path": "assets/lib/wavedrom/licenses/tspan-MIT.txt",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/licenses/tspan-MIT.txt",
+      "sha256": "d905c118ce3e4b8853405aa4a1d9a3f9cf79fa133d513b4b4a60d30657548965"
+    },
+    {
+      "path": "assets/lib/wavedrom/skins/dark.js",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/skins/dark.js",
+      "sha256": "f86d96f3db2bb2c21d43b00792cefab99e6c035299e318745a39c6898dd3253c"
+    },
+    {
+      "path": "assets/lib/wavedrom/skins/lowkey.js",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/skins/lowkey.js",
+      "sha256": "086bab5b345f8f8c920a6e78d6ee4523bc31c9a96dca33df2af8f8cd49766b2f"
+    },
+    {
+      "path": "assets/lib/wavedrom/skins/narrow.js",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/skins/narrow.js",
+      "sha256": "4fbef357ace302c1e0418e732e48e754cc14770041514f4b42b44581960f5a5d"
+    },
+    {
+      "path": "assets/lib/wavedrom/skins/narrower.js",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/skins/narrower.js",
+      "sha256": "457dd3670e023f2da147e452c97ad3cb9192a7801f87a13aed3b8095351abdbf"
+    },
+    {
+      "path": "assets/lib/wavedrom/skins/narrowerer.js",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/skins/narrowerer.js",
+      "sha256": "2f8b5670935f032e719a55acaa31ad224cd1bd6b415a22f92dce9ddf410d500f"
+    },
+    {
+      "path": "assets/lib/wavedrom/wavedrom.unpkg.min.js",
+      "kind": "copied",
+      "source": "frontend/vendor/wavedrom/wavedrom.unpkg.min.js",
+      "sha256": "068eccf9f3e55e3bc040432a1a218f6271925d703c82ae5b431ad50cc7987bc6"
+    },
+    {
+      "path": "assets/markview.js",
+      "kind": "added",
+      "sha256": "bf8acd4b285a34fd70d3102e859cd1f7ddff778f9eddd808057fcf5d0d2fd2d8"
+    },
+    {
+      "path": "imagehtml.go",
+      "kind": "added",
+      "sha256": "3e1cc06573da4dea3b6aae58feaa8c3e073d08847953300e937fd5a302a10f95"
+    },
+    {
+      "path": "imagename_other.go",
+      "kind": "added",
+      "sha256": "f1d0ce01d2f317a36bec9c42dc167cf1cf7c3c7f868ca08bfc1ce482e9ef569f"
+    },
+    {
+      "path": "imagename_windows.go",
+      "kind": "added",
+      "sha256": "05331a268f9ed4a5ce4c28fe626fb4633cf2561b4e9712dd0dc94f81c8007ddf"
+    },
+    {
+      "path": "imageplace.go",
+      "kind": "added",
+      "sha256": "252ddf8647c677870d052b4b6742d273098558415d8da080204e62b0971d763c"
+    },
+    {
+      "path": "imageserve.go",
+      "kind": "added",
+      "sha256": "fbd306f40deda69107e9b25bba782847cd369ffc24aa2819d8cccde62da479fc"
+    },
+    {
+      "path": "internal/upstream/applog/applog.go",
+      "kind": "copied",
+      "source": "internal/applog/applog.go",
+      "sha256": "030801eb7b0fcc39cd369f79f527fce29c8734c9fde2f1b3af4b7d84b573bbdd"
+    },
+    {
+      "path": "internal/upstream/document/encoding.go",
+      "kind": "copied",
+      "source": "internal/document/encoding.go",
+      "sha256": "1d052c855e15a30975d0e6c76f38a7f3abbdb84ce0ea91d83fbedd66536e1e55"
+    },
+    {
+      "path": "internal/upstream/localurl/localurl.go",
+      "kind": "copied",
+      "source": "internal/localurl/localurl.go",
+      "sha256": "6d139eedeee7d494cfa841e576f8cb501565ba6db82c26d2dda0bc931f8829ec"
+    },
+    {
+      "path": "internal/upstream/localurl/version.go",
+      "kind": "copied",
+      "source": "internal/localurl/version.go",
+      "sha256": "1ca1ae9e924973e5c369024ff69a4d5fa7b6c4addcf7a98d7c2595bfb284c437"
+    },
+    {
+      "path": "internal/upstream/mdfile/kind.go",
+      "kind": "copied",
+      "source": "internal/mdfile/kind.go",
+      "sha256": "6b8e0afca338b1635c5a98054bc7ff4d53974e6ebd6d51b40a867cf75ce4bbac"
+    },
+    {
+      "path": "internal/upstream/mdfile/mdfile.go",
+      "kind": "copied",
+      "source": "internal/mdfile/mdfile.go",
+      "sha256": "ae155a304500f1a71a9a718cf7aba8ee087e1b8b162c4384f65c4d4f569aa88e"
+    },
+    {
+      "path": "internal/upstream/mdfile/notfile.go",
+      "kind": "copied",
+      "source": "internal/mdfile/notfile.go",
+      "sha256": "71041b55694bc0ddef5f167529dcfb4a93e91ec193dbbf2624db8fe72b705af8"
+    },
+    {
+      "path": "internal/upstream/ostheme/mvk_darwin.go",
+      "kind": "added",
+      "sha256": "478010613dce5862281852fa5d76df730155313bc18dd6ad706767a142078f94"
+    },
+    {
+      "path": "internal/upstream/ostheme/ostheme.go",
+      "kind": "copied",
+      "source": "internal/ostheme/ostheme.go",
+      "sha256": "14848367346ba1bea99cf9265bbbf031dc6c82401014b0ebc29489cb0258a464"
+    },
+    {
+      "path": "internal/upstream/ostheme/ostheme_other.go",
+      "kind": "rewritten",
+      "source": "internal/ostheme/ostheme_other.go",
+      "sha256": "037f42e88f6d1f78c05951e48a37ffd5ddd39d3f2e47d8cd0f9184b1dc86b1b5"
+    },
+    {
+      "path": "internal/upstream/ostheme/ostheme_windows.go",
+      "kind": "copied",
+      "source": "internal/ostheme/ostheme_windows.go",
+      "sha256": "0a32889c6b9caa61670f4bf8901986e23df8a62426de3e79ab6f5d7f2fc2084b"
+    },
+    {
+      "path": "internal/upstream/renderer/alertbody.go",
+      "kind": "copied",
+      "source": "internal/renderer/alertbody.go",
+      "sha256": "d88cfb9db1887b9b3107a61f75f0320d86d23e039a9a1df2f19fa3e063a72cb7"
+    },
+    {
+      "path": "internal/upstream/renderer/alertbox.go",
+      "kind": "copied",
+      "source": "internal/renderer/alertbox.go",
+      "sha256": "59a75b4cc32382dea71b356cb564a4d916a940fdddfb27a683442eaf5aa7faa8"
+    },
+    {
+      "path": "internal/upstream/renderer/alertmarker.go",
+      "kind": "copied",
+      "source": "internal/renderer/alertmarker.go",
+      "sha256": "3d3bdcc83204c40728d1c18cce09ef2f9090452da09ed36922e8cb19089dec25"
+    },
+    {
+      "path": "internal/upstream/renderer/alertplace.go",
+      "kind": "copied",
+      "source": "internal/renderer/alertplace.go",
+      "sha256": "15cc07787e1f9feb19aac846b70e4a6bf57eb246821953673e2e6406b24f77f4"
+    },
+    {
+      "path": "internal/upstream/renderer/alerts.go",
+      "kind": "copied",
+      "source": "internal/renderer/alerts.go",
+      "sha256": "79763f5497ec0f8956e0dad9c65ad0b9b86064d9e82a4af7c05991a8f6ecc929"
+    },
+    {
+      "path": "internal/upstream/renderer/anchor.go",
+      "kind": "copied",
+      "source": "internal/renderer/anchor.go",
+      "sha256": "1b3456052075854e9b0d2a509e8e7bc652f6c562d2207c837069f9da04e8b080"
+    },
+    {
+      "path": "internal/upstream/renderer/barelink.go",
+      "kind": "copied",
+      "source": "internal/renderer/barelink.go",
+      "sha256": "ef03dccfd9944bb4fdec279137185e9014400544731f79308c07a40e868982d4"
+    },
+    {
+      "path": "internal/upstream/renderer/barelinkhtml.go",
+      "kind": "copied",
+      "source": "internal/renderer/barelinkhtml.go",
+      "sha256": "27dee649a3466fe86a62c6976c8079b031dd2654e95289135f7e8e4bb9c38c88"
+    },
+    {
+      "path": "internal/upstream/renderer/barelinkscan.go",
+      "kind": "copied",
+      "source": "internal/renderer/barelinkscan.go",
+      "sha256": "3970e6a604999ede12a109038dfdb6acb7e7076627a97878201c56e24a29be7e"
+    },
+    {
+      "path": "internal/upstream/renderer/barelinktree.go",
+      "kind": "copied",
+      "source": "internal/renderer/barelinktree.go",
+      "sha256": "f1642b9758490a1ad3f6e7afc82940140c133379cd0137daec111ad6f0ef459a"
+    },
+    {
+      "path": "internal/upstream/renderer/colorstyle.go",
+      "kind": "copied",
+      "source": "internal/renderer/colorstyle.go",
+      "sha256": "8b3df4ba24fd4fb57d84d1e0a617dce2756a8b0795637a2ba25feb702fbed15c"
+    },
+    {
+      "path": "internal/upstream/renderer/commentblocks.go",
+      "kind": "copied",
+      "source": "internal/renderer/commentblocks.go",
+      "sha256": "cf69d9cb3199f527dc29861188bfea999177bde2974765d609755924a2b3d563"
+    },
+    {
+      "path": "internal/upstream/renderer/decode.go",
+      "kind": "copied",
+      "source": "internal/renderer/decode.go",
+      "sha256": "2cdf50f076014a26e3a74faaf806ce304c741eedecad6a20157bbc73c9761f92"
+    },
+    {
+      "path": "internal/upstream/renderer/detailstitle.go",
+      "kind": "copied",
+      "source": "internal/renderer/detailstitle.go",
+      "sha256": "0f3d9a8f77c1786175989db7f0378e6a18ee79f55fe4cfe03c0e7e5f0e374998"
+    },
+    {
+      "path": "internal/upstream/renderer/drivelink.go",
+      "kind": "copied",
+      "source": "internal/renderer/drivelink.go",
+      "sha256": "8bad49a8b32d863b045a8e0b2f39f044b2b1f1133d1558d74b4da177ebcfea99"
+    },
+    {
+      "path": "internal/upstream/renderer/editref.go",
+      "kind": "copied",
+      "source": "internal/renderer/editref.go",
+      "sha256": "7ea37167d24fd5ff6e83c16221ccde4307205cea0def1c4ff20dc56298f0dfe1"
+    },
+    {
+      "path": "internal/upstream/renderer/emojihtml.go",
+      "kind": "copied",
+      "source": "internal/renderer/emojihtml.go",
+      "sha256": "b264bb553206c8ba1227e67740f666fd397b5583bc61e4601344c833700a6467"
+    },
+    {
+      "path": "internal/upstream/renderer/emojisize.go",
+      "kind": "copied",
+      "source": "internal/renderer/emojisize.go",
+      "sha256": "00fc256b5151674e55f83ab0864efcd882fb1e9c193c6221a0836b49c9a792c9"
+    },
+    {
+      "path": "internal/upstream/renderer/emptylink.go",
+      "kind": "copied",
+      "source": "internal/renderer/emptylink.go",
+      "sha256": "6765a1b4fc3078409d09ef56ec5bc72df091f85acad0a886ee2f95c02f6e39b6"
+    },
+    {
+      "path": "internal/upstream/renderer/fence.go",
+      "kind": "copied",
+      "source": "internal/renderer/fence.go",
+      "sha256": "16084d49347df5bd2e11d2aaa81253e0408b7af0dde334e7315c3b9c6a8acbf6"
+    },
+    {
+      "path": "internal/upstream/renderer/footnoteclass.go",
+      "kind": "copied",
+      "source": "internal/renderer/footnoteclass.go",
+      "sha256": "40939b20fbc7137879ec44a5fcfc49f1775baaed6f368bb54e45cc07c4dac0d3"
+    },
+    {
+      "path": "internal/upstream/renderer/frontmatter.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/frontmatter.go",
+      "sha256": "5551460b7938ed506359c7c59e12fc62de737a3016429590fead318645f386cd"
+    },
+    {
+      "path": "internal/upstream/renderer/frontmatterescape.go",
+      "kind": "copied",
+      "source": "internal/renderer/frontmatterescape.go",
+      "sha256": "05607bfce1ab07b46da8720c55e5b6aee49822c5e4ace2f9ae6ae79383acaabe"
+    },
+    {
+      "path": "internal/upstream/renderer/frontmattergh.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/frontmattergh.go",
+      "sha256": "0ba3b4c3ed3d6dad7c486f20a579ff1c4d42f7b0a5b28db30900afcd7db7abd4"
+    },
+    {
+      "path": "internal/upstream/renderer/frontmattermath.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/frontmattermath.go",
+      "sha256": "de2debc80844161187f1d0ca86e372e8d81c44d0adbef5a6d937a0dcd1ef1885"
+    },
+    {
+      "path": "internal/upstream/renderer/frontmatterproblem.go",
+      "kind": "copied",
+      "source": "internal/renderer/frontmatterproblem.go",
+      "sha256": "4b608f56da95fc9a813dbfbc25c60f17b165197889c83a7aaadfecc8cb63d38e"
+    },
+    {
+      "path": "internal/upstream/renderer/frontmattertoml.go",
+      "kind": "copied",
+      "source": "internal/renderer/frontmattertoml.go",
+      "sha256": "fadb4bb5bbb5535e6a00b09003c3834a60394f274f5d4926d7937170d28fb5aa"
+    },
+    {
+      "path": "internal/upstream/renderer/frontmatteryaml.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/frontmatteryaml.go",
+      "sha256": "6a383375f5cb747241eaf414b522018dfd7d5bc889709cd867ec12ce7b1ebca5"
+    },
+    {
+      "path": "internal/upstream/renderer/highlight.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/highlight.go",
+      "sha256": "2ba9aa99ced4f667fba4b6956ba4ca074f4032ae9eb0da30304a6caf04e7f54b"
+    },
+    {
+      "path": "internal/upstream/renderer/highlightcost.go",
+      "kind": "copied",
+      "source": "internal/renderer/highlightcost.go",
+      "sha256": "919561c39524287903a9f67615be24b6d4185cc55c97bc74368a63238cf2fcf2"
+    },
+    {
+      "path": "internal/upstream/renderer/highlightlexers.go",
+      "kind": "copied",
+      "source": "internal/renderer/highlightlexers.go",
+      "sha256": "cb5dcf6c510502472bfd44a704e7b682c03eb6352c1e1b7c74dce7b984253859"
+    },
+    {
+      "path": "internal/upstream/renderer/imagefile.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/imagefile.go",
+      "sha256": "3d58ac8aa63e10642f006562ab53755d7535fa708503706f687d36a5260d6b67"
+    },
+    {
+      "path": "internal/upstream/renderer/imageurl.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/imageurl.go",
+      "sha256": "267116790ba9035c2506bde338879b6482cb641361714c820a28c3e7dc8af56d"
+    },
+    {
+      "path": "internal/upstream/renderer/lazytable.go",
+      "kind": "copied",
+      "source": "internal/renderer/lazytable.go",
+      "sha256": "a7207f36d8da1e286c45a1b03c704ed9419373ee14fef204c27a08f47c7d1f3f"
+    },
+    {
+      "path": "internal/upstream/renderer/lazytag.go",
+      "kind": "copied",
+      "source": "internal/renderer/lazytag.go",
+      "sha256": "d08d26e1b21c8f483765abe26f731a42297aaf5ab02de91c237bc226fc10f172"
+    },
+    {
+      "path": "internal/upstream/renderer/lines.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/lines.go",
+      "sha256": "6a2ab67d170836cc887df9f1de7c46fc14a6613f4e76da64014d19d960d6d757"
+    },
+    {
+      "path": "internal/upstream/renderer/linkend.go",
+      "kind": "copied",
+      "source": "internal/renderer/linkend.go",
+      "sha256": "2ee49206adbe032e790312ccbf49f209d8a6698400e3727b81d1b7c7be0f2f0b"
+    },
+    {
+      "path": "internal/upstream/renderer/locate.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/locate.go",
+      "sha256": "07ef166c4c4ea6e7e11f10a17e2841634f6d735caf956bb38907954bb7b49cad"
+    },
+    {
+      "path": "internal/upstream/renderer/math.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/math.go",
+      "sha256": "02568e345020e059b0bfe34fae7d72235fe02896b4bb3dc9fc9f3f368f296833"
+    },
+    {
+      "path": "internal/upstream/renderer/mathdouble.go",
+      "kind": "copied",
+      "source": "internal/renderer/mathdouble.go",
+      "sha256": "b53ede818b6a54f5d942a7c03731404bde49aa090b6ae5f794ad4508793b7d62"
+    },
+    {
+      "path": "internal/upstream/renderer/mathgithub.go",
+      "kind": "copied",
+      "source": "internal/renderer/mathgithub.go",
+      "sha256": "513d32b103882a983fce8849ca8d91adce4142a45d2c8ef6d1e5c70da361611a"
+    },
+    {
+      "path": "internal/upstream/renderer/mathhtml.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/mathhtml.go",
+      "sha256": "b5b6494934a7f500845ea88bb3c47735aacfd5987ca1c3f836f22c5ad5906829"
+    },
+    {
+      "path": "internal/upstream/renderer/mathopencode.go",
+      "kind": "copied",
+      "source": "internal/renderer/mathopencode.go",
+      "sha256": "5894d992c7f7420ca55de6671b50d56aa41e174f0d5b7cbaf998f57dca23e824"
+    },
+    {
+      "path": "internal/upstream/renderer/mathplace.go",
+      "kind": "copied",
+      "source": "internal/renderer/mathplace.go",
+      "sha256": "2c857529963c5f60b7394767c90f767cce0ab70e2e6fdc561095cfcf71814ae9"
+    },
+    {
+      "path": "internal/upstream/renderer/mathrawcode.go",
+      "kind": "copied",
+      "source": "internal/renderer/mathrawcode.go",
+      "sha256": "70ed3bd7976e51483deddb53fc7356cfcc22ebe64af58080b30091c3aa5ff60e"
+    },
+    {
+      "path": "internal/upstream/renderer/mathtagcut.go",
+      "kind": "copied",
+      "source": "internal/renderer/mathtagcut.go",
+      "sha256": "6ff2cfd61e12453c2fe9061631be82a09a0796d80ed2fecf7196237498726b35"
+    },
+    {
+      "path": "internal/upstream/renderer/mathtex.go",
+      "kind": "copied",
+      "source": "internal/renderer/mathtex.go",
+      "sha256": "83b351f4ecb7da3999a7daf9ecbfa519872494b5de3c88fbc66c18bbf3f1b709"
+    },
+    {
+      "path": "internal/upstream/renderer/mermaid.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/mermaid.go",
+      "sha256": "f70a48ae45d03bf4a53f1f8c889d197848178b86fc73e973327d4bdb8e083c01"
+    },
+    {
+      "path": "internal/upstream/renderer/mermaidfile.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/mermaidfile.go",
+      "sha256": "51aa8575ee3df5a9a632e8d3c149c4d6e331b214d71284693f1a7faf8e6ea9da"
+    },
+    {
+      "path": "internal/upstream/renderer/mvk_lines.go",
+      "kind": "added",
+      "sha256": "2123455fb717a0f25cb83a31d309399b62f463d2c577719d838a742fc19e93fa"
+    },
+    {
+      "path": "internal/upstream/renderer/mvk_links.go",
+      "kind": "added",
+      "sha256": "8abaad57d161beffeee99029a3e8c2b74964e88c7364b769cf69c690c41bbde7"
+    },
+    {
+      "path": "internal/upstream/renderer/nolink.go",
+      "kind": "copied",
+      "source": "internal/renderer/nolink.go",
+      "sha256": "d7586ed8ead1bd7d94804b4867d018e4ebc680cadeb3779334d0e90876230ca7"
+    },
+    {
+      "path": "internal/upstream/renderer/plantuml.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/plantuml.go",
+      "sha256": "4a2147a375493307d635892d01ebdce4c7c047e899a969b371a3368c03b88aac"
+    },
+    {
+      "path": "internal/upstream/renderer/plantumlfile.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/plantumlfile.go",
+      "sha256": "5af08baa87e23c79235fd1ece4a02f73d12e4ce3dc5333cd6a2b71083dea9b79"
+    },
+    {
+      "path": "internal/upstream/renderer/prelang.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/prelang.go",
+      "sha256": "50b469ddbef968f412e57f8de4a683555275c7c1217b94f605cf6077b7880610"
+    },
+    {
+      "path": "internal/upstream/renderer/rawdecl.go",
+      "kind": "copied",
+      "source": "internal/renderer/rawdecl.go",
+      "sha256": "8b8bd5863c1da630f43579cde89763dc7ddefe47702cefbd1c920a905ee32f9a"
+    },
+    {
+      "path": "internal/upstream/renderer/rawfilter.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/rawfilter.go",
+      "sha256": "750ea1124b182358ac816ae0642364c01cfcff5aa0ab4d3f44682216eb1c7d75"
+    },
+    {
+      "path": "internal/upstream/renderer/rawheading.go",
+      "kind": "copied",
+      "source": "internal/renderer/rawheading.go",
+      "sha256": "1d6b20380d8724225827f08fcc5dacacb6f1069a4e8fd37e94205b377b379032"
+    },
+    {
+      "path": "internal/upstream/renderer/rawscan.go",
+      "kind": "copied",
+      "source": "internal/renderer/rawscan.go",
+      "sha256": "b88466d322743a98c16fa6b7f0044d0675d8a55ee9bbdaa0ad0743521fa420ab"
+    },
+    {
+      "path": "internal/upstream/renderer/rawunclosed.go",
+      "kind": "copied",
+      "source": "internal/renderer/rawunclosed.go",
+      "sha256": "eab5e2d449383f1c25a209317d083d7d46ce6e0c2383acdbec99eb818fbb25a4"
+    },
+    {
+      "path": "internal/upstream/renderer/renderer.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/renderer.go",
+      "sha256": "2d5f5b5802c7cac14137b433e6228a0283590a89e2f4c4d5d6f77215535ec684"
+    },
+    {
+      "path": "internal/upstream/renderer/rootimage.go",
+      "kind": "copied",
+      "source": "internal/renderer/rootimage.go",
+      "sha256": "20ef4e363570f8a58cd668527b87336787cb9c2f069abd0cc7301fb491d4d9da"
+    },
+    {
+      "path": "internal/upstream/renderer/sanitize.go",
+      "kind": "copied",
+      "source": "internal/renderer/sanitize.go",
+      "sha256": "68b40a81ce89525bf769b288b114d1eacf9aa8034099313c169045bcaee91cb7"
+    },
+    {
+      "path": "internal/upstream/renderer/sanitizepatterns.go",
+      "kind": "copied",
+      "source": "internal/renderer/sanitizepatterns.go",
+      "sha256": "cc9054e6a32849f1347ff024be8bc6ddbf51c8bc60d061c825390950785684e2"
+    },
+    {
+      "path": "internal/upstream/renderer/shortcode.go",
+      "kind": "copied",
+      "source": "internal/renderer/shortcode.go",
+      "sha256": "f5661fadb18309e8bec92fa3d6b7ea74cf7627c11a18782065cd47cbd0afc401"
+    },
+    {
+      "path": "internal/upstream/renderer/strong.go",
+      "kind": "copied",
+      "source": "internal/renderer/strong.go",
+      "sha256": "994d6f7e5f54ed96b4df7c792499f47fec67b495b31bb173bd14a91cca3fdee2"
+    },
+    {
+      "path": "internal/upstream/renderer/tablecolumns.go",
+      "kind": "copied",
+      "source": "internal/renderer/tablecolumns.go",
+      "sha256": "e4cbcd2c0f29515c00fd43bd0ab76185981a2515d7beed1efb7b54c9481d0e21"
+    },
+    {
+      "path": "internal/upstream/renderer/tableend.go",
+      "kind": "copied",
+      "source": "internal/renderer/tableend.go",
+      "sha256": "574ec2e3e9ad1107e171492ff69e5b51ee4c2f3505dd78f56c8a727f39bb4eb3"
+    },
+    {
+      "path": "internal/upstream/renderer/tableloose.go",
+      "kind": "copied",
+      "source": "internal/renderer/tableloose.go",
+      "sha256": "e581cea5d1d3e9c7e1ad41976d2bf03a4a8d14a3bde0a5e362d8834ccf28089f"
+    },
+    {
+      "path": "internal/upstream/renderer/unclosed.go",
+      "kind": "copied",
+      "source": "internal/renderer/unclosed.go",
+      "sha256": "fec7a11284f267371c36dba49eaf87c16b1343d27425b8b91dc226f6ac42fd9e"
+    },
+    {
+      "path": "internal/upstream/renderer/visible.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/visible.go",
+      "sha256": "1be7e032ba233b8910c67317eafd1e0d8f461c7a76990b1010f7708ac96bc7ef"
+    },
+    {
+      "path": "internal/upstream/renderer/visiblebuild.go",
+      "kind": "copied",
+      "source": "internal/renderer/visiblebuild.go",
+      "sha256": "5ef878263c83066b1066abec99166c7a4e5573aca8ab855fe7e0c0088f63cc15"
+    },
+    {
+      "path": "internal/upstream/renderer/visiblemarks.go",
+      "kind": "copied",
+      "source": "internal/renderer/visiblemarks.go",
+      "sha256": "7f468b3c9ca45dac3328d090f637d423d7269dfef6c182d9cd6e9d084e4affff"
+    },
+    {
+      "path": "internal/upstream/renderer/visibletags.go",
+      "kind": "copied",
+      "source": "internal/renderer/visibletags.go",
+      "sha256": "66c60ed9c0c389fae83ae0c23f2f24c543c140a5d0429176af1c5466143b7cab"
+    },
+    {
+      "path": "internal/upstream/renderer/wavedrom.go",
+      "kind": "rewritten",
+      "source": "internal/renderer/wavedrom.go",
+      "sha256": "4b08ae6e818f4cd8a424a1940c7b037f66fa0bb7202064b521bc940b7fdb6ae9"
+    },
+    {
+      "path": "markview.go",
+      "kind": "added",
+      "sha256": "4e9dd76c0addc2be378b5c9d5c3bd18b0b34784f0efadabf150c437a40432a01"
+    },
+    {
+      "path": "serve.go",
+      "kind": "added",
+      "sha256": "2d9049369ac3a94f79df4905836bfe474eb934973f3c7be45c9b6596dc281d8e"
+    },
+    {
+      "path": "settings.go",
+      "kind": "added",
+      "sha256": "1f55cbe25fc3d5f3e013857ad48c0c6321b86472ea0c9bd90469380e04bb2c8b"
+    },
+    {
+      "path": "settings_gen.go",
+      "kind": "generated",
+      "sha256": "1ff1fbe4dd9b53a74e40f83a74d4dc5c5d16afea6fd7cb9b9750b02309acbc57"
+    },
+    {
+      "path": "upstream_gen.go",
+      "kind": "generated",
+      "sha256": "88122cd024ca7a910619649117afc9ce09bc067d522216ed1b568bc2b933d0e2"
+    }
+  ]
+}

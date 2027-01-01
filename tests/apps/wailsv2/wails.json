@@ -1,0 +1,14 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "markviewkit-app-v2",
+  "outputfilename": "markviewkit-app-v2",
+  "wailsjsdir": "build/wailsjs",
+  "author": { "name": "kznagamori" },
+  "info": {
+    "companyName": "kznagamori",
+    "productName": "MarkViewKit 確認用アプリ",
+    "productVersion": "0.0.0",
+    "copyright": "MIT License",
+    "comments": "MarkViewKit の生成ライブラリを確かめるアプリ"
+  }
+}

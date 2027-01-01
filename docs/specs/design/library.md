@@ -100,7 +100,10 @@ type Settings struct {
 
 - どの項目も同じ規則で扱う。空文字は省略、一覧にない値は不正な値とし、どちらもその項目だけを既定値にする。大文字と小文字は区別する。
 - 使える値は、`string` の定数でも提供する。名前は、`Settings` の項目名に、値の先頭を大文字にしたものを続ける。`github` だけは `GitHub` とする。例: `ThemeLight`、`GitHubViewOn`、`MermaidStyleGitHub`、`MermaidColorNone`、`PlantUMLColorIndigo`、`WaveDromStyleMono`、`FrontMatterSource`（Q-112）。
-- 使える値と既定値は、同期元から読み取ったもの（D-11）を使う。
+- 使える値と既定値は、同期元から読み取ったもの（D-11）を使い、`settings_gen.go` に書く（Q-117）。
+  - 使える値は、上の規則で名付けた `string` の定数で書く。
+  - 既定値は、名前が `default` で始まる変数、定数、関数の中の `FrontMatter: 値` の形か、`defaultFrontMatter` のように項目名を続けた名前の値で書く。
+  - ほかのファイルの型や関数を参照せず、このファイルだけでビルドできるようにする。
 - 不正な値でもエラーを返さず、描画を続ける。
 - `"none"` は、同期元の空文字（色の指定なし）に変換する。図の色は、その図の見た目が `"default"` の場合だけ反映する。判定は同期元の処理に任せる。
 - GitHub view がオンのときも、`View` には個別の設定をそのまま入れる。
@@ -109,7 +112,7 @@ type Settings struct {
 
 GitHub view の優先順位（F-12）は、同期元の処理をそのまま使う。`lazy.js` や `frontmatter.js` などが `gitHubView` を見て表示を切り替える。
 
-**根拠**: Q-22、Q-23、Q-67、Q-112
+**根拠**: Q-22、Q-23、Q-67、Q-112、Q-117
 
 ## D-21 OS のテーマの判定
 

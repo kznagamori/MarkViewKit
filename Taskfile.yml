@@ -1,0 +1,152 @@
+# 作業用のコマンド（D-03）。
+#
+# 中身は go と gofmt のコマンドだけにする。Task のないところでも、同じコマンドを直接実行できる。
+
+version: "3"
+
+vars:
+  # 静的解析のツールの版は、ここだけに書く。
+  STATICCHECK: honnef.co/go/tools/cmd/staticcheck@v0.8.2
+  GOVULNCHECK: golang.org/x/vuln/cmd/govulncheck@v1.11.0
+  VERSION:
+    sh: go run ./scripts/version
+  WAILS2:
+    sh: go -C tests/apps/wailsv2 list -m -f "{{`{{.Version}}`}}" github.com/wailsapp/wails/v2
+
+tasks:
+  sync:
+    desc: "go_MarkView の指定版を同期する（例: task sync TAG=v1.2.0）"
+    cmds:
+      - go run -ldflags "-X main.version={{.VERSION}}" ./cmd/mvksync -tag "{{.TAG}}"
+
+  build:
+    desc: ルートのモジュールをビルドする
+    cmds:
+      - go build ./...
+
+  test:
+    desc: 単体テストと、ブラウザのテストを実行する
+    cmds:
+      - task: test:unit
+      - task: test:browser
+
+  test:unit:
+    desc: 単体テストと、取り込みのテストを実行する
+    cmds:
+      - go test -timeout 30m ./...
+
+  test:browser:
+    desc: Chrome でのテストを実行する（先に task upstream を実行する）
+    deps: [testdocs]
+    cmds:
+      - go -C tests test -timeout 60m ./...
+
+  test:apps:
+    desc: 確認用アプリの自動確認を実行する（先に task upstream を実行する）
+    deps: ["app:v3", "app:v2"]
+    cmds:
+      - go -C tests test -tags apps -count=1 -timeout 60m ./apptest
+
+  test:perf:
+    desc: 描画時間を測る（開発者の Windows 11 で、リリースの前に実行する）
+    deps: ["app:v3", "app:v2"]
+    cmds:
+      - go -C tests test -tags perf -count=1 -timeout 30m -v ./apptest
+
+  test:sync:
+    desc: 本物の版の同期と、同期から取り込みまでを確かめる（開発者の Windows で実行する）
+    deps: [testdocs, icons]
+    cmds:
+      - go -C tests test -tags realsync -count=1 -timeout 120m ./apptest
+
+  upstream:
+    desc: 比較に使う同期元のソースを、GitHub から取得する
+    cmds:
+      - go run ./scripts/upstream
+
+  app:v3:
+    desc: Wails v3 の確認用アプリをビルドする
+    deps: [testdocs, icons]
+    cmds:
+      - go run ./scripts/buildapp -app wailsv3 -version "{{.VERSION}}"
+
+  app:v2:
+    desc: Wails v2 の確認用アプリをビルドする
+    deps: [testdocs, icons]
+    cmds:
+      - go run ./scripts/buildapp -app wailsv2 -version "{{.VERSION}}"
+
+  lint:
+    desc: 整形と静的解析を行う
+    cmds:
+      - task: lint:common
+      - task: lint:apps
+
+  lint:common:
+    desc: ルートと tests/ の、整形と静的解析を行う
+    deps: [testdocs]
+    cmds:
+      # 同期元から写した markview/internal/upstream/ と、tests/.upstream/ を除く。
+      # 拡張子が .tmpl の Go のひな形は、フォルダーの指定では調べられないので、ファイルの名前で渡す。
+      - gofmt -d internal/template/*.go.tmpl internal/template/internal/upstream/*/*.go.tmpl
+      - gofmt -d cmd internal scripts markview/*.go tests/apps tests/apptest tests/browser tests/internal tests/manualsheet
+      - task: lint:module
+        vars: { DIR: ".", PACKAGES: "./cmd/... ./internal/... ./scripts/... ./markview" }
+      # tests/apptest/ は、ビルドタグを付けないと調べられない。共有の関数が未使用とみなされないように、3つをまとめて付ける。
+      - task: lint:module
+        vars: { DIR: "tests", TAGS: "-tags=apps,perf,realsync" }
+      - go run scripts/checkclaudemd/main.go
+
+  lint:apps:
+    desc: 確認用アプリの静的解析を行う
+    deps: [testdocs]
+    cmds:
+      # Linux では、ビルド（scripts/buildapp）と同じタグを付ける。Wails v3 と v2 の使う画面の部品を、CI に入れるものにそろえる。
+      # 呼び出し先のタスクには env が渡らないので、変数で渡す。
+      - for: ["tests/apps/wailsv3", "tests/apps/wailsv2"]
+        task: lint:module
+        vars: { DIR: "{{.ITEM}}", TAGS: '{{if eq OS "linux"}}-tags=gtk3,webkit2_41{{end}}' }
+
+  lint:module:
+    internal: true
+    cmds:
+      - go -C {{.DIR}} vet {{.TAGS}} {{.PACKAGES | default "./..."}}
+      - go -C {{.DIR}} run {{.STATICCHECK}} {{.TAGS}} {{.PACKAGES | default "./..."}}
+      # 結果を記録するだけにする（D-07）。
+      - cmd: go -C {{.DIR}} run {{.GOVULNCHECK}} {{.TAGS}} {{.PACKAGES | default "./..."}}
+        ignore_error: true
+
+  tidy:
+    desc: ルートのほかの3つのモジュールの依存関係を更新する（同期の後に実行する）
+    deps: [testdocs]
+    cmds:
+      - go -C tests mod tidy
+      - go -C tests/apps/wailsv3 mod tidy
+      - go -C tests/apps/wailsv2 mod tidy
+
+  apps:update:
+    desc: 確認用アプリの Wails を、最新版に上げる
+    deps: [testdocs]
+    cmds:
+      - go -C tests/apps/wailsv3 get github.com/wailsapp/wails/v3@latest
+      - go -C tests/apps/wailsv2 get github.com/wailsapp/wails/v2@latest
+      - go -C tests/apps/wailsv3 mod tidy
+      - go -C tests/apps/wailsv2 mod tidy
+
+  version:
+    desc: 埋め込むバージョンを表示する
+    cmds:
+      - go run ./scripts/version
+
+  testdocs:
+    desc: 検証用の文書を用意する
+    deps: [icons]
+    run: once
+    cmds:
+      - go run ./scripts/testdocs
+
+  icons:
+    desc: アイコンを用意する
+    run: once
+    cmds:
+      - go run ./scripts/copyicons

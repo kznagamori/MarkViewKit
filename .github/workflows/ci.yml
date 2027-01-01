@@ -1,0 +1,112 @@
+# プルリクエストと main への push で行う確認（D-07）。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TASK: go run github.com/go-task/task/v3/cmd/task@v3.54.0
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      # 確認用アプリは、ビルドに必要なものがある apps のジョブで調べる。
+      - run: $TASK lint:common
+
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      # 取り込みのテストは、モジュールのキャッシュを配布元にする。
+      - run: go mod download
+      - run: go test ./...
+        if: runner.os != 'Linux'
+      - run: go test -race ./...
+        if: runner.os == 'Linux'
+
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      # Chrome の sandbox が使うユーザー名前空間を、Ubuntu で許可する。
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        if: runner.os == 'Linux'
+      - run: $TASK upstream
+      - run: $TASK test:browser
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-${{ matrix.os }}
+          path: tests/results/
+          if-no-files-found: ignore
+
+  apps:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: Linux のビルドと仮想の画面に必要なもの
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
+      - run: go mod download && go -C tests/apps/wailsv3 mod download && go -C tests/apps/wailsv2 mod download
+      - run: $TASK upstream
+        if: runner.os == 'Windows'
+      - run: $TASK lint:apps
+      - run: $TASK test:apps
+        if: runner.os != 'Linux'
+      - run: xvfb-run -a -s "-screen 0 1280x1024x24" $TASK test:apps
+        if: runner.os == 'Linux'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: apps-${{ matrix.os }}
+          path: tests/results/
+          if-no-files-found: ignore

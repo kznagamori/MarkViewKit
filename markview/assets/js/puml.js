@@ -1,0 +1,227 @@
+// puml.js — 本文の PlantUML のブロックの描画（FR-024, MD-083, MD-084, NFR-013, IMP-230, IMP-233）。
+//
+// **呼び出し側は lazy.js を通す**（lazy.js が drawPlantUML / redrawPlantUML と、pumlengine.js の ensurePlantUML /
+// renderPlantUMLImage を再 export する。IMP-230 の export の置き場所）。lazy.js が 400 行の目安を超えたため分けた（IMP-011）。
+//
+// PlantUML は Mermaid に似ているが、**同じやり方では書けない**（IMP-233）。処理系の癖と、その読み込み・1 枚の描画は
+// pumlengine.js にある。
+//
+// **描くのは鍵の合う図のブロックだけであり、描く原文は ownSource から取る**（IMP-230, IMP-260, BUG-014）。
+
+import { isCurrentDrawing, nextDiagramId, putUp, releaseHeight, sourcePre, startDrawing, takeDown } from "./drawing.js";
+import { onDiagramSettled } from "./media.js";
+import { PLANTUML_MAX_SVG_SIZE, ensurePlantUML, ensureThemes, inTurn, paintStyled, primePlantUML } from "./pumlengine.js";
+import { isOwnRef, ownSource } from "./refs.js";
+import { syncHits } from "./search.js";
+import { diagramLook, state } from "./state.js";
+import { S } from "./strings.js";
+
+// drawPlantUML は PlantUML ブロックを描画する（FR-024, IMP-233）。
+//
+// **条件を付けずに呼んでよい。** 描くものが無ければ資産を読まずに戻るため、
+// NFR-013 は保たれる。取り込み指令で拒まれたブロック（IMP-119）は
+// needsPlantUML を立てないが、**理由は出さなければならない**（DSP-272）。
+//
+// **「描くもの」は鍵の合うブロックで数える**（IMP-233）。生 HTML の偽のブロックだけの文書で
+// 資産（5 MiB 超）を読まない（NFR-013, BUG-014）。
+//
+// gen は描画の世代（drawing.js の startDrawing）。文書の描画（IMP-220 の手順 8）では Mermaid と
+// 同じ番号を渡す。省くと自分で世代を進める（描画スモークのように単独で呼ぶ場合）。
+//
+// **描けなかったブロック（理由を添えたもの）は描かない**（DSP-370, IMP-233）。効くのはテーマの切り替えに
+// よる描き直しである。描き直すと、描けないまま原文の <pre> を器に置き換えるため、理由が出るまで本文が
+// 動き、原文の中の検索のハイライトが外れる（v1.0.0 から）。原文は CSS だけで新しい配色に追随する。
+export async function drawPlantUML(root, gen = startDrawing()) {
+  // **GitHub view の間の Markdown の文書では描かず、資産も読まず、理由も知らせも出さない**（IMP-230, IMP-269）。テーマの
+  // 描き直しで固定した高さは解く（描き直しの途中に入れると、解く「次の描画」が来ない。4.149.0）
+  if (state.gitHubView && state.doc && state.doc.kind === "markdown") return void ownPlantUMLBlocks(root).forEach(releaseHeight);
+  markRejected(root);
+
+  const targets = ownPlantUMLBlocks(root)
+    .filter((block) => !block.querySelector(":scope > :is(.plantuml-error, .plantuml-rendered:not([data-pending]))"))
+    .map((block) => block.querySelector("pre.plantuml-source"))
+    .filter((pre) => pre !== null);
+  if (targets.length === 0) return;
+
+  const loaded = await ensurePlantUML();
+  if (!isCurrentDrawing(gen)) return;
+
+  if (!loaded) {
+    // **図を 1 つも描かない場合も、ブロックそれぞれについて知らせる**（IMP-230）。
+    for (const pre of targets) {
+      const block = pre.closest(".code-block");
+      showPlantUMLError(block, S.pumlFailed);
+      settleDiagram(block);
+    }
+    return;
+  }
+
+  // **逐次描く**（IMP-233）。完了検知の監視対象を図の数だけ同時に作らない。
+  for (const pre of targets) {
+    // **世代が変われば残りを描かない**（IMP-230）。
+    if (!isCurrentDrawing(gen)) return;
+
+    // **テーマの定義を読めなければ、その図だけを描かずに理由を出す**（IMP-236。BUG-104）。!theme の無い図は描く
+    const block = pre.closest(".code-block");
+    if (!(await ensureThemes(sourceLines(block)))) {
+      if (!isCurrentDrawing(gen)) return;
+      showPlantUMLError(block, S.pumlFailed);
+      settleDiagram(block);
+      continue;
+    }
+    await inTurn(() => drawOnePlantUML(pre, gen));
+  }
+}
+
+// redrawPlantUML はテーマ切り替え後に引き直す（IMP-243, FR-070）。
+//
+// 描画済みの SVG を原文（ownSource）から作った <pre> へ戻してから描き直す。
+// 原文を属性に持たせてあるのはこのためでもある（IMP-119）。
+//
+// **資産を読み込んでいる途中でも描く**（lazy.js の redrawMermaid と同じ理由。IMP-233）。読み込み中なら
+// 同じ読み込みを待つ——viz-global.js を 2 度実行しない（drawing.js の loadScript）。
+//
+// **描き直す図のブロックは、描き終えるまで高さを保つ**（DSP-370。drawing.js の takeDown）。**原文が見えているもの（描きかけと、
+// コードの表示。BUG-030, FR-124）は、器だけを外す。**
+export async function redrawPlantUML(root, gen = startDrawing()) {
+  if (state.gitHubView && state.doc && state.doc.kind === "markdown") return; // 隠している図は描き直さない（IMP-243, IMP-269）
+  for (const block of ownPlantUMLBlocks(root)) {
+    const rendered = block.querySelector(".plantuml-rendered");
+    // **編集欄を開いているブロックは飛ばす**（FR-140 の表の「保ったまま」。IMP-264。取り消したら codeedit.js が描き直す）
+    if (!rendered || block.classList.contains("is-code-editing")) continue;
+
+    takeDown(block, rendered, sourceElement);
+  }
+
+  await drawPlantUML(root, gen);
+}
+
+// drawOnePlantUML は 1 枚描いて、完了を DOM で待つ。
+//
+// **render() は Promise を返さない**（IMP-233 の 1）。await しても即座に戻り、
+// SVG はあとから対象要素へ書き込まれる。
+async function drawOnePlantUML(pre, gen) {
+  // **順番が来た時点で世代が変わっているか、原文が本文から外れていれば描かない**（順番待ちの間に文書の切り替え・
+  // 再描画・テーマの切り替えが起きた。IMP-230。描かせても書く先が無い）
+  if (!isCurrentDrawing(gen) || !pre.isConnected) return;
+
+  // **直前の図の種類に引きずられないように、捨てる図を先に描かせる**（BUG-103）。待つ間に世代が変わることがある
+  await primePlantUML();
+  if (!isCurrentDrawing(gen) || !pre.isConnected) return;
+
+  const block = pre.closest(".code-block");
+
+  // **文書を切り替えても衝突しない値にする**（IMP-233 の 2）。
+  const id = nextDiagramId("plantuml");
+
+  // **描き終えるまで原文を出しておく**（DSP-272 の「描画前」。BUG-030）。器は隠して原文の後ろに置き、処理系には
+  // そこへ描かせる。図が得られたら原文と入れ替える。v1.2.0-rc.1 までは先に原文を器へ置き換えており、処理系が
+  // 細切れに動く間（Graphviz の図）は図の場所が空になっていた。大きな図は数秒かかる。
+  // **隠した器へ描かせても、得られる図は変わらない**（8 種類の図で大きさと時間が同じだった。実測）。
+  // 原文は描き終えるまで DOM に残るため、その中の検索のヒットも残る（入れ替えた後に settleDiagram が合わせる。BUG-017）。
+  const holder = document.createElement("div");
+  holder.className = "plantuml-rendered";
+  holder.id = id;
+  holder.hidden = true;
+  // **描いている印**（DSP-272, IMP-233。BUG-037）。図の地と角丸は、印の無い器（描き終えた図）を持つブロックにだけ
+  // 当てる（components.css）。描いている間の原文はコードブロックの見た目のまま。**hidden の有無で選ばない**——描き
+  // 終えた図も、編集欄を開いている間は hidden で隠れる（DSP-128, IMP-264）。印を外すのは原文と入れ替える 1 か所だけ
+  // （描けずに器を外す・世代が変わる・描き直しが描きかけの器を外すときは、器ごと消える）
+  holder.dataset.pending = "";
+  holder.dataset.drawnLook = diagramLook(); // 描いた見え方（GitHub view を切ったときと、編集欄を閉じたときに比べる。IMP-269, IMP-264）
+  pre.after(holder);
+
+  const { outcome, lightGround } = await paintStyled(holder, sourceLines(block), state.theme === "dark");
+
+  // **待っている間に世代が変わっていれば、結果を DOM へ反映しない**（IMP-230）。描き直し（テーマの切り替え）や
+  // 文書の切り替えが始まっている。描かせていた器だけを外し、原文は新しい描画に任せる（redrawPlantUML も外す）。
+  // **失敗の理由を書き込まない。**
+  if (!isCurrentDrawing(gen) || !pre.isConnected) {
+    holder.remove();
+    return;
+  }
+  // 器だけが外された（描き直しが描きかけの器を外した）。描けなかったのではないので、理由を書かない
+  if (outcome === "gone") return;
+
+  if (outcome === "svg") {
+    // **構文エラーは失敗ではない**（FR-024, DSP-272）。PlantUML が行番号付きの
+    // エラー図を返しているので、そのまま図として見せる。
+    //
+    // 描き終えた。印を外して図の地と角丸にし（BUG-037。外すのはここだけ）、原文と入れ替える
+    delete holder.dataset.pending;
+    // Classic を Dark で描いた図は、明るい色なので白い地を敷く（components.css。DSP-272, IMP-236）。**SVG は変えない**
+    holder.classList.toggle("is-light-ground", lightGround);
+    putUp(pre, holder);
+    const stale = block.querySelector(".plantuml-error");
+    if (stale) stale.remove();
+    settleDiagram(block);
+    return;
+  }
+
+  // 描けなかった。原文は出したままなので、器を外して理由を添えるだけでよい。
+  holder.remove();
+  showPlantUMLError(block, outcome === "other" ? S.pumlUnsupported(PLANTUML_MAX_SVG_SIZE) : S.pumlFailed);
+  // 描けなかった図も知らせる（IMP-230）。原寸表示と拡大画面の対象にはならない（FR-120）
+  settleDiagram(block);
+}
+
+// settleDiagram は図 1 つを描き終えた（成功・失敗）ことを知らせる。**描き直しの間に保っていた高さを先に解く**
+// （DSP-370。lazy.js の settleDiagram と同じ）。
+function settleDiagram(block) {
+  releaseHeight(block);
+  onDiagramSettled(block);
+
+  // **検索が開いていれば、件数とハイライトを実際の DOM へ合わせる**（IMP-241, BUG-017）。
+  // 描けなかった図は原文が新しい <pre> として戻るため、その中を探し直してハイライトを付け直す。
+  syncHits(block);
+}
+
+// markRejected は Go 側が拒んだブロックに理由を添える（IMP-119, DSP-272）。
+//
+// **資産を読まない。** 拒まれたブロックしか無い文書で 5 MiB を読むのは無駄で
+// あり、IMP-119 が needsPlantUML を立てないのもそのためである（NFR-013）。
+//
+// **拒んだのが Go 側だと分かるのは鍵が合うときだけである。** 拒んだブロックも plantuml の目印を
+// 持つ（IMP-120）。生 HTML で data-puml-error を書いたブロックには理由を書き込まない（IMP-230）。
+function markRejected(root) {
+  for (const block of root.querySelectorAll('.code-block[data-puml-error="include"]')) {
+    if (!isOwnRef(block, "plantuml")) continue;
+
+    showPlantUMLError(block, S.pumlInclude);
+    // 描画しなかった図も知らせる（IMP-230）。番号は数える（FR-120）が、対象にはならない
+    onDiagramSettled(block);
+  }
+}
+
+// sourceElement は原文（ownSource）から元のソース表示を作り直す（IMP-119, IMP-269）。行の包みは drawing.js の sourcePre。
+export function sourceElement(block) {
+  return sourcePre("plantuml-source", ownSource(block) ?? "");
+}
+
+// sourceLines は、処理系へ渡す原文の行の並びを返す（ownSource の原文。IMP-233）。
+function sourceLines(block) {
+  return (ownSource(block) ?? "").split("\n");
+}
+
+// ownPlantUMLBlocks は、鍵の合う PlantUML のブロックのうち描くものを文書の順に返す（IMP-233）。
+//
+// **拒んだブロック（data-puml-error）は含めない**——data-plantuml を持たない（IMP-119）。
+function ownPlantUMLBlocks(root) {
+  return [...root.querySelectorAll(".code-block[data-plantuml]")].filter((block) => isOwnRef(block, "plantuml"));
+}
+
+// showPlantUMLError は理由をブロックの上に添える（FR-110, DSP-272）。
+//
+// **図が出ていないときにだけ使う。** 構文エラーは PlantUML 自身がエラー図を
+// 返すため、こちらでは何も書かない（FR-024）。
+function showPlantUMLError(block, reason) {
+  const stale = block.querySelector(".plantuml-error");
+  if (stale) stale.remove();
+
+  const line = document.createElement("p");
+  line.className = "plantuml-error";
+  line.textContent = reason;
+  // 編集欄を開いている間は隠す（取り消したときに codeedit.js が見せる。IMP-264）
+  line.hidden = block.classList.contains("is-code-editing");
+  block.insertBefore(line, block.firstChild);
+}

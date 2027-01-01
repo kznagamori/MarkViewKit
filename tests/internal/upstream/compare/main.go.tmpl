@@ -1,0 +1,303 @@
+// mvkcompare は、同期元の画面を、比較のために 127.0.0.1 で配信する（MarkViewKit のテスト用）。
+//
+// 同期元のソースの写しの scripts/mvkcompare/ に置いて動かす。変換、設定の既定値、画像の配信は、
+// 同期元のパッケージをそのまま使う。画面は、同期元の index.html の main.js だけを page.js に替え、
+// 操作部品を隠す page.css を最後に加える。標準入力が閉じたら終わる。
+//
+//	GET /?mvk=<id>        画面
+//	GET /__mvk/put        依頼の一部を受け取る（id、part、total、data）。中継が GET だけのため、分けて送る
+//	GET /__mvk/state      依頼を変換した結果（id）
+//	GET /__mvk/info       同期元のソースの testdata/ の場所
+//	GET /__mvk/showcase   testdata/showcase.md の本文
+package main
+
+import (
+	"crypto/rand"
+	_ "embed"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/kznagamori/go_MarkView/internal/assetsrv"
+	"github.com/kznagamori/go_MarkView/internal/config"
+	"github.com/kznagamori/go_MarkView/internal/document"
+	"github.com/kznagamori/go_MarkView/internal/localurl"
+	"github.com/kznagamori/go_MarkView/internal/ostheme"
+	"github.com/kznagamori/go_MarkView/internal/renderer"
+)
+
+var (
+	//go:embed page.js
+	pageJS []byte
+	//go:embed page.css
+	pageCSS []byte
+	//go:embed app.js
+	appJS []byte
+	//go:embed runtime.js
+	runtimeJS []byte
+)
+
+// index.html の置き換える箇所。1か所でなければ失敗にする。
+const (
+	scriptMark = `<script type="module" src="js/main.js"></script>`
+	headMark   = `</head>`
+)
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	if len(os.Args) != 2 {
+		return fmt.Errorf("使い方: mvkcompare <ソースの写しのフォルダー>")
+	}
+	root, err := filepath.Abs(os.Args[1])
+	if err != nil {
+		return err
+	}
+	s := &server{root: root, files: assetsrv.New(os.DirFS(filepath.Join(root, "frontend")), nil), parts: map[string][]string{}}
+	index, err := os.ReadFile(filepath.Join(root, "frontend", "index.html"))
+	if err != nil {
+		return err
+	}
+	page := string(index)
+	for _, r := range [][2]string{
+		{scriptMark, `<script type="module" src="__mvk/page.js"></script>`},
+		{headMark, `<link rel="stylesheet" href="__mvk/page.css" />` + headMark},
+	} {
+		if n := strings.Count(page, r[0]); n != 1 {
+			return fmt.Errorf("同期元の index.html に %s が %d か所ある（1か所のはず）", r[0], n)
+		}
+		page = strings.Replace(page, r[0], r[1], 1)
+	}
+	s.page = []byte(page)
+
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return err
+	}
+	fmt.Printf("http://%s\n", l.Addr())
+	go func() {
+		_, _ = io.Copy(io.Discard, os.Stdin)
+		os.Exit(0)
+	}()
+	return http.Serve(l, s)
+}
+
+type server struct {
+	root  string
+	page  []byte
+	files http.Handler
+
+	mu    sync.Mutex
+	parts map[string][]string
+}
+
+func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	const js, css = "text/javascript; charset=utf-8", "text/css; charset=utf-8"
+	switch p := r.URL.Path; {
+	case p == "/":
+		send(w, "text/html; charset=utf-8", s.page)
+	case p == "/__mvk/page.js":
+		send(w, js, pageJS)
+	case p == "/__mvk/page.css":
+		send(w, css, pageCSS)
+	case p == "/wailsjs/runtime/runtime.js":
+		send(w, js, runtimeJS)
+	case strings.HasPrefix(p, "/wailsjs/"):
+		send(w, js, appJS)
+	case p == "/__mvk/put":
+		s.reply(w, func() (any, error) { return s.put(r) })
+	case p == "/__mvk/state":
+		s.reply(w, func() (any, error) { return s.state(r.URL.Query().Get("id")) })
+	case p == "/__mvk/info":
+		s.reply(w, func() (any, error) {
+			return map[string]string{"testdata": filepath.Join(s.root, "testdata")}, nil
+		})
+	case p == "/__mvk/showcase":
+		data, err := os.ReadFile(filepath.Join(s.root, "testdata", "showcase.md"))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusNotFound)
+			return
+		}
+		send(w, "text/plain; charset=utf-8", data)
+	default:
+		s.files.ServeHTTP(w, r)
+	}
+}
+
+func send(w http.ResponseWriter, contentType string, data []byte) {
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(data)
+}
+
+func (s *server) reply(w http.ResponseWriter, get func() (any, error)) {
+	v, err := get()
+	var data []byte
+	if err == nil {
+		data, err = json.Marshal(v)
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	send(w, "application/json", data)
+}
+
+// put は、依頼の JSON（UTF-8）を base64url で分けたものを、番号の場所に置く。
+func (s *server) put(r *http.Request) (any, error) {
+	q := r.URL.Query()
+	id, data := q.Get("id"), q.Get("data")
+	part, err1 := strconv.Atoi(q.Get("part"))
+	total, err2 := strconv.Atoi(q.Get("total"))
+	if id == "" || data == "" || err1 != nil || err2 != nil || part < 0 || part >= total || total > 10000 {
+		return nil, fmt.Errorf("依頼の一部の指定が正しくない: %q %q %q", id, q.Get("part"), q.Get("total"))
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.parts[id] == nil {
+		s.parts[id] = make([]string, total)
+	}
+	if len(s.parts[id]) != total {
+		return nil, fmt.Errorf("依頼の一部の数が合わない: %d、%d", len(s.parts[id]), total)
+	}
+	s.parts[id][part] = data
+	return true, nil
+}
+
+// request は、画面側の openUpstream の依頼。設定の名前と値は、生成ライブラリと同じものを受け取る（D-20）。
+type request struct {
+	Source   string            `json:"source"`
+	BaseDir  string            `json:"baseDir"`
+	Settings map[string]string `json:"settings"`
+}
+
+// state は、依頼を同期元の変換に渡し、page.js が使う値を返す。項目の名前は、同期元の
+// desktop/dto.go（DocumentDTO）と frontend/js/state.js に合わせる。依頼は1度だけ使える。
+func (s *server) state(id string) (any, error) {
+	s.mu.Lock()
+	parts := s.parts[id]
+	delete(s.parts, id)
+	s.mu.Unlock()
+	for i, p := range parts {
+		if p == "" {
+			return nil, fmt.Errorf("依頼の %d 番目の部分が届いていない", i)
+		}
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(strings.Join(parts, ""))
+	if err != nil {
+		return nil, err
+	}
+	var req request
+	if err := json.Unmarshal(raw, &req); err != nil {
+		return nil, fmt.Errorf("依頼を読めない: %w", err)
+	}
+	settings, err := settingsOf(req.Settings)
+	if err != nil {
+		return nil, err
+	}
+
+	key := make([]byte, 8)
+	if _, err := rand.Read(key); err != nil {
+		return nil, err
+	}
+	text, _ := document.Normalize([]byte(req.Source))
+	refKey := hex.EncodeToString(key)
+	res, err := renderer.New().Render(text, renderer.Options{BaseDir: req.BaseDir, RefKey: refKey})
+	if err != nil {
+		return nil, err
+	}
+	headings := res.Headings
+	if headings == nil {
+		headings = []renderer.Heading{}
+	}
+	path := filepath.Join(req.BaseDir, "document.md")
+	return map[string]any{
+		"platform": runtime.GOOS,
+		"settings": settings,
+		"document": map[string]any{
+			"path": path, "displayPath": path, "name": "document.md", "outsideTree": false,
+			"html": relative(res.HTML), "headings": headings, "lineCount": document.CountLines(text), "encoding": "UTF-8",
+			"needsMermaid": res.NeedsMermaid, "needsKaTeX": res.NeedsKaTeX,
+			"needsPlantUML": res.NeedsPlantUML, "needsWaveDrom": res.NeedsWaveDrom,
+			"scroll":   map[string]any{"mode": "top", "anchor": "", "top": 0},
+			"warnings": []string{}, "sameDocument": false, "trigger": "open", "refKey": refKey,
+			"editable": false, "editMode": false, "editSeq": 0, "kind": "markdown", "fileSize": len(req.Source),
+			"noDiagrams": res.NoDiagrams, "textRefs": false, "docSeq": 1, "comments": []any{}, "commentRev": 0,
+		},
+	}, nil
+}
+
+// settingsOf は、表示設定を、同期元の state.js の名前と値に直す。省略した項目と使えない値は、
+// 同期元の既定値にする。テーマの既定は、同期元と同じく OS の設定に従う。
+func settingsOf(given map[string]string) (map[string]any, error) {
+	c := config.Default()
+	color := func(v string) string {
+		if v == "none" {
+			return ""
+		}
+		return v
+	}
+	for k, v := range given {
+		if v == "" {
+			continue
+		}
+		switch k {
+		case "theme":
+			c.Theme = v
+		case "gitHubView":
+			c.GitHubView = v == "on"
+		case "mermaidStyle":
+			c.MermaidTheme = v
+		case "mermaidColor":
+			c.MermaidColor = color(v)
+		case "plantumlStyle":
+			c.PlantUMLTheme = v
+		case "plantumlColor":
+			c.PlantUMLColor = color(v)
+		case "wavedromStyle":
+			c.WaveDromTheme = v
+		case "frontMatter":
+			c.FrontMatter = v
+		default:
+			return nil, fmt.Errorf("知らない設定: %q", k)
+		}
+	}
+	c.Normalize()
+	theme := c.Theme
+	if theme != "light" && theme != "dark" {
+		if theme = ostheme.Detect(); theme == ostheme.Unknown {
+			theme = "light"
+		}
+	}
+	return map[string]any{
+		"theme": theme, "gitHubView": c.GitHubView, "frontMatter": c.FrontMatter,
+		"mermaidTheme": c.MermaidTheme, "mermaidColor": c.MermaidColor,
+		"plantumlTheme": c.PlantUMLTheme, "plantumlColor": c.PlantUMLColor, "wavedromTheme": c.WaveDromTheme,
+	}, nil
+}
+
+// 変換した HTML では、文字の中の " は必ず文字参照になるので、この形は属性にしか当たらない。
+var urlAttr = regexp.MustCompile(` (?:src|srcset)="[^"]*"`)
+
+// relative は、画像の URL の先頭の / を除く。アプリの配信の下（/__upstream/）に中継しても読めるようにするため。
+func relative(html string) string {
+	return urlAttr.ReplaceAllStringFunc(html, func(attr string) string {
+		return strings.ReplaceAll(attr, localurl.Prefix, strings.TrimPrefix(localurl.Prefix, "/"))
+	})
+}
