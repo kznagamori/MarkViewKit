@@ -1,0 +1,515 @@
+# 実装進捗管理
+
+MarkViewKit の初版の実装を、1回のセッションで完了できる大きさの「区切り」に分けて、実装する順に並べたもの。会話の履歴がない新しいセッションでも、このファイルと[コード実装実行プロンプト](prompt.md)だけで、続きから始められるように書く。
+
+- 進め方（開始、一時停止、再開、仕様の誤りの扱いなど）は[コード実装実行プロンプト](prompt.md)に従う。
+- 何を作るかは[仕様書](../specs/README.md)を正とする。このファイルには、仕様を写さず、ID で示す。
+- このファイルは、メインのエージェントだけが更新する。
+
+## 今の状態
+
+| 項目 | 内容 |
+| --- | --- |
+| 次に行う区切り | 1 |
+| 状態 | 未着手 |
+| 次に行うこと | 区切り 1 を始める |
+| ブランチ | `feature/initial-implementation` |
+| プルリクエスト | まだない（区切り 5 で下書きを作る。Q-131） |
+| 最後の更新 | 2027-01-02 |
+
+## 区切りの一覧
+
+「状態」は、未着手、作業中、一時停止、完了のどれかとする。「CI」は、push した内容で、その区切りまでのテストが GitHub Actions の macOS と Linux（対象のもの）でも合格したら「済」とする。push するのは区切り 5 からなので、2〜4 の CI は 5 でまとめて確かめる。
+
+| 番号 | 内容 | 前提 | 主な仕様 | 状態 | CI | 完了した日 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [1](#区切り-1-未確認のことを試作で確かめる) | 未確認のことを試作で確かめる（Windows） | — | D-04〜D-06、D-26、D-28、D-30、D-32 | 未着手 | 不要 | |
+| [2](#区切り-2-ライセンスの判定とバージョンの決定) | ライセンスの判定と、バージョンの決定 | — | D-04、D-38、D-39 | 未着手 | 未 | |
+| [3](#区切り-3-同期の前半引数取得設定の確認入れ替え) | 同期の前半（引数、取得、設定の確認、入れ替え） | 2 | D-08〜D-11、D-15、D-16 | 未着手 | 未 | |
+| [4](#区切り-4-同期の後半生成と確認) | 同期の後半（生成と確認） | 3 | D-12〜D-14、D-17、D-38 | 未着手 | 未 | |
+| [5](#区切り-5-同期の中断復旧案内) | 同期の中断、復旧、案内。下書きのプルリクエスト | 4 | D-09、D-15、D-16、U-14 | 未着手 | 未 | |
+| [6](#区切り-6-取り込みの一覧と最初の生成) | 取り込みの一覧と、最初の生成 | 5 | D-12、D-18、D-37、D-38 | 未着手 | 未 | |
+| [7](#区切り-7-go-の変換設定配信) | Go の変換、設定、配信 | 6 | D-19〜D-23、D-26、D-35 | 未着手 | 未 | |
+| [8](#区切り-8-画像の判定と配信) | 画像の判定と配信 | 7 | D-22〜D-25 | 未着手 | 未 | |
+| [9](#区切り-9-画面側の土台) | 画面側の土台（iframe、本文、図と数式） | 1、8 | D-27〜D-30 | 未着手 | 未 | |
+| [10](#区切り-10-エラーと完了の通知打ち切り) | エラーと完了の通知、打ち切り | 9 | D-30、D-32〜D-34 | 未着手 | 未 | |
+| [11](#区切り-11-画像の表示と外部との通信) | 画像の表示と、外部との通信 | 10 | D-29、D-31、D-32 | 未着手 | 未 | |
+| [12](#区切り-12-リンクキースクロール表示領域) | リンク、キー、スクロール、表示領域 | 11 | D-28、D-29、D-35、D-36 | 未着手 | 未 | |
+| [13](#区切り-13-同期元との表示の比較) | 同期元との表示の比較（Chrome） | 12 | D-12、D-28、U-01〜U-12 | 未着手 | 未 | |
+| [14](#区切り-14-確認用アプリの受け入れ条件と取り込み) | 確認用アプリ: 受け入れ条件と取り込み | 13 | D-04〜D-06、U-15、U-16 | 未着手 | 未 | |
+| [15](#区切り-15-確認用アプリの-e2e-と比較) | 確認用アプリ: E2E と比較、3つの OS | 14 | D-06、D-07 | 未着手 | 未 | |
+| [16](#区切り-16-本物の同期と描画時間) | 本物の同期と描画時間 | 15 | D-06、D-08〜D-17 | 未着手 | 不要 | |
+| [17](#区切り-17-仕上げと回帰の確認) | 仕上げと、すべてのテストの回帰の確認 | 16 | すべて | 未着手 | 未 | |
+
+区切り 1 と 2 は互いに依存しないので、どちらから始めてもよい。ほかは順に行う。
+
+この順にする理由は次のとおり。
+
+- 同期のテストの多くは、ライセンスの走査まで成功しないと合格しない。このため、ライセンスを先に作る。
+- 生成ライブラリのテスト（`internal/markviewtest/`、ブラウザ、確認用アプリ）は、生成した `markview/` を対象にする。手で作った `markview/` に処理を足しても、同期で失われる。
+- 生成結果の確認（D-14）は、画面側の JavaScript の `import` も調べる。このため、区切り 6 で、画面側のひな形も最小限のものを用意する。
+
+## 共通の完了の条件
+
+どの区切りも、区切りごとの条件に加えて、次のすべてを満たしたら完了とする。
+
+1. 「テスト」に挙げた ID が、対象の環境ですべて合格する。環境が足りずにスキップされたものは、合格としない。
+2. それまでの区切りで合格したテストが、すべて合格する。後の区切りのテストは、失敗していてよい（Q-134）。
+3. `task build` と `task lint:common` が合格する。`tests/apps/` か `markview/` を変えた区切りでは `task lint` も合格する。
+4. 区切り 6 からは、ひな形、取り込みの一覧、生成システムを変えたら `task sync TAG=v1.2.0` で再生成し、T-40 が合格する。`markview/` を手で直さない。
+5. このファイルを更新し、コミットする。区切り 5 からは push もする。
+
+テストのコマンドの例を示す。時間を短くするため、直している間は ID を絞り、区切りの終わりに全体を実行する。
+
+```
+go test -run "TestT(84|85|87)_" ./internal/licenses
+go test -run "TestT42_" ./internal/markviewtest
+go -C tests test -run "TestT119_" ./browser
+go -C tests test -tags apps -count=1 -run "TestApps/wailsv3/accept" ./apptest
+```
+
+- ブラウザのテストの前に `task testdocs`、T-106 と T-107 の前に `task upstream` が必要である。
+- 確認用アプリのテストの前に `task app:v3` と `task app:v2` でビルドする。`markview/` を変えたら、ビルドし直す。
+- `moduletest.CopyRepo` を使うテスト（T-147、T-149、T-150、T-170、T-171）は、コミットした内容だけを使う。変更をコミットしてから実行する。
+
+## 区切りの詳細
+
+「並列に進められる作業」は、変更するファイルが重ならないように分けている。ファイル名のうち、まだないものは予定であり、変えてもよい。変えた場合は「決めた内容と理由」に書く。「メイン」は、メインのエージェントが行う。
+
+### 区切り 1: 未確認のことを試作で確かめる
+
+[実装仕様書の「未確認のこと」](../specs/design/README.md#事前に確かめたことと実装の初めに確かめること)のうち、Windows で確かめられるものを、捨てる試作で確かめる。試作はリポジトリの外に作り、コミットしない。
+
+| 関連 | ID |
+| --- | --- |
+| 仕様 | D-04、D-05、D-06、D-26、D-28、D-30、D-32、D-33 |
+| テスト | なし（結果は、後の区切りのテストで使う） |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: Wails v3 の WebView2 で、D-26 の CSP と `sandbox` を付けた iframe が表示できること | 試作だけ |
+| B: WebView2 で、時間の上限を過ぎた Mermaid の図の後に次の図を描けること。画面が隠れている間も `image.decode()` が終わること | 試作だけ |
+| C: Chrome で、Mermaid の分割ファイルの読み込みの失敗と構文エラーを、例外の `code` と `cause` で見分けられること | 試作だけ |
+| D: `wails3` を使わずに、Wails v3 の確認用アプリの実行ファイルに、アイコンとプロパティを入れる方法 | 試作だけ |
+| メイン: 結果の記録 | `docs/specs/design/README.md`、このファイル |
+
+完了の条件:
+
+- 4つの結果が、`docs/specs/design/README.md` の表（確かめたことの表へ移す）と、このファイルの「未確認のことの結果」に書かれている。
+- D の方法を、D-04 と D-05 に反映している。
+- 問題があった場合は、仕様を変える前にユーザに確認し、決定を記録している。
+
+macOS と Linux の iframe と CSP は区切り 9、120秒の上限は区切り 14 と 15 で、GitHub Actions を使って確かめる（Q-134）。
+
+### 区切り 2: ライセンスの判定とバージョンの決定
+
+同期とは独立して動く関数を作る。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-18、NF-07 |
+| 仕様 | D-04、D-38、D-39 |
+| テスト | T-84〜T-88、T-90〜T-93、T-95、T-96、T-100、T-101 |
+| 読む仕様書 | [about.md](../specs/design/about.md)、[development.md](../specs/design/development.md) の D-04、[unit-about.md](../specs/testing/unit-about.md) |
+
+先にメインが、`internal/licenses/licenses.go` の関数の定義を、下のファイルに分ける。型は `licenses.go` に残す。
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 種類と著作権表示の判定（T-84、T-85、T-87） | `internal/licenses/detect.go` |
+| B: 文書の選択と補足（T-86、T-88） | `internal/licenses/document.go`、`internal/licenses/texts/`（MarkViewKit が持つ Apache-2.0 と OFL-1.1 の全文） |
+| C: 同梱の部品の読み取り（T-90〜T-93） | `internal/licenses/bundled.go` |
+| D: ファイルの形式（T-95、T-96） | `internal/licenses/format.go` |
+| E: バージョン（T-100、T-101） | `scripts/version/main.go` |
+
+完了の条件: 上の ID が合格する。C は A と B の関数を使うので、C のテストは A と B の後に実行する。
+
+### 区切り 3: 同期の前半（引数、取得、設定の確認、入れ替え）
+
+`mvksync` の入口から設定の確認までと、単独で確かめられる入れ替えの関数を作る。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-03、F-04、F-08〜F-10 |
+| 仕様 | D-08〜D-11、D-15、D-16、U-14 |
+| テスト | T-01、T-03〜T-05、T-07、T-09〜T-12、T-14、T-17、T-31、T-32、T-26 のうち `TestT26_SwapRetriesWhileFileIsOpen` |
+| 読む仕様書 | [sync.md](../specs/design/sync.md)、[tools.md](../specs/ui/tools.md) の U-14、[unit-sync.md](../specs/testing/unit-sync.md)、[unit.md](../specs/testing/unit.md) |
+
+先にメインが、失敗を表す型（失敗した処理、タグ、詳細、対処方法の4つ。D-16）と、処理の段階の呼び出しを決める。
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: リリースの確認、ダウンロード、展開（T-04、T-05、T-07、T-09、T-10） | `internal/sync/github.go`、`internal/sync/archive.go` |
+| B: `config.go` と `state.js` の読み取り（T-11、T-12、T-14） | `internal/sync/settings.go` |
+| C: 入れ替えと復旧（T-31、T-32、T-26 の一部） | `internal/sync/swap.go` |
+| D: ロックと、版の範囲の比較（T-17） | `internal/sync/lock_windows.go`、`internal/sync/lock_unix.go`、`internal/sync/semver.go` |
+| メイン: 引数、全体の流れ、失敗の型と表示（T-01、T-03） | `internal/sync/sync.go`、`internal/sync/failure.go`、`internal/sync/plan.go` |
+
+完了の条件: 上の ID が合格する。
+
+注意: 生成システムは標準ライブラリだけで作る。Windows のロック（共有なしで開く）も `syscall` で行い、`golang.org/x/sys` を加えない。
+
+### 区切り 4: 同期の後半（生成と確認）
+
+ファイルの生成、`go.mod`、ライセンスの走査、生成結果の確認を作り、検証用の同期元で、同期を最後まで成功させる。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-04、F-06、F-08、F-09、F-18、NF-06、NF-09 |
+| 仕様 | D-09、D-12〜D-15、D-17、D-38、U-14 |
+| テスト | T-06、T-08、T-13、T-15、T-16、T-18〜T-27、T-34、T-39、T-89、T-94 |
+| 読む仕様書 | [sync.md](../specs/design/sync.md) の D-12〜D-17、[about.md](../specs/design/about.md) の D-38、[unit-sync.md](../specs/testing/unit-sync.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 取り込みの一覧の処理、`settings_gen.go`、`upstream_gen.go`、`manifest.json`（T-13、T-15、T-16、T-18、T-24） | `internal/sync/generate.go`、`internal/sync/manifest.go` |
+| B: `go` コマンドの実行と、`go.mod`、`go.sum`（T-19、T-20、T-22、T-23） | `internal/sync/gocmd.go`、`internal/sync/modules.go` |
+| C: 生成結果の確認（T-21） | `internal/sync/check.go` |
+| D: Go のパッケージのライセンスの走査（T-89、T-94） | `internal/licenses/modules.go` |
+| メイン: 全体のつなぎ込みと、成功の表示（T-06、T-08、T-25〜T-27、T-34、T-39） | `internal/sync/sync.go`、`internal/sync/message.go` |
+
+完了の条件: 上の ID が合格する。T-26 は、すべてのテスト関数が合格する。
+
+### 区切り 5: 同期の中断、復旧、案内
+
+中断と失敗の後始末を仕上げ、`mvksync` の単体テストを、コミット済みの生成物を調べるもの（T-40、T-41）を除いてすべて合格させる。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-09、F-10 |
+| 仕様 | D-07、D-09、D-15、D-16、U-14 |
+| テスト | T-02、T-28〜T-30、T-33、T-35〜T-38 |
+| 読む仕様書 | [sync.md](../specs/design/sync.md) の D-09、D-15、D-16、[tools.md](../specs/ui/tools.md) の U-14 |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 子プロセスをまとめて止める処理（T-29、T-30） | `internal/sync/process_windows.go`、`internal/sync/process_unix.go` |
+| B: 原因ごとの失敗の案内（T-37、T-38） | `internal/sync/failure.go` |
+| メイン: 合図の受け取り、復旧の失敗、同時の実行（T-02、T-28、T-33、T-35、T-36） | `internal/sync/sync.go`、`internal/sync/swap.go`、`cmd/mvksync/main.go` |
+
+完了の条件:
+
+- 上の ID と、`go test ./internal/sync ./internal/licenses ./scripts/version` の T-40、T-41 を除くすべてが合格する。
+- ブランチを push し、`main` への下書きのプルリクエストを作っている（Q-131）。番号を「今の状態」に書く。
+- GitHub Actions の `unit` ジョブで、区切り 2〜5 のテストが macOS と Linux でも合格する（Linux は `-race` 付き）。ジョブの全体は、後の区切りのテストのために失敗していてよい。
+- `CLAUDE.md` の「現状」の項目を、実装した部分に合わせて直している。
+
+注意: Linux と macOS の `lock_unix.go` と `process_unix.go` は、手元では動かせない。push する前に `GOOS=linux go vet ./internal/sync` と `GOOS=darwin go vet ./internal/sync` で、ビルドできることを確かめる。
+
+### 区切り 6: 取り込みの一覧と最初の生成
+
+`v1.2.0` の取り込みの一覧とひな形を作り、本物の同期で `markview/` を生成する。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-04、F-06、F-11、F-17、F-18、NF-03、NF-07、NF-09、NF-10 |
+| 仕様 | D-01、D-02、D-12〜D-14、D-17〜D-19、D-21、D-37、D-38 |
+| テスト | T-40、T-41、T-81〜T-83、T-97〜T-99 |
+| 読む仕様書 | [sync.md](../specs/design/sync.md) の D-12、D-13、[library.md](../specs/design/library.md) の D-18、D-19、[about.md](../specs/design/about.md)、[frontend.md](../specs/design/frontend.md) の D-28 |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 公開する API のひな形（型、`New`、`Render` の基本の流れ、`Assets` など、About API） | `internal/template/` の `markview.go.tmpl`、`settings.go.tmpl`、`about.go.tmpl`、`assets.go.tmpl` |
+| B: 画面側のひな形の最小限のもの。差し替える7つのファイルは、写すファイルが読み込む名前をすべて用意する | `internal/template/assets/` |
+| C: 補足の一覧（Graphviz、PlantUML のテーマなど） | `internal/licenses/supplements.go` |
+| D: macOS のテーマの判定 | `internal/template/internal/upstream/ostheme/mvk_*.go.tmpl` |
+| メイン: 取り込みの一覧、ひな形の埋め込み、同期の実行、設定ファイル | `internal/sync/plan.go`、`internal/template/template.go`、`Taskfile.yml`、`README.md`、`CLAUDE.md`、`markview/` ほかの生成物（同期が書く） |
+
+完了の条件:
+
+- `task sync TAG=v1.2.0` が成功し、4つの生成物をコミットしている。続けて `task tidy` を実行している。
+- 上の ID が合格する。
+- `Taskfile.yml` の `lint:common` で、Go のひな形（`internal/template/` の `*.go.tmpl`）も `gofmt -d` で調べている（D-07）。`gofmt` は、ファイルの名前を指定すれば、拡張子が `.tmpl` でも調べる。
+- `README.md` の「生成元の go_MarkView のバージョン」が `v1.2.0` になっている。
+- `CLAUDE.md` の「現状」の項目を直している。
+
+注意:
+
+- この時点では、行番号と画像の書き換え（D-23、D-24）を一覧に入れなくてよい。区切り 7 と 8 で加える。
+- 補足の一覧に書く内容は、配布元で確かめ、確認した場所を書く。推測で書かない。
+
+### 区切り 7: Go の変換、設定、配信
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-01、F-02、F-05、F-11〜F-13、F-15、F-16、NF-02〜NF-04 |
+| 仕様 | D-12、D-19〜D-23、D-26、D-35（目印だけ） |
+| テスト | T-42〜T-46、T-50、T-51、T-53、T-56、T-57、T-61、T-78〜T-80 |
+| 読む仕様書 | [library.md](../specs/design/library.md) の D-19〜D-23、D-26、[frontend.md](../specs/design/frontend.md) の D-35、[unit-library.md](../specs/testing/unit-library.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 行番号とリンク先の目印（T-51、T-56、T-57、T-61） | `internal/template/internal/upstream/renderer/mvk_*.go.tmpl` |
+| B: 設定の検証と OS のテーマ（T-42〜T-46） | `internal/template/settings.go.tmpl`、`internal/template/theme.go.tmpl`、`internal/template/internal/upstream/ostheme/mvk_*.go.tmpl` |
+| C: 同梱ファイルの配信と CSP（T-78〜T-80） | `internal/template/serve.go.tmpl` |
+| メイン: 書き換える箇所の追加、`Render` のつなぎ込み、同期（T-50、T-53） | `internal/sync/plan.go`、`internal/template/markview.go.tmpl`、生成物 |
+
+完了の条件: 上の ID が合格する。T-44 と T-46 は macOS と Linux だけのテストなので、push した後の `unit` ジョブで確かめる。
+
+注意: 行番号（D-23）はここで作るが、テスト（T-58〜T-60）は画像の扱いも含むため、区切り 8 で合格させる。ここでは、T-58 の図と数式の行の例が合うことを見ておく。
+
+### 区切り 8: 画像の判定と配信
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-01、F-02、F-05、F-14、F-16、F-17、NF-01、NF-04、NF-09 |
+| 仕様 | D-12、D-19、D-22〜D-25、D-32（コードと文）、U-11 |
+| テスト | T-47〜T-49、T-52、T-54、T-55、T-58〜T-60、T-62〜T-77、T-147（取り込み） |
+| 読む仕様書 | [library.md](../specs/design/library.md) の D-22〜D-25、[frontend.md](../specs/design/frontend.md) の D-32、[unit-library.md](../specs/testing/unit-library.md) |
+
+先にメインが、3つの作業の間の関数の形（判定の入力と結果）を決める。
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 場所の確定と判定（T-62〜T-70） | `internal/template/imageplace.go.tmpl` |
+| B: 変換した HTML の書き換え、枠、`<picture>`（T-63、T-71〜T-73） | `internal/template/imagehtml.go.tmpl` |
+| C: 署名付きの URL と配信（T-74〜T-77） | `internal/template/imageserve.go.tmpl` |
+| メイン: `imageurl.go` の書き換え、`Render` のつなぎ込み、同期（T-47〜T-49、T-52、T-54、T-55、T-58〜T-60） | `internal/sync/plan.go`、`internal/template/markview.go.tmpl`、`internal/template/internal/upstream/renderer/mvk_*.go.tmpl`、生成物 |
+
+完了の条件: 上の ID と、`task test:unit` のすべてが合格する。T-147 は、コミットしてから実行する。
+
+注意: シンボリックリンクと管理用の共有フォルダーを使えないと、T-65〜T-69、T-75 の一部がスキップされる。スキップされたら、ユーザに、開発者モードなどの準備を依頼する。
+
+### 区切り 9: 画面側の土台
+
+`show` で iframe を作り、本文、図、数式を表示し、完了を1回通知するところまでを作る。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-01、F-02、F-07、F-11〜F-13、NF-05、NF-10 |
+| 仕様 | D-20、D-26〜D-30、D-33、U-01〜U-08、U-10、U-13 |
+| テスト | T-102、T-104、T-107、T-108、T-111、T-112、T-123、T-130、T-141（どれも Chrome） |
+| 読む仕様書 | [frontend.md](../specs/design/frontend.md) の D-27〜D-30、D-33、[content.md](../specs/ui/content.md)、[system.md](../specs/testing/system.md)、[system-rendering.md](../specs/testing/system-rendering.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: `show`、iframe の作成、再利用、入れ替え（T-112、T-123） | `internal/template/assets/markview.js.tmpl` |
+| B: 本文の組み込みと後処理、図と数式の描画、完了（T-102、T-104、T-108、T-111、T-130） | `internal/template/assets/frame.js.tmpl` |
+| C: iframe の枠と、余白の上書き（T-107、T-141） | `internal/template/assets/frame.html.tmpl`、`internal/template/assets/frame.css.tmpl` |
+| D: 差し替えるファイル（ボタンを付けない画像の枠など） | `internal/template/assets/js/` の `state`、`media`、`search`、`linenumbers`、`toolbar`、`api`、`status` |
+| メイン: 取り込みの一覧の調整と同期 | `internal/sync/plan.go`、生成物 |
+
+先にメインが、`markview.js` と `frame.js` が呼び合う関数と、`frame.js` と `state.js` が共有する値を決める。
+
+完了の条件:
+
+- 上の ID が合格する。
+- 確認用アプリを `task app:v3`、`task app:v2` でビルドでき、`all.md` が表示される（Windows）。
+- push した後の `apps` ジョブの結果で、macOS と Linux の Wails v3・v2 の T-102 と T-112 を調べ、iframe の配信と CSP が働くことを確かめ、「未確認のことの結果」に書いている。独自のスキームで `'self'` が働かない場合は、D-26 と D-28 の直し方をユーザに確認する。
+
+### 区切り 10: エラーと完了の通知、打ち切り
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-02、F-05、F-07、F-12、F-13 |
+| 仕様 | D-19、D-27、D-28、D-30、D-32〜D-34、U-04、U-10、U-13 |
+| テスト | T-109、T-119〜T-122、T-125、T-128、T-129、T-131〜T-133（どれも Chrome） |
+| 読む仕様書 | [frontend.md](../specs/design/frontend.md) の D-30、D-32〜D-34、[system-interaction.md](../specs/testing/system-interaction.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: Mermaid の時間の上限と打ち切り（T-132） | `internal/template/assets/js/mermaidlimit.js.tmpl`、`internal/template/assets/js/state.js.tmpl` |
+| B: エラーの検出、通知の列、完了の判定（T-119、T-125、T-128、T-131、T-133） | `internal/template/assets/frame.js.tmpl` |
+| C: 利用アプリの関数を呼ぶ部分と、iframe の確認（T-109、T-120〜T-122、T-129） | `internal/template/assets/markview.js.tmpl` |
+| メイン: 取り込みの一覧の調整と同期 | `internal/sync/plan.go`、生成物 |
+
+完了の条件: 上の ID が合格する。
+
+注意: 変換時に分かった画像のエラー（`View` の一覧）の通知も、ここで作る。T-120 が使うためである。分割ファイルの読み込みの失敗の見分け方は、区切り 1 の結果に従う。
+
+### 区切り 11: 画像の表示と外部との通信
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-05、F-14、F-16、NF-04 |
+| 仕様 | D-24〜D-26、D-29〜D-32、U-05、U-10〜U-12 |
+| テスト | T-113〜T-115、T-117、T-118、T-124、T-126、T-127、T-144、T-145（どれも Chrome） |
+| 読む仕様書 | [frontend.md](../specs/design/frontend.md) の D-29、D-31、D-32、[content.md](../specs/ui/content.md) の U-10〜U-12、[system-rendering.md](../specs/testing/system-rendering.md)、[system-platform.md](../specs/testing/system-platform.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 本文の画像の枠と、読み込みの失敗（T-113〜T-115） | `internal/template/assets/js/media.js.tmpl` |
+| B: 図の中の外部の画像と、エラーの内容（T-117、T-118、T-124、T-126、T-127） | `internal/template/assets/frame.js.tmpl` |
+| メイン: 安全性の確認、Go の側の直し、同期（T-144、T-145） | `internal/template/` の Go のひな形、`internal/sync/plan.go`、生成物 |
+
+完了の条件: 上の ID が合格する。T-116 はアプリだけのテストなので、区切り 14 で確かめる。
+
+### 区切り 12: リンク、キー、スクロール、表示領域
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-02、F-13、F-15、NF-04、NF-05 |
+| 仕様 | D-27〜D-29、D-34〜D-36、U-09 |
+| テスト | T-110、T-134〜T-140、T-142、T-143、T-160〜T-162（どれも Chrome） |
+| 読む仕様書 | [frontend.md](../specs/design/frontend.md) の D-28、D-29、D-34〜D-36、[content.md](../specs/ui/content.md) の U-09、[system-interaction.md](../specs/testing/system-interaction.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: リンク、ドロップ、キーの受け取り、スクロールの位置（T-110、T-134〜T-139、T-142、T-143、T-162） | `internal/template/assets/frame.js.tmpl` |
+| B: 表示領域の変更、フォーカスと位置の引き継ぎ、画面への影響（T-140、T-160、T-161） | `internal/template/assets/markview.js.tmpl` |
+| メイン: 同期 | 生成物 |
+
+完了の条件: 上の ID と、T-106 を除く `task test:browser` のすべてが合格する。
+
+### 区切り 13: 同期元との表示の比較
+
+[比較用の同期元の画面](../specs/testing/system.md#比較用の同期元の画面)と比べ、違いをなくす。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-01、F-02、F-12、F-14、F-16、NF-01 |
+| 仕様 | D-06、D-12、D-22、D-28〜D-30、U-01〜U-12 |
+| テスト | T-106（Chrome） |
+| 読む仕様書 | [system-rendering.md](../specs/testing/system-rendering.md) の T-106、[frontend.md](../specs/design/frontend.md) の D-28、D-29、[content.md](../specs/ui/content.md) |
+
+先にメインが T-106 を1回実行し、違いを原因ごとに分けてから分担する。
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 余白と書式の違い | `internal/template/assets/frame.css.tmpl`、`internal/template/assets/frame.html.tmpl` |
+| B: 後処理と図の違い | `internal/template/assets/frame.js.tmpl`、`internal/template/assets/js/` |
+| C: 変換した HTML の違い | `internal/template/internal/upstream/renderer/mvk_*.go.tmpl` |
+| メイン: 取り込みの一覧の調整と同期 | `internal/sync/plan.go`、生成物 |
+
+完了の条件: T-106 と、`task test` のすべてが合格する。push した後の `browser` ジョブが、Windows と Linux で合格する。
+
+注意: 違いをなくすために、テストの側の隠す部品の一覧や、許す差を変えない。一覧の漏れと考えられる場合は、操作部品であることを確かめ、ユーザに確認する。
+
+### 区切り 14: 確認用アプリの受け入れ条件と取り込み
+
+本物の WebView で、受け入れ条件の組と、`go get` した形の組を合格させる。
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-01、F-02、F-05〜F-07、F-11〜F-17、NF-02〜NF-05、NF-09、NF-10 |
+| 仕様 | D-02〜D-06、D-21、D-37、U-02、U-15、U-16 |
+| テスト | T-103、T-105、T-116、T-146、T-148、T-147（アプリ（取り込み））。アプリでも行う T-102、T-104、T-107、T-108、T-110〜T-115、T-117〜T-122、T-124〜T-128、T-130〜T-132、T-134〜T-136、T-140〜T-145 |
+| 読む仕様書 | [development.md](../specs/design/development.md) の D-04〜D-06、[tools.md](../specs/ui/tools.md) の U-15、U-16、[system.md](../specs/testing/system.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: Wails v3 の実行ファイルのアイコンとプロパティ（区切り 1 の結果に従う） | `scripts/buildapp/main.go`、`scripts/version/main.go` |
+| B: 受け入れ条件の組の失敗の原因の調査 | なし（調べて報告する） |
+| メイン: 直しと同期 | `internal/template/`、`internal/sync/plan.go`、生成物 |
+
+完了の条件:
+
+- Windows で、`TestApps/<アプリ>/accept`、`TestT105_`、`TestT147_` が、Wails v3 と v2 の両方で合格する。
+- Wails v3 の実行ファイルに、アイコンとプロパティが付いている。
+- push した後の `apps` ジョブで、macOS と Linux の同じ組の結果を調べ、失敗があれば「注意点」に書いて、区切り 15 に引き継いでいる。
+
+注意: 確認用アプリの画面（`tests/apps/`）は作成済みである（Q-113）。テストの内容（`web/checks/`）と、確かめる条件を変えない。
+
+### 区切り 15: 確認用アプリの E2E と比較
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-01、F-02、F-05、F-07、F-12〜F-17、NF-01〜NF-05 |
+| 仕様 | D-06、D-07、D-27〜D-35、D-37、U-01〜U-16 |
+| テスト | T-163〜T-169、T-106（アプリ（比較）） |
+| 読む仕様書 | [e2e.md](../specs/testing/e2e.md)、[e2e-auto.md](../specs/testing/e2e-auto.md)、[development.md](../specs/design/development.md) の D-06、D-07 |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: E2E の組の失敗の原因の調査 | なし（調べて報告する） |
+| B: macOS と Linux の `apps` ジョブの失敗の原因の調査 | なし（調べて報告する） |
+| メイン: 直しと同期 | `internal/template/`、`internal/sync/plan.go`、生成物、必要な場合は `.github/workflows/ci.yml` |
+
+完了の条件:
+
+- 手元で `task test` と `task test:apps` がすべて合格する。
+- GitHub Actions の4つのジョブ（`lint`、`unit`、`browser`、`apps`）が、対象のすべての OS で合格する。
+- それぞれの組が GitHub Actions でも120秒に収まることを確かめ、「未確認のことの結果」に書いている。収まらない場合は、上限も内容も変えずに、ユーザに確認する。
+
+### 区切り 16: 本物の同期と描画時間
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | F-03、F-04、F-06、F-08〜F-10、F-17、F-18、NF-01、NF-03、NF-06、NF-08、NF-09 |
+| 仕様 | D-06、D-08〜D-18、D-28、D-30、D-34、D-37〜D-39、U-14 |
+| テスト | T-149、T-150、T-170、T-171（`task test:sync`）、T-151（`task test:perf`） |
+| 読む仕様書 | [system-platform.md](../specs/testing/system-platform.md)、[e2e.md](../specs/testing/e2e.md)、[e2e-auto.md](../specs/testing/e2e-auto.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 失敗の原因の調査 | なし（調べて報告する） |
+| メイン: 直しと同期 | 原因のある場所、生成物 |
+
+描画時間の測定は、ほかの作業と同時に行わない。測った値に影響するためである。
+
+完了の条件: `task test:sync` と `task test:perf` がすべて合格する。T-151 の測った値を「注意点」に書いている。
+
+注意:
+
+- `task test:perf` の前に、ユーザに、電源につなぐこと、ほかのアプリを閉じること、測っている間は PC を操作しないことを依頼する（Q-134）。
+- `task test:sync` はインターネットに接続する。コミットしてから実行する。
+
+### 区切り 17: 仕上げと回帰の確認
+
+| 関連 | ID |
+| --- | --- |
+| 要求 | すべて（F-01〜F-18、NF-01〜NF-10） |
+| 仕様 | すべて（D-01〜D-39、U-01〜U-16） |
+| テスト | 自動テストのすべて（T-01〜T-151、T-160〜T-171） |
+| 読む仕様書 | [testing/README.md](../specs/testing/README.md)、[traceability.md](../specs/traceability.md) |
+
+| 並列に進められる作業 | 変更するファイル |
+| --- | --- |
+| A: 仕様と実装の食い違いの確認（Go の部分） | なし（調べて報告する） |
+| B: 仕様と実装の食い違いの確認（画面側） | なし（調べて報告する） |
+| メイン: 直し、文書の更新、すべてのテスト | `README.md`、`CLAUDE.md`、`docs/specs/`、原因のある場所、生成物 |
+
+完了の条件:
+
+- 最後の変更をコミットした後に、`task lint`、`task test`、`task test:apps`、`task test:sync`、`task test:perf` がすべて合格し、デグレードがない。スキップされたテストがあれば、ID と理由をユーザに報告している。
+- GitHub Actions のすべてのジョブが合格する。
+- 未実装を示す定義（`errNotImplemented` など）が残っていない。
+- `README.md` の機能、開発状況、ビルドとテストの記載が、実際と合っている。インストール方法と使い方の説明は、使用方法ドキュメントの作業で書く（Q-133）。
+- `CLAUDE.md` の「現状」の項目を削除している。
+- プルリクエストの説明に、変更の内容と、テストが壊すと失敗することを確かめた結果を書いている。下書きの解除とマージは、ユーザが行う。
+
+## 未確認のことの結果
+
+[実装仕様書の「未確認のこと」](../specs/design/README.md#事前に確かめたことと実装の初めに確かめること)の結果を書く。
+
+| 確かめること | 区切り | 結果 |
+| --- | --- | --- |
+| Wails v3（Windows）での iframe の配信と CSP | 1 | |
+| macOS と Linux での iframe の配信と CSP | 9 | |
+| WebView で、時間の上限を過ぎた Mermaid の図の後に、次の図を描けること | 1（macOS と Linux は 14、15 の T-132） | |
+| 画面が隠れている間も、WaveDrom の `image.decode()` が終わること | 1 | |
+| Mermaid の分割ファイルの読み込みの失敗を、構文エラーと見分けられること | 1 | |
+| 確認用アプリのそれぞれの組が、GitHub Actions でも120秒に収まること | 14、15 | |
+| Wails v3 の確認用アプリの、アイコンとプロパティの入れ方 | 1（実装は 14） | |
+
+## 決めた内容と理由
+
+実装中に決めたことを、新しいものを下に加える。仕様に関わる決定は [decisions.md](../specs/decisions.md) に記録し、ここには ID だけを書く。
+
+| 日付 | 区切り | 決めた内容 | 理由 |
+| --- | --- | --- | --- |
+| 2027-01-02 | 全体 | 下書きのプルリクエストは区切り 5 で作る（Q-131）。`task sync TAG=v1.2.0` は Claude Code が実行してよい（Q-132）。`docs/guide/` は含めない（Q-133）。進め方の細かい決まり（Q-134） | decisions.md を参照 |
+
+## 注意点
+
+実装中に分かったことを、新しいものを下に加える。
+
+| 日付 | 区切り | 注意点 |
+| --- | --- | --- |
+| 2027-01-02 | 全体 | 始める前の状態: `task build` と `task lint:common` は合格する。ルートのモジュールのテストは、どれも未実装のために失敗する。ブラウザのテストは Chrome を起動でき、`T-102` と `T-106` が失敗することを確かめた。`tests/.upstream/v1.2.0/` は取得済みである |
+| 2027-01-02 | 全体 | 既にあるファイルは、テスト、確認用アプリ、補助のプログラムと、ビルドのための定義（`internal/sync/`、`internal/licenses/`、`markview/`、`scripts/version`）である。定義にある関数の名前と型は、テストが使うので変えない |
+| 2027-01-02 | 6、9 | `v1.2.0` の写すファイルが、差し替えるファイルから読み込む名前: `state.js` は `state`、`diagramLook`、`saveConfig`。`media.js` は `onDiagramSettled`、`onAllDiagramsSettled`、`onImageBroken`、`leaveExpand`。`search.js` は `syncHits`。`linenumbers.js` は `requestLineNumbers`。`toolbar.js` は `setTip`。`status.js` は `notifyError`。`api.js` は `copy.js` が `import * as api` で読み込む |
+| 2027-01-02 | 9〜13 | 加える画面側のファイルの名前は、D-12 で決まっている。`frame.js` を別のファイルに分けるには、仕様の変更が必要である。このため、`frame.js` の中の作業は並列に分けられない |
+
+## 実装が終わった後に行うこと
+
+この計画には含めない。終わったら、ユーザに伝える。
+
+1. 使用方法ドキュメント（`docs/guide/`）の作成（Q-133）。次の5つの注意を必ず書く。T-173 で確かめる。
+   - 表示領域に高さを指定する（U-01）。
+   - 表示領域は、画面に表示した状態で `show` に渡す（D-27）。
+   - 続けて `Render` を呼ぶ場合は、最後に依頼した結果だけを `show` に渡す（D-27）。
+   - 表示領域を取り除いて戻した場合や、別の場所に移した場合は、`show` を呼び直す（D-34）。
+   - 本文から伝わるキーのイベントは、`isTrusted` が `false` になる（D-36）。
+2. 手動テスト（T-152〜T-159、T-172〜T-174）。記録用のエクセルファイルは `go -C tests run ./manualsheet` と `-kind e2e` で作る。
+3. リリース。マージとタグの付与はユーザが行う。
