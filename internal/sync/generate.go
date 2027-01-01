@@ -28,17 +28,23 @@ type plannedFile struct {
 }
 
 // resolvePlan は、tag の版で使う項目を、作るファイルの一覧にする。同期元にないものは、すべて集めて返す。
+// ファイルを1つずつ書いた項目は、同じファイルを含むフォルダーの項目より優先する。
 func resolvePlan(source fs.FS, plan Plan, tag string) ([]plannedFile, error) {
 	var files []plannedFile
 	var problems []error
+	var items []Item
+	named := map[string]bool{} // ファイルを1つずつ書いた項目の、同期元のパス
 	for _, item := range plan.Items {
 		applies, err := item.AppliesTo(tag)
 		if err != nil {
 			return nil, err
 		}
-		if !applies {
-			continue
+		if applies {
+			items = append(items, item)
+			named[item.Source] = true
 		}
+	}
+	for _, item := range items {
 		if item.Source == "" {
 			files = append(files, plannedFile{item: item, target: item.Target})
 			continue
@@ -50,7 +56,11 @@ func resolvePlan(source fs.FS, plan Plan, tag string) ([]plannedFile, error) {
 		if len(found) == 0 {
 			problems = append(problems, fmt.Errorf("同期元に %s がありません", item.Source))
 		}
-		files = append(files, found...)
+		for _, f := range found {
+			if f.source == item.Source || !named[f.source] {
+				files = append(files, f)
+			}
+		}
 	}
 	if len(files) == 0 && len(problems) == 0 { // 空の生成ライブラリで上書きしない
 		problems = append(problems, fmt.Errorf("%s に当てはまる取り込みの一覧の項目がありません", tag))

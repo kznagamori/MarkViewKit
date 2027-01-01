@@ -1,0 +1,340 @@
+/*
+  base.css — リセットとアプリケーション全体のレイアウト。
+
+  ここで扱うのは「枠組み」だけとする。ツールバー・ペイン・検索バー・ダイアログの
+  外観（21 章の DSP-100 系以降）は components.css が持つ。
+  本文の描画（.markdown-body の内側）は markdown.css が持つ。
+*/
+
+/* **疑似要素（*::before・*::after）には当てない**（BUG-123）。全称で当てると、WebKitGTK は、中身の無い疑似要素の体裁まで全部の要素で
+   計算し、約 1 MB の文書では、倍率の 1 段ごとに 0.6 秒を足す。大きさと枠線を持つ疑似要素を足すときは、その規則に書く */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* **overflow: hidden が止めるのは利用者のスクロールだけで、スクリプトからのスクロール（scrollIntoView）は止めない。**
+   同梱資産が body の末尾へ足した要素でページが窓より高くなると、末尾近くの見出しへ移ったときに枠ごと動き、ツールバーの
+   上端が欠けたまま戻らない。clip はスクリプトからのスクロールも止める（IMP-202。BUG-057） */
+body {
+  position: relative;
+  overflow: clip;
+}
+
+/*
+  **body に色を持たせない**（DSP-011）。テーマの切り替えは
+  #app の data-theme 属性だけで行うため（IMP-243）、#app より上の
+  要素で var(--fg-default) を参照すると **常に Light の値に解決される**。
+  その値は継承で #app の内側まで降りてくるため、Dark のときに
+  本文が暗い背景の上の暗い文字になる。文字色・背景・
+  スクロールバーはすべて #app 側で与える。
+
+  body の背景はキャンバスへ伝播するが、#app が height: 100% で
+  覆い、html と body が overflow: hidden のため露出しない。
+*/
+body {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-app);
+  line-height: var(--line-height-app);
+}
+
+/* 表示・非表示は hidden 属性で切り替える。style.display を直接触らない（IMP-202） */
+[hidden] {
+  display: none !important;
+}
+
+/* チェックボックスとラジオボタンの塗りの色は、**ここ 1 か所でまとめて指定する**（DSP-011, NFR-061。BUG-018, BUG-062）。
+   エンジンの既定に委ねると、WebKitGTK は GTK テーマのアクセント色で描く（Ubuntu の既定ではオレンジ）。部品ごとに
+   書くと、書き忘れた部品だけがその色になる。**押せないチェックボックスのうち、本文のもの（markdown.css）と
+   フィルターの枚の Markdown（components.css）だけは灰色にする** */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent-emphasis);
+}
+
+/* L1 の Dark では、チェックの無いチェックボックスとラジオボタンを自前で描く（DSP-011, NFR-061。BUG-128）。WebKitGTK は
+   color-scheme に関わらず中を白で塗り、選んでいないラジオボタンが選んであるように見える。**チェックのあるもの・W1・Light は
+   エンジンに描かせる。** 大きさはエンジンが描くもの（12px）と同じにし、付け外しで動かさない。data-platform は main.js が
+   付ける（IMP-211） */
+#app[data-platform="linux"][data-theme="dark"] :is(input[type="checkbox"], input[type="radio"]):not(:checked) {
+  appearance: none;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--control-bg);
+  border: 1px solid var(--control-border);
+  border-radius: 2px;
+}
+
+#app[data-platform="linux"][data-theme="dark"] input[type="radio"]:not(:checked) {
+  border-radius: 50%;
+}
+
+#app[data-platform="linux"][data-theme="dark"] :is(input[type="checkbox"], input[type="radio"]):not(:checked):disabled {
+  background: var(--control-disabled-bg);
+  border-color: var(--control-disabled-border);
+}
+
+/* キーボード操作時のフォーカスリングを消さない（DSP-016, IMP-295） */
+:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: -1px;
+}
+
+/* --- アイコン（DSP-014, IMP-203） --- */
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: currentColor;
+  flex: none;
+  pointer-events: none;
+}
+
+/* --- 全体の骨格（DSP-030） --- */
+
+#app {
+  display: grid;
+  grid-template-rows: var(--toolbar-height) 1fr var(--status-height);
+  height: 100%;
+
+  /* テーマに依存する値はここから下で与える（DSP-011、上の body の注記） */
+  color: var(--fg-default);
+  background: var(--canvas-default);
+  /* 書体の並びも、Linux では #app で替わる（tokens.css。DSP-020）。body から継ぐと、替わる前の並びになる */
+  font-family: var(--font-ui);
+  /* テーマに追従させ、スクロールの有無で幅が揺れないようにする（DSP-041） */
+  scrollbar-color: var(--fg-subtle) transparent;
+
+  /* **ドロップの受け口を宣言する**（FR-011, UI-070, IMP-245）。
+     Wails はドロップ地点の要素の計算済みスタイルにこの値があるかで
+     受け付けるかを決める。カスタムプロパティは継承するため、#app に
+     置くだけでウィンドウ全体が対象になる。値と名前は Wails 既定
+     （--wails-drop-target: drop）であり、Go 側の options で変えていない。 */
+  --wails-drop-target: drop;
+}
+
+/* --- ツールバー（DSP-032） ---
+   外観と状態表現は DSP-100 / DSP-101 が定める。ここでは配置と寸法だけを与える。 */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--tb-gap);
+  padding: 0 var(--tb-padding-x);
+  background: var(--canvas-subtle);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tb-btn-size);
+  height: var(--tb-btn-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+/* 群（移動・ファイル・表示・編集・修飾）の間の区切り線（UI-020, DSP-103, DSP-032）。
+   ボタン間の gap（4px）と左右の margin（4px）で、ボタン → 区切り → ボタンが 8 + 1 + 8 になる。
+   押せず、Tab の移動先にもならない（aria-hidden。IMP-202）。影や凹凸を付けない。
+   **v1.1.0 の #btn-outline の margin-left は消した**（4.75.0。群の間隔は区切りが受け持つ） */
+.tb-sep {
+  flex: none;
+  width: 1px;
+  height: var(--tb-sep-height);
+  margin: 0 var(--space-1);
+  background: var(--border-default);
+}
+
+/* 修飾の群（#tb-format）は手前の区切りと 2 つのボタンを包む。**群の中の間隔を他の群と同じにする**ため、
+   包みそのものは箱を作らず、中身をツールバーの flex の子にする（DSP-103）。出し入れは hidden で行い、
+   [hidden] の display: none !important が勝つ（IMP-202） */
+.tb-group {
+  display: contents;
+}
+
+/* 「?」ボタンを右端へ寄せる（UI-020, DSP-032） */
+.tb-spacer {
+  flex: 1;
+}
+
+/* 中身の幅が 656 より狭いとき（Linux で最小まで縮めると 588 になる。GTK が影の幅まで最小の大きさに数える。BUG-119）は、
+   間隔を詰めて、編集モードの 18 個のボタンを収める（UI-020, DSP-032）。詰めなければ 644 が要る。群の間は 4 + 1 + 4 */
+@media (max-width: 655.98px) {
+  .toolbar {
+    --tb-gap: 2px;
+    --tb-padding-x: 4px;
+  }
+
+  .tb-sep {
+    margin: 0 2px;
+  }
+}
+
+/* --- 本体（ペイン 2 つ・リサイザ 2 つ・本文ペイン） --- */
+
+.content {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  /* 縦は溢れたときだけ、横はファイル名を省略しないため常に許可する（DSP-110） */
+  overflow: auto;
+  background: var(--canvas-subtle);
+  /* ペインと本文の境界線はリサイザが引く（DSP-114）。二重に引かない */
+}
+
+/* ファイルツリーは、見出しの行・ツリールートの名前の行・スクロールする器（.pane-body）を縦に並べ、
+   **.pane-body だけがスクロールする**（DSP-110, UI-030。4.75.0）。ペインそのものはスクロールしない——
+   v1.1.0 はペインがスクロールする器で、見出しの行は sticky で縦にしか留まらず、横にスクロールすると
+   右端のボタンが流れた */
+.pane-filetree {
+  width: var(--pane-filetree-width);
+  overflow: hidden;
+}
+
+.pane-body {
+  flex: 1;
+  min-height: 0;
+  /* 縦は溢れたときだけ、横はファイル名を省略しないため常に許可する（DSP-110） */
+  overflow: auto;
+}
+
+.pane-outline {
+  width: var(--pane-outline-width);
+  /* アウトラインは横スクロールさせず省略する（DSP-113） */
+  overflow-x: hidden;
+}
+
+/* アウトラインの見出しはスクロールで流れない（DSP-111）。アウトラインはペインそのものがスクロールする
+   器のまま（DSP-110）。ファイルツリーの見出しの行は器の外にあるため要らない。詳細な体裁は components.css */
+.pane-outline > .pane-title {
+  position: sticky;
+  top: 0;
+  background: var(--canvas-subtle);
+}
+
+/* 見た目は 1px、当たり判定は 8px（DSP-114） */
+.resizer {
+  position: relative;
+  flex: none;
+  width: var(--resizer-hit);
+  margin-left: calc(var(--resizer-hit) * -0.5);
+  margin-right: calc(var(--resizer-hit) * -0.5);
+  cursor: col-resize;
+  z-index: var(--z-copy);
+}
+
+.resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--resizer-line);
+  transform: translateX(-50%);
+  background: var(--border-default);
+}
+
+/* --- 本文ペイン（DSP-120） --- */
+
+/*
+ * #viewer-frame は #viewer を包むスクロールしない器（IMP-202, UI-055, DSP-126）。
+ * **これまで .viewer が .content の中で持っていた伸縮（flex: 1; min-width: 0）を引き受ける。**
+ * 中の .viewer は同じ伸縮で器いっぱいに広がり（横は flex、縦は stretch）、本文ペインの寸法と
+ * スクロールの振る舞いは v1.0.0 から変わらない。position: relative は枠とラベルの位置の基準。
+ */
+.viewer-frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.viewer {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  /* 縦スクロールの領域を常に確保し、横スクロールは発生させない（UI-050, DSP-041） */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  background: var(--canvas-default);
+}
+
+/* 図を描き終えるまで位置を保っている間（readpos.js の stay）。Chromium が自分で位置を直す働きを止める（IMP-220, NFR-061） */
+.viewer.is-holding {
+  overflow-anchor: none;
+}
+
+/* 本文の「領域」だけをここで与える（DSP-120）。
+   書体・行の高さ・要素ごとの体裁は markdown.css が持つ（DSP-121）。
+
+   **最大幅と中央寄せは、本文を包む器に付ける**（IMP-202。BUG-240）。行番号の列とコメントペインの分の余白（components.css）も
+   器が持ち、出し入れで #markdown そのものの体裁を変えない——WebKitGTK は、文字の入った SVG の画像を一度でも読むと、書体を
+   決めている要素（#markdown）の体裁を計算し直すたびに、本文の全体を計算し直す。**器に position と書体を付けない** */
+.markdown-frame {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+.markdown-body {
+  /* ウィンドウが狭いときは 16px まで縮める（DSP-030） */
+  padding: var(--content-padding-y)
+    clamp(var(--content-padding-x-min), 4vw, var(--content-padding-x));
+}
+
+/* --- ステータス領域（DSP-150） --- */
+
+.status {
+  /* 一時メッセージが全幅を占めるための基準（DSP-151） */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-status);
+  line-height: var(--line-height-status);
+  color: var(--fg-muted);
+  background: var(--canvas-subtle);
+  border-top: 1px solid var(--border-default);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* テーマ切り替えの間はトランジションを止める（DSP-011）。
+   theme.js が属性を変える前後だけ付ける（IMP-243）。 */
+#app.theme-switching,
+#app.theme-switching *,
+#app.theme-switching *::before,
+#app.theme-switching *::after {
+  transition: none !important;
+}
+
+/* --- 動きの抑制（DSP-051） --- */
+
+/* 疑似要素には当てない（この画面の疑似要素は動かない。全称で当てると遅い。このファイルの先頭の * と同じ） */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

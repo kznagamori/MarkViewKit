@@ -87,9 +87,11 @@ tasks:
     deps: [testdocs]
     cmds:
       # 同期元から写した markview/internal/upstream/ と、tests/.upstream/ を除く。
+      # 拡張子が .tmpl の Go のひな形は、フォルダーの指定では調べられないので、ファイルの名前で渡す。
+      - gofmt -d internal/template/*.go.tmpl internal/template/internal/upstream/*/*.go.tmpl
       - gofmt -d cmd internal scripts markview/*.go tests/apps tests/apptest tests/browser tests/internal tests/manualsheet
       - task: lint:module
-        vars: { DIR: "." }
+        vars: { DIR: ".", PACKAGES: "./cmd/... ./internal/... ./scripts/... ./markview" }
       # tests/apptest/ は、ビルドタグを付けないと調べられない。共有の関数が未使用とみなされないように、3つをまとめて付ける。
       - task: lint:module
         vars: { DIR: "tests", TAGS: "-tags=apps,perf,realsync" }
@@ -109,10 +111,10 @@ tasks:
   lint:module:
     internal: true
     cmds:
-      - go -C {{.DIR}} vet {{.TAGS}} ./...
-      - go -C {{.DIR}} run {{.STATICCHECK}} {{.TAGS}} ./...
+      - go -C {{.DIR}} vet {{.TAGS}} {{.PACKAGES | default "./..."}}
+      - go -C {{.DIR}} run {{.STATICCHECK}} {{.TAGS}} {{.PACKAGES | default "./..."}}
       # 結果を記録するだけにする（D-07）。
-      - cmd: go -C {{.DIR}} run {{.GOVULNCHECK}} {{.TAGS}} ./...
+      - cmd: go -C {{.DIR}} run {{.GOVULNCHECK}} {{.TAGS}} {{.PACKAGES | default "./..."}}
         ignore_error: true
 
   tidy:
