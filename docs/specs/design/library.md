@@ -170,8 +170,6 @@ GitHub view の優先順位（F-12）は、同期元の処理をそのまま使�
 | PlantUML のコードブロック（取り込みの指定で拒んだものを含む） | `plantuml.go` の `writePlantUMLBlock` |
 | `<pre lang="…">` の図と数式 | `prelang.go` の `replacePreLang` |
 
-`v1.2.0-rc.7` には `mathhtml.go` と `writeMathInline` がないので、行内の数式は `math.go` の `renderMathInline` に足す（D-12）。
-
 - Front Matter を除いた分のずれは、同期元の処理が返すずれの量で補う。
 
 **根拠**: Q-29、Q-79
@@ -251,7 +249,7 @@ GitHub view の優先順位（F-12）は、同期元の処理をそのまま使�
 | `/__markview/image/…` | ローカル画像（D-25） | 保存しない |
 
 - `<ハッシュ>` は、`assets/` の全体の内容から決める。ライブラリを更新したときに、古いファイルが使われないようにする。画面側は、`View` に入れた `frame.html` の URL でハッシュを知る（D-19）。
-- `Content-Type` は拡張子ごとに決めて返す。OS の設定に左右されないようにするためである。
+- `Content-Type` は拡張子ごとに決めて返す。OS の設定に左右されないようにするためである。種類は、同期元が同梱ファイルに使う表に合わせ、表にない拡張子と、拡張子のないファイルは `application/octet-stream` とする。
 - `/__markview/` で始まり、どれにも当たらない URL は 404 とし、利用アプリの処理には渡さない。
 
 `frame.html` には、次の CSP を、応答のヘッダーと、先頭の `<meta>` の両方で付ける。
@@ -265,4 +263,4 @@ font-src 'self' data:; img-src 'self' data:; connect-src 'none'; form-action 'no
 - `'wasm-unsafe-eval'` は PlantUML の Graphviz に、`style-src` の `'unsafe-inline'` は Mermaid と KaTeX に必要である。本文に書かれたスクリプトは、サニタイズに加えて CSP でも実行されない。
 - 本文の描画のほかに、更新の確認や利用状況の送信などの通信は行わない。
 
-**根拠**: Q-34、Q-59、Q-67、Q-70
+**根拠**: Q-34、Q-59、Q-67、Q-70、Q-94

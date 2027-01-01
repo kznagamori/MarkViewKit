@@ -85,6 +85,8 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 - ビルド: `task build`（確認用アプリは `task app:v3`、`task app:v2`）
 - 同期の実行: `task sync TAG=v1.2.0`（成功した後は `task tidy` でほかのモジュールの依存関係を更新する）
 - テスト: `task test`（`test:unit` と `test:browser`）、`task test:apps`（確認用アプリ）
+- 開発者の Windows だけで行うテスト: `task test:sync`（本物の版の同期。同期の後とリリースの前）、`task test:perf`（描画時間。リリースの前）
+- 比較用の同期元の取得: `task upstream`（`test:browser`、`test:apps`、`test:sync` の前に実行する）
 - 整形と静的解析: `task lint`
 - `CLAUDE.md` と `.claude/rules/` の確認: `go run scripts/checkclaudemd/main.go`（ルートで実行する。編集後はフックでも実行される）
 
@@ -121,9 +123,11 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 
 ### テスト方針
 
-- 実機テストは Windows だけで行う。macOS と Linux は GitHub Actions の自動テストだけを行う。
-- テストを通すために、テストの削除や条件の緩和をしない。
-- テストには `go test`、chromedp、確認用アプリを使う（`docs/specs/design/development.md` の D-06）。
+- 仕様は `docs/specs/testing/`。単体テスト（Go の部分だけ）、システムテスト（要求ごと。画面側の JavaScript を含む）、E2E テスト（利用者の操作の流れ）の3種類とする。
+- 実機テストは Windows だけで行う。macOS と Linux は GitHub Actions の自動テストだけを行う。手動テストは、自動では確かめられないことだけとする。
+- 期待する結果は仕様書から決め、壊すと失敗することを確かめる。
+- テストを通すために、テストの削除、条件の緩和、スキップ、例を減らすことをしない。仕様の誤りが疑われる場合は、テストも実装も変えずにユーザに確認する。
+- 禁止事項と書き方は `.claude/rules/testing.md`（テストを扱うときに読み込まれる）。
 
 ## ブランチの運用: GitHub Flow
 

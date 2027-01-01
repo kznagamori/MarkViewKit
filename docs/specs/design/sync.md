@@ -113,7 +113,7 @@ go run ./cmd/mvksync -tag v1.2.0
 - 使える値の一覧は、4項目すべてに対応していると分かった後に読み取る。対応していない版には、`mermaidThemes` などの変数もないためである。図の5つの値では `mermaidThemes` などの変数から、`theme` と `frontMatter` では `Normalize()` の比較（`if` と `switch`）から読み取る。`gitHubView` は型が `bool` であることを確かめ、オンとオフとする。読み取った値と既定値は、生成ライブラリの `settings_gen.go` に書く（D-20）。
 - `config.go`、`Config`、`Default()`、`state` そのものがない場合や、使える値を読み取れない場合は、設定の不足ではなく、描画に必要な処理を取り出せない失敗とする。失敗した処理は「ライブラリの生成」と表示する。
 
-2027-01-01 の確認では、`v1.1.0` には `theme` だけがあり、ほかの3項目がない（F-04 の受け入れ条件 2）。
+2027-01-01 の確認では、`v1.1.0` には `theme` だけがあり、ほかの3項目がない。
 
 **根拠**: Q-22
 
@@ -129,18 +129,8 @@ go run ./cmd/mvksync -tag v1.2.0
 | 加える | MarkViewKit だけにあるファイルを置く |
 
 - 一覧の各項目は、どの種類でも、対象の版の範囲（SemVer の順序で比べる）を持てる。同じ目的の書き換えでも、版によって探す文字列と数が違う場合は、版ごとの項目に分ける。範囲に入る版で必要なファイルや箇所がなければ失敗とする。
-- import パスだけは、見つかったものをすべて置き換え、1つも残らないことを確かめる。数は版によって違うためである（`v1.2.0` は9か所、`v1.2.0-rc.7` は7か所）。
-- `v1.2.0-rc.7` も同期できるようにする（F-04 の受け入れ条件 5）。`v1.2.0` との違いは次のとおり。
-
-| `v1.2.0-rc.7` にないもの | 扱い |
-| --- | --- |
-| `diagramfix.js`、`linkcolor.js`、`linkring.js`、`githubmath.js` | 呼び出さない |
-| `decorate.js` の `initFoldTriangle`、`initItemMarker`、`wrapListPre`、`markTails`、`markItemHeads`、`copy.js` の `wrapRawCode` | 呼び出さない |
-| `readpos.js` の、描き終わるまで位置を保つ処理 | 位置を1回だけ合わせる |
-| `imagewait.js` | 完了の通知に必要なので、MarkViewKit の同じ働きの処理を使う（D-33） |
-| Go の `mathhtml.go` | 書き換えない。この版では、HTML ブロックの中の数式は数式にならない |
-| Go の `math.go` の `writeMathInline` | `renderMathInline` を書き換える |
-
+- import パスだけは、見つかったものをすべて置き換え、1つも残らないことを確かめる。数は版によって違うためである（`v1.2.0` は9か所）。
+- `v1.2.0` より前の版は対象外とし、その版のための処理を用意しない（Q-92）。
 - D-28 の初期化と D-29 の後処理は、その版にある処理だけを並べて生成する。その版にない処理を補うと、同期元と見た目が変わるためである。
 - 一覧にない版も、同じ一覧で生成を試みる。ファイルや書き換える箇所が合えば成功とし、合わなければ失敗とする。
 
@@ -186,7 +176,7 @@ go run ./cmd/mvksync -tag v1.2.0
 
 加えるファイルは、`frame.html`、`frame.css`、`frame.js`、`markview.js`、`mermaidlimit.js` とする。`mermaidlimit.js` は、`lazy.js` から読み込まれるので `assets/js/` に置く。ほかの4つは `assets/` の直下に置き、同期元のファイルと名前が重ならないようにする。
 
-**根拠**: Q-12、Q-23、Q-61、Q-78
+**根拠**: Q-12、Q-23、Q-61、Q-78、Q-92
 
 ## D-13 Go のパッケージのバージョン
 
@@ -201,7 +191,7 @@ go run ./cmd/mvksync -tag v1.2.0
 
 5 と D-14 でパッケージのダウンロードに失敗した場合も、3 と同じように案内する。
 
-2027-01-01 の確認では、`v1.2.0` で必要なモジュールは、goldmark、goldmark-emoji、goldmark-highlighting、chroma、bluemonday、go-toml、yaml、`golang.org/x/net` などの12個である。`golang.org/x/sys` は Windows だけで使われる。`v1.2.0` と `v1.2.0-rc.7` の両方で、この手順の後もバージョンは変わらなかった。
+2027-01-01 の確認では、`v1.2.0` で必要なモジュールは、goldmark、goldmark-emoji、goldmark-highlighting、chroma、bluemonday、go-toml、yaml、`golang.org/x/net` などの12個である。`golang.org/x/sys` は Windows だけで使われる。この手順の後もバージョンは変わらなかった。
 
 **根拠**: Q-07、Q-53
 
