@@ -6,6 +6,7 @@
 
 - 期待する値は、`v1.2.0` から生成したライブラリのものである。
 - 「枠」は、代替テキストの枠の要素（U-11）を指す。「2つの許可」は、外部の画像の許可（F-16）と、基準フォルダーの外の画像の許可（F-14）を指す。
+- 「図の色」は、図の中の図形と文字の `fill` と `stroke` の計算後の値を、順に並べたものを指す。WaveDrom の図は `data:` の画像として表示され、画面の要素からは中の色を読めない。このため、画像の `src` から SVG を取り出し、検証用の画面の中に置いて、同じ方法で読む。
 
 ## 表示設定
 
@@ -19,14 +20,14 @@
 
 | 渡す設定 | 期待する表示 |
 | --- | --- |
-| テーマ Dark | `#viewer` の背景が `#0d1117` になる。Front Matter は表示されず、PlantUML と WaveDrom は図になる |
+| テーマ Dark | `#viewer` の背景が `#0d1117` になる。Front Matter は表示されず、3種類とも図になる（GitHub view はオフ）。図の色は、見た目の Default と色の指定なしを明示した場合と同じである |
 | テーマ Light、Front Matter 表 | 背景が `#ffffff` になる。本文の先頭に、項目名と値の表が見える |
 | テーマ Light、Front Matter 原文 | Front Matter の原文のコードブロックが見え、表は見えない |
 | テーマ Light、Mermaid の見た目 Mono、WaveDrom の見た目 `classic`（不正な値） | Mermaid の図の色が、Mono だけを指定した場合と同じで、Default の場合とは違う。WaveDrom の図の色は、Default の場合と同じである |
 | テーマ Light、Mermaid と PlantUML の見た目 Default、色 Indigo | 2種類の図の色が、色の指定なしの場合と違う |
 | テーマ Light、Mermaid の見た目 Mono、色 Indigo | Mermaid の図の色が、Mono で色の指定なしの場合と同じである |
 
-図の色は、図の中の図形と文字の `fill` と `stroke` の計算後の値を、順に並べて比べる。同期元と同じ色であることは、[T-106](#t-106-同期元と同じ表示になる) で確かめる。
+図の色が同期元と同じであることは、[T-106](#t-106-同期元と同じ表示になる) で確かめる。
 
 ### T-103 テーマを省略するか不正な値にすると、OS の設定に従う
 
@@ -34,7 +35,7 @@
 - **仕様**: D-20、D-21、U-02
 - **環境**: アプリ
 - **見つける不具合**: 画面側が、OS ではなくアプリのウィンドウのテーマに従う。
-- **手順**: テストが、OS の設定を別の方法で読む（Windows は `reg query`、macOS は `defaults`、Linux は `gsettings`）。続けて、4項目をすべて省略した場合と、テーマを `blue`、GitHub view をオフ、Front Matter を原文にした場合で、`diagrams.md` を描画する。
+- **手順**: テストが、OS の設定を別の方法で読む（Windows は `reg query`、macOS は `defaults`、Linux は `gsettings`）。読めない場合は Light とする（D-21）。続けて、4項目をすべて省略した場合と、テーマを `blue`、GitHub view をオフ、Front Matter を原文にした場合で、`diagrams.md` を描画する。
 
 | 設定 | 期待する表示 |
 | --- | --- |
@@ -95,6 +96,7 @@ OS の設定を切り替えた後の表示は、[T-152](system-manual.md#t-152-o
 | 書式 | 文字の色、背景の色、枠線、フォントの指定と大きさと太さ、行の高さ、文字の飾り、配置、透明度の、計算後の値が一致する。図では `fill`、`stroke`、`stroke-width` も比べる |
 | 位置と大きさ | `#markdown` の左上からの位置と、幅と高さの差が、どれも 1 px 未満である（Q-97） |
 | 画像 | 選ばれたファイルと、`naturalWidth`、`naturalHeight` が一致する |
+| WaveDrom の図 | 画像の `src` から取り出した SVG の内容が一致する |
 
 描画のたびに変わる値（鍵、図の ID、画像の URL の署名）は、比べる前に決まった文字に置き換える。`data-mvk-line` など、MarkViewKit だけが付ける `data-` の属性は比べない。
 
@@ -103,11 +105,12 @@ OS の設定を切り替えた後の表示は、[T-152](system-manual.md#t-152-o
 | 文書 | 設定 | 表示領域の幅 |
 | --- | --- | --- |
 | `gfm.md`、`math.md`、`images.md`、`errors.md`、`testdata/showcase.md`（同期元のソースにあるもの） | Light と Dark、GitHub view のオンとオフの4通り | 1200 px、600 px |
-| `diagrams.md` | 上の4通りと、Light で、図の5つの値を1つずつ、F-01 の使える値に変えたもの | 1200 px |
+| `diagrams.md` | 上の4通り。Light と Dark のそれぞれで、図の5つの値を1つずつ、F-01 の使える値に変えたもの。Light で、3種類の図の見た目を Mono、Front Matter を原文、GitHub view をオンにしたもの（F-12） | 1200 px |
+| `external.md` | Light、外部の画像の許可あり（F-16 の受け入れ条件 2） | 1200 px |
 | `frontmatter-*.md` | Light で、非表示、表、原文、GitHub view オンの4通り | 1200 px |
 | `diagrams.md` | 4項目をすべて省略し、同期元も既定の設定にしたもの | 1200 px |
 
-- アプリでは、時間の上限に収めるため、幅を 800 px だけとし、`gfm.md`、`math.md`、`images.md`、`errors.md`、`diagrams.md` を、「Light でオフ」「Dark でオフ」「Light でオン」の3通りで比べる。4項目をすべて省略した `diagrams.md` も比べる。
+- アプリでは、時間の上限に収めるため、幅を 800 px だけとし、`gfm.md`、`math.md`、`images.md`、`errors.md`、`diagrams.md` を、「Light でオフ」「Dark でオフ」「Light でオン」の3通りで比べる。`diagrams.md` の Front Matter は、「Light でオフ」では表、「Dark でオフ」では原文とする。4項目をすべて省略した `diagrams.md` と、「Light でオフ」の `external.md` も比べる。
 - **対照**: 同期元の画面の1つの段落を、色だけ変えた場合と、2 px ずらした場合に、どちらも不一致になることを確かめる。集めた要素の数が、どの文書でも0ではないことも確かめる。
 - 不一致の場合は、要素の場所、比べた項目、2つの値をすべて表示し、両方の画面の画像を `tests/results/` に保存する。
 
@@ -122,7 +125,7 @@ OS の設定を切り替えた後の表示は、[T-152](system-manual.md#t-152-o
 - **手順**: `gfm.md`、`diagrams.md`、`images.md` を、GitHub view のオンとオフで描画する。
 - **期待する結果**:
   - `#markdown` の中に、`button` の要素がない。[T-106](#t-106-同期元と同じ表示になる) で隠す一覧の要素もない。
-  - 見出しごとに、リンクのアイコン（`.heading-anchor`）が1つある。見出しにマウスを重ねると見えるようになる（Chrome だけ）。
+  - 見出しごとに、リンクのアイコン（`.heading-anchor`）が1つある。見出しにマウスを重ねたときと、Tab キーでアイコンにフォーカスを移したときに、見えるようになる（Chrome だけ）。
   - `<details>` の `summary` を押すと中身が見え、もう一度押すと隠れる。
   - タスクリストのチェックボックスを押しても、状態が変わらない。
 
@@ -134,7 +137,7 @@ OS の設定を切り替えた後の表示は、[T-152](system-manual.md#t-152-o
 - **仕様**: D-30、D-32、U-10
 - **環境**: Chrome、アプリ
 - **見つける不具合**: 1つの図のエラーで、後の図や段落が表示されない。元のコードが失われる。
-- **手順**: `errors.md` を、GitHub view のオフで描画する。
+- **手順**: `errors.md` を、テーマ Light、GitHub view のオフで描画する。
 
 | 箇所 | 期待する表示 |
 | --- | --- |
@@ -195,7 +198,7 @@ Chrome では、文書の最後に正しい Mermaid の図を加えた場合に�
 - **仕様**: D-18、D-26、D-27、D-28
 - **環境**: Chrome、アプリ
 - **見つける不具合**: 描画部品やフォントの一部が同梱されず、インターネットから読もうとする。
-- **手順**: 見出し、Mermaid、PlantUML（Graphviz を使うクラス図）、WaveDrom、数式を含む文書を変換し、利用アプリの画面にある表示領域と結果を `show` に渡す。Chrome では、生成ライブラリの配信のほかの接続を、すべて拒否する。
+- **手順**: `all.md` を変換し、利用アプリの画面にある表示領域と結果を `show` に渡す。Chrome では、生成ライブラリの配信のほかの接続を、すべて拒否する。
 
 | 確かめること | 期待する結果 |
 | --- | --- |
@@ -205,7 +208,14 @@ Chrome では、文書の最後に正しい Mermaid の図を加えた場合に�
 | 読み込んだもの（Chrome だけ） | すべて `/__markview/` の下で、状態が 200 である |
 | 図と数式のない文書（Chrome だけ。画面を読み直してから描画する） | `lib/` の下のファイルを読み込まない |
 
-`show` に画面にない要素を渡すと失敗（reject）し、組み込む前に次の `show` に置き換えられると `false` になることも確かめる（Chrome だけ）。
+`show` の戻り値は、次の場合も確かめる（Chrome だけ）。
+
+| 場合 | 期待する結果 |
+| --- | --- |
+| 画面にない要素を渡す | 失敗（reject）する |
+| `frame.html` が 404 になる | 失敗（reject）する |
+| `frame.html` の応答を保留し、その間に次の `show` を呼ぶ | 前の `show` は `false`、次の `show` は `true` になる |
+| `frame.html` の応答を保留し、その間に表示領域を画面から取り除く | `false` になる |
 
 ## 画像
 
@@ -253,6 +263,7 @@ Chrome では、文書の最後に正しい Mermaid の図を加えた場合に�
 | `<source>` が外、`<img>` が中 | `<img>` の画像が表示され、`outside-not-allowed` が1件届く |
 | `<source media="(prefers-color-scheme: dark)">` が中、`<img>` が中の別の画像 | Dark では `<source>`、Light では `<img>` の画像になり、通知は0件である |
 | `<source>` が外部、`<img>` が外（Chrome だけ） | 枠が1つになり、`external-not-allowed` が1件届く |
+| `<source>` が外部、`<img>` がなし（Chrome だけ） | 枠が1つになり、`external-not-allowed` が1件だけ届く（読み込みの失敗を重ねて通知しない） |
 | Light では選ばれない `<source media="(prefers-color-scheme: dark)">` がなし、`<img>` が中（Chrome だけ） | Light では `<img>` の画像になり、通知は0件。Dark では枠になり、`image-unreadable` が1件届く |
 
 ### T-116 共有フォルダーを基準フォルダーにすると、その中の画像を表示する（Windows）

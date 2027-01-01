@@ -58,7 +58,7 @@ MarkViewKit のすべての仕様書の入口。質問への回答と、複数�
 | [testing/unit-about.md](testing/unit-about.md) | 単体テスト: About API、ライセンス、補助のプログラム | T-82〜T-101 |
 | [testing/system.md](testing/system.md) | システムテストの指針、環境、共通の準備、受け入れ条件との対応 | — |
 | [testing/system-rendering.md](testing/system-rendering.md) | システムテスト（自動）: 表示設定、描画、画像、同期元との比較 | T-102〜T-118 |
-| [testing/system-interaction.md](testing/system-interaction.md) | システムテスト（自動）: 通知、リンク、利用アプリの画面への影響 | T-119〜T-142 |
+| [testing/system-interaction.md](testing/system-interaction.md) | システムテスト（自動）: 通知、リンク、利用アプリの画面への影響、表示領域の変更 | T-119〜T-142、T-160〜T-162 |
 | [testing/system-platform.md](testing/system-platform.md) | システムテスト（自動）: 安全性、About API、取り込み、同期、描画時間 | T-143〜T-151 |
 | [testing/system-manual.md](testing/system-manual.md) | システムテスト（手動） | T-152〜T-159 |
 

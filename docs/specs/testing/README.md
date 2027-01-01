@@ -14,7 +14,7 @@
 | [unit-about.md](unit-about.md) | About API、ライセンスの走査と形式、補助のプログラム | T-82〜T-101 |
 | [system.md](system.md) | システムテストの対象、環境、合格の条件、共通の準備、受け入れ条件との対応 | — |
 | [system-rendering.md](system-rendering.md) | システムテスト（自動）: 表示設定、描画、画像、同期元との比較 | T-102〜T-118 |
-| [system-interaction.md](system-interaction.md) | システムテスト（自動）: 通知、リンク、利用アプリの画面への影響 | T-119〜T-142 |
+| [system-interaction.md](system-interaction.md) | システムテスト（自動）: 通知、リンク、利用アプリの画面への影響、表示領域の変更 | T-119〜T-142、T-160〜T-162 |
 | [system-platform.md](system-platform.md) | システムテスト（自動）: 安全性、About API、取り込み、同期、描画時間 | T-143〜T-151 |
 | [system-manual.md](system-manual.md) | システムテスト（手動） | T-152〜T-159 |
 
@@ -173,7 +173,7 @@
 | T-128 | 描画部品を読み込めないと、使う箇所ごとに通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-128-描画部品を読み込めないと使う箇所ごとに通知する) |
 | T-129 | 利用アプリの関数で例外が起きても、描画と通知を続ける | Chrome | [system-interaction.md](system-interaction.md#t-129-利用アプリの関数で例外が起きても描画と通知を続ける) |
 | T-130 | 図、数式、画像がない文書でも、完了を1回通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-130-図数式画像がない文書でも完了を1回通知する) |
-| T-131 | 応答しない画像があっても、3秒で完了を通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-131-応答しない画像があっても3秒で完了を通知する) |
+| T-131 | 応答しない画像やフォントがあっても、3秒で完了を通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-131-応答しない画像やフォントがあっても3秒で完了を通知する) |
 | T-132 | 終わらない Mermaid の図を、10秒で打ち切る | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-132-終わらない-mermaid-の図を10秒で打ち切る) |
 | T-133 | 応答しない PlantUML の処理系を打ち切る | Chrome | [system-interaction.md](system-interaction.md#t-133-応答しない-plantuml-の処理系を打ち切る) |
 | T-134 | ページ内リンクで、移動先を表示する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-134-ページ内リンクで移動先を表示する) |
@@ -189,11 +189,14 @@
 | T-144 | 外部の画像の許可がなければ、どの記法でも通信しない | Chrome、アプリ | [system-platform.md](system-platform.md#t-144-外部の画像の許可がなければどの記法でも通信しない) |
 | T-145 | PlantUML の `!include` に書かれた URL に接続しない | Chrome、アプリ | [system-platform.md](system-platform.md#t-145-plantuml-の-include-に書かれた-url-に接続しない) |
 | T-146 | Wails のアプリで、6項目を取得して表示できる | アプリ | [system-platform.md](system-platform.md#t-146-wails-のアプリで6項目を取得して表示できる) |
-| T-147 | タグを指定して `go get` したアプリで、ビルドと描画ができる | 取り込み | [system-platform.md](system-platform.md#t-147-タグを指定して-go-get-したアプリでビルドと描画ができる) |
+| T-147 | タグを指定して `go get` したアプリで、ビルドと描画ができる | 取り込み、アプリ（取り込み） | [system-platform.md](system-platform.md#t-147-タグを指定して-go-get-したアプリでビルドと描画ができる) |
 | T-148 | 実行ファイルだけを置いた環境で、描画と About を使える | アプリ | [system-platform.md](system-platform.md#t-148-実行ファイルだけを置いた環境で描画と-about-を使える) |
 | T-149 | `v1.2.0` を2回同期すると、どちらもコミット済みの内容と一致する | 本物の同期 | [system-platform.md](system-platform.md#t-149-v120-を2回同期するとどちらもコミット済みの内容と一致する) |
 | T-150 | 同期元の描画処理を変えると、同じ違いが表示に現れる | 本物の同期 | [system-platform.md](system-platform.md#t-150-同期元の描画処理を変えると同じ違いが表示に現れる) |
 | T-151 | 描画時間の目標を満たす | 測定 | [system-platform.md](system-platform.md#t-151-描画時間の目標を満たす) |
+| T-160 | 別の表示領域に描画すると、前の表示領域の本文を取り除く | Chrome | [system-interaction.md](system-interaction.md#t-160-別の表示領域に描画すると前の表示領域の本文を取り除く) |
+| T-161 | 描画し直しても、本文のフォーカスを保つ | Chrome | [system-interaction.md](system-interaction.md#t-161-描画し直しても本文のフォーカスを保つ) |
+| T-162 | ファイルを本文にドロップしても、画面が移らない | Chrome | [system-interaction.md](system-interaction.md#t-162-ファイルを本文にドロップしても画面が移らない) |
 
 ### 手動テスト
 
