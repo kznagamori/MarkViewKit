@@ -206,7 +206,7 @@ iframe の入れ替えは次のとおりとする。
 | `outside-not-allowed` | `Images outside the base folder are not allowed.` |
 | `external-not-allowed` | `External images are not allowed.` |
 
-変換時に分かった画像のエラーと、図の中の外部の画像では、上の文に続けて、書かれた URL を加える（例: `External images are not allowed. (https://example.com/a.png)`）。生 HTML に書かれた URL は、サニタイズの後の値とする。
+変換時に分かった画像のエラーと、図の中の外部の画像では、上の文に続けて、書かれた URL を加える（例: `External images are not allowed. (https://example.com/a.png)`）。本文の外部の画像と、生 HTML に書かれた URL は、サニタイズの後の値とする（`HTTP://example.com/a.png` は `http://example.com/a.png` になる）。
 
 ### 通知の順序
 
@@ -217,7 +217,7 @@ iframe の入れ替えは次のとおりとする。
 - GitHub view で原文を表示する図は、エラーとして扱わない。
 - `<picture>` は、変換時と読み込み時の両方でエラーになっても1件とする。
 
-**根拠**: Q-17、Q-18、Q-29、Q-54、Q-56、Q-57、Q-68
+**根拠**: Q-17、Q-18、Q-29、Q-54、Q-56、Q-57、Q-68、Q-94
 
 ## D-33 完了の判定と通知
 

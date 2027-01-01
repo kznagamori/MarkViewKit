@@ -91,8 +91,8 @@
 - **要求**: F-01、F-02
 - **仕様**: D-19
 - **見つける不具合**: `Kit` の中で、依頼ごとの状態を共有する。
-- **手順**: 本文、設定、基準フォルダー、許可の違う8種類の依頼を、1つの `Kit` で、8つのゴルーチンから各50回呼ぶ。画像の取得も同時に行う。`-race` を付けて実行する。
-- **期待する結果**: 1つずつ順に呼んだ結果と、鍵と識別子を除いて一致する。`-race` が競合を報告しない。
+- **手順**: 本文、設定、基準フォルダー、許可の違う8種類の依頼を、1つの `Kit` で、8つのゴルーチンから各50回呼ぶ。画像の取得も同時に行う。GitHub Actions の Linux では、`-race` を付けて実行する（D-07）。
+- **期待する結果**: 1つずつ順に呼んだ結果と、鍵と識別子を除いて一致する。`-race` を付けた実行では、競合が報告されない。
 
 ## 依頼と結果
 
@@ -118,6 +118,7 @@
 | --- | --- |
 | `ID` | `^[0-9a-f]{16}$` に一致し、同じ依頼を1,000回呼んでも重ならない |
 | `Result` の JSON のキー | `id`、`html`、`view` の3つである。`view` の中のキーも、すべて小文字で始まる |
+| `View` の OS の種類 | Windows では `windows`、macOS では `darwin`、Linux では `linux` である。期待する値は、OS ごとのファイルに固定の文字で書く |
 | JSON から戻した `html` | 元の `HTML` と一致する |
 
 ### T-51 GFM の記法を、同期元と同じ構造に変換する
@@ -174,7 +175,7 @@
 | `<a href="javascript:alert(1)">`、大文字を混ぜたもの、`[x](javascript:alert(1))`、`vbscript:` | `a` があっても `href` がない |
 | `<div style="position:fixed">` | `style` 属性がない |
 | `![a](data:image/svg+xml;base64,…)` | `data:` の URL がない |
-| 代替テキストが `"><script>alert(1)</script>` の、読めない画像 | 枠の中の文字として残り、`script` の要素がない |
+| `<img src="none.png" alt="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">`（読めない画像） | 枠の中の文字が `"><script>alert(1)</script>` になり、`script` の要素がない |
 
 対照として、`<b>`、`<details>`、`<kbd>` は要素として残ることを確かめる。
 
@@ -218,9 +219,9 @@
 
 | PlantUML の中の行 | 期待する結果 |
 | --- | --- |
-| `!include https://example.com/a.puml`、`!includeurl …`、`!includesub …`、`!INCLUDE …`、行頭に空白のある `!include` | `data-puml-error="include"` があり、`data-plantuml` がない。元の定義は残る |
+| `!include https://example.com/a.puml`、`!includeurl …`、`!includesub …`、`!import …`、`!INCLUDE …`、行頭に空白のある `!include` | `data-puml-error="include"` があり、`data-plantuml` がない。元の定義は残る |
 | `!theme plain from https://example.com` | 同上 |
-| `!theme plain`、`note: !include とは` | `data-plantuml` があり、`data-puml-error` がない |
+| `!theme plain`、`note: !include とは`、`' !include a.puml`（コメントの行） | `data-plantuml` があり、`data-puml-error` がない |
 
 ## 開始行番号
 
@@ -257,7 +258,9 @@
 | --- | --- |
 | 4行の YAML の後、6行目に読めない画像と Mermaid のコードブロック（2通り） | 6 |
 | 4行の TOML の後、同じもの | 6 |
-| GitHub view がオンで、TOML の Front Matter の中に、数式と読めない画像がある | 1 |
+| GitHub view がオンで、TOML の Front Matter の2行目に `title = "a $x$ ![i](none.png)"` がある | 数式も画像も 1 |
+
+GitHub view がオフのときに、この画像を通知しないこと（D-24）は、ブラウザのテストで確かめる。
 
 ### T-60 行番号を足しても、同期元が取り除く画像を残さない
 
@@ -326,7 +329,7 @@
 | `none.png`、`note.txt`、`images/`（フォルダー）、`file:///a.png` | `image-unreadable` |
 
 - どの場合も、画像の代わりに枠が1つあり、中の文字が代替テキストと一致する。通知は1件で、種類は `image`、行は 3 である。
-- 詳細メッセージは、D-32 の文に、書かれた URL を括弧で続けたものである。例: `External images are not allowed. (https://example.com/a.png)`
+- 詳細メッセージは、D-32 の文に、書かれた URL を括弧で続けたものである。例: `External images are not allowed. (https://example.com/a.png)`。外部の画像ではサニタイズの後の値になるので、`HTTP://example.com/a.png` は `http://example.com/a.png` になる。
 - `<img>` で書いた場合も同じ結果になる。ただし、ドライブ文字で始まるパスと `file:` は、サニタイズで URL が除かれ、変換時には判定しないので、Markdown の画像記法だけで確かめる（D-24）。
 
 ### T-64 複数の理由に当たる画像は、決めた順序で判定する
@@ -367,12 +370,14 @@
 
 2つの許可を指定し、Markdown の画像記法で書く。1行目の値は `<img>` でも書く。どの OS でも同じ結果になる。
 
-| 画像の値（解釈された後の値） | 期待する結果 |
+| 画像の値（本文に書く文字） | 期待する結果 |
 | --- | --- |
 | `//server/share/a.png`、`\\server\share\a.png`、`/\server/share/a.png` | 枠、`shared-folder` |
+| `\\\\server\\share\\a.png`（Markdown の規則どおりに `\` を重ねたもの） | 同上 |
 | `%5C%5Cserver%5Cshare%5Ca.png`、`%2F%2Fserver/share/a.png` | 同上 |
 | `\\?\UNC\server\share\a.png`、`\??\UNC\server\share\a.png`、`\\.\pipe\a.png` | 同上 |
 
+- 同期元は、画像記法の URL の `\` を、エスケープとして戻さずに受け取る。このため、`\` を重ねても重ねなくても、先頭に2つ以上の区切り文字が残る。
 - macOS と Linux では、`/` の下に本物の画像がある場合（`//` と、一時フォルダーの絶対パスをつないだもの）も、`shared-folder` になる。
 - Windows では、本物の共有フォルダー（`\\localhost\C$` の下の一時フォルダー）にある画像でも、`shared-folder` になる。
 
@@ -450,6 +455,8 @@ HTML の中の画像の URL をすべて取得しても、秘密の文字列が�
 | 外 | 中 | `<img>` だけ | `outside-not-allowed` が1件 |
 | 中 | 外部 | `<source>` だけ。`<img>` は `src` がない | `external-not-allowed` が1件 |
 | 外と外部 | 中 | `<img>` だけ | `external-not-allowed` が1件（D-24 の表で上の行のコード） |
+| 共有フォルダー（`//server/share/a.png`） | 中 | `<img>` だけ | `shared-folder` が1件 |
+| 共有フォルダーと外 | 中 | `<img>` だけ | `shared-folder` が1件（D-24 の表で上の行のコード） |
 | 外 | 外部 | なし。全体が枠1つになる | `external-not-allowed` が1件 |
 | なし（`none.png`） | 中 | 両方。`none.png` の候補の URL は 404 になる | 0件 |
 | 外 | なし（`none.png`） | `<img>` だけ。URL は 404 になる | `outside-not-allowed` が1件 |
@@ -562,6 +569,7 @@ HTML の中の画像の URL をすべて取得しても、秘密の文字列が�
 | 内容 | `Assets()` から読んだものと一致する |
 | `.js`、`.mjs` / `.css` / `.html` | `text/javascript` / `text/css` / `text/html`（文字コードは UTF-8） |
 | `.woff2` / `.woff` / `.ttf` / `.json` | `font/woff2` / `font/woff` / `font/ttf` / `application/json` |
+| `.txt` / そのほか（拡張子のない `LICENSE`、`.md` など） | `text/plain`（文字コードは UTF-8） / `application/octet-stream` |
 | `Cache-Control` | `a/<ハッシュ>/` の下は長く保つ指定（`immutable`）、`frame.html` は `no-store`、`markview.js` は `no-cache` |
 
 ### T-80 iframe の中身に、許可に合う CSP を付ける

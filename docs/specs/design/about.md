@@ -39,7 +39,7 @@ func ThirdPartyLicenses() string // THIRD-PARTY-LICENSES.txt の全文
 | go_MarkView | 同期元のタグ | ソースの `LICENSE` |
 | Go のパッケージ | `go list -deps` を Windows、macOS、Linux で実行した結果の和集合（D-13）。標準ライブラリと MarkViewKit は除く | 各モジュールのルートの `LICENSE*`、`LICENCE*`、`COPYING*`、`ATTRIB*`、`NOTICE*`、`PATENTS*` |
 | 同梱の JavaScript、CSS、フォントと、その中の部品 | `frontend/vendor/vendor.json` | `vendor.json` が示す文書。`THIRD_PARTY_NOTICES` にその部品の節があれば、それも加える |
-| github-markdown-css、Octicons | 同期元の `scripts/genlicenses/main.go` の `entry` をすべて、構文解析で読む。この2件と過不足なく一致しなければ失敗とする | 同期元の `scripts/genlicenses/texts/` の、名称を小文字にした名前の文書 |
+| github-markdown-css、Octicons | 同期元の `scripts/genlicenses/main.go` の `entry` のうち、名称を文字列で直接書いたものをすべて、構文解析で読む。この2件と過不足なく一致しなければ失敗とする。`vendor.json` の値から作る `entry`（`name: v.Name`）は、上の行の対象なので数えない | 同期元の `scripts/genlicenses/texts/` の、名称を小文字にした名前の文書 |
 | KaTeX フォント（名称は `KaTeX fonts`） | KaTeX と同じ版 | KaTeX の MIT License と、MarkViewKit が持つ SIL Open Font License 1.1 の全文、フォントに記載された著作権表示（同期のたびに `.ttf` の名前の表の ID 0 と、予約されたフォント名を示す ID 13 から読み、重複を除く。読めなければ失敗とする） |
 
 - 同梱の部品の一覧は `vendor.json` を正とする。ただし、記載の漏れに気付けるように、次のすべてを確かめ、満たさなければ失敗とする。
@@ -67,7 +67,7 @@ func ThirdPartyLicenses() string // THIRD-PARTY-LICENSES.txt の全文
 2. 今の `go.mod` で `go list -deps` を実行した結果と、記載されたモジュールの名称と版が合う。同期以外で版を変えると、ここで失敗する。
 3. `markview/assets/lib/` の部品と記載が合い、Wails が載っていない。
 
-**根拠**: Q-27、Q-46、Q-47、Q-50、Q-52、Q-53、Q-78
+**根拠**: Q-27、Q-46、Q-47、Q-50、Q-52、Q-53、Q-78、Q-94
 
 ## D-39 `THIRD-PARTY-LICENSES.txt` の形式
 

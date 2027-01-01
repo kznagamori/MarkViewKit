@@ -157,12 +157,14 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 - **仕様**: D-38
 - **見つける不具合**: 同期元が部品を増やしたことに気付かない。
 
-| `scripts/genlicenses/main.go` の `entry` | 期待する結果 |
+| `scripts/genlicenses/main.go` の、名称を文字列で直接書いた `entry` | 期待する結果 |
 | --- | --- |
 | github-markdown-css と Octicons の2件 | 名称と版を読み、`texts/` の文書と組み合わせる |
 | 3件目がある、1件しかない | 失敗し、名称を表示する |
 | `texts/octicons.txt` がない | 失敗する |
 | ファイルが Go の構文として正しくない | 失敗する |
+
+どの場合のソースにも、`vendor.json` の値から作る `entry{name: v.Name, …}` を1つ入れる。これは件数に数えない。
 
 ### T-93 KaTeX フォントの著作権表示を、フォントから読む
 
@@ -221,7 +223,7 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 ### T-97 記載した Go のパッケージが、実際の依存関係と一致する
 
 - **要求**: F-04、F-18、NF-03、NF-09
-- **仕様**: D-07、D-38
+- **仕様**: D-07、D-13、D-38
 - **見つける不具合**: 同期以外でパッケージの版を変える。
 - **手順**: `GOOS` を Windows、macOS、Linux に変えて `go list -deps ./markview` を実行し、モジュールの名称と版を集める。
 - **期待する結果**: 和集合が、`THIRD-PARTY-LICENSES.txt` の Go のパッケージの名称と版に、過不足なく一致する。`github.com/wailsapp/` で始まるものがない。
