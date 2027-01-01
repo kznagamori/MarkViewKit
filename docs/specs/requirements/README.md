@@ -9,6 +9,7 @@ MarkViewKit の初版に対する要求をまとめる。[docs/idea.md](../../id
 | [sync.md](sync.md) | ライブラリの同期と生成 |
 | [rendering.md](rendering.md) | 表示設定と描画 |
 | [notification.md](notification.md) | 描画エラーと描画完了の通知 |
+| [about.md](about.md) | About API と Third-party ライセンス |
 | [non-functional.md](non-functional.md) | 非機能要求 |
 
 ## 目的
@@ -35,7 +36,7 @@ go_MarkView は、GitHub の見た目に合わせて描画処理を更新して�
 
 ## 機能要求の一覧
 
-F-01〜F-07 は `docs/idea.md` の番号を引き継いだ。F-08〜F-13 は `docs/idea.md` で番号のなかった共通の要件、F-14〜F-16 は質問への回答で加わった要求である。
+F-01〜F-07 は `docs/idea.md` の番号を引き継いだ。F-08〜F-13 は `docs/idea.md` で番号のなかった共通の要件、F-14〜F-16 は質問への回答で、F-17 と F-18 はユーザの依頼で加わった要求である。
 
 | ID | 要求 | 文書 | `docs/idea.md` の見出し、または決定 |
 | --- | --- | --- | --- |
@@ -55,6 +56,8 @@ F-01〜F-07 は `docs/idea.md` の番号を引き継いだ。F-08〜F-13 は `do
 | F-14 | ローカル画像の表示 | [rendering.md](rendering.md#f-14-ローカル画像の表示) | Q-14、Q-35 |
 | F-15 | リンクを押したときの動作 | [rendering.md](rendering.md#f-15-リンクを押したときの動作) | Q-15、Q-38 |
 | F-16 | 外部の画像の読み込み許可 | [rendering.md](rendering.md#f-16-外部の画像の読み込み許可) | Q-34 |
+| F-17 | About API | [about.md](about.md#f-17-about-api) | ユーザの依頼、Q-48 |
+| F-18 | Third-party ライセンスファイルの作成 | [about.md](about.md#f-18-third-party-ライセンスファイルの作成) | ユーザの依頼、Q-46 |
 
 ## 非機能要求の一覧
 
@@ -95,6 +98,7 @@ F-01〜F-07 は `docs/idea.md` の番号を引き継いだ。F-08〜F-13 は `do
 | 指定版が表示設定に対応しているかを調べる方法 | 実装仕様書 |
 | 図の中で除いた外部の画像の位置に表示するもの（空白、枠など） | 表示仕様書 |
 | 外部との接続を防ぐ方法 | 実装仕様書 |
+| About API の名前と型、`THIRD-PARTY-LICENSES.txt` の内容を生成ライブラリに取り込む方法、走査の方法 | 実装仕様書 |
 | 描画結果を比べる具体的な方法と、Linux の自動テストで確認する範囲 | テスト仕様書 |
 
 Wails v3 のコマンド `wails3` は開発環境に未導入である（2027-01-01 時点）。v3 での確認を始める前に、導入についてユーザに確認する。
