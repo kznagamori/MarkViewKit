@@ -83,17 +83,17 @@
 | `gfm.md` | 見出し、段落、表（左、中央、右寄せ）、タスクリスト、取り消し線、入れ子のリスト、リストの中のコード、引用、5種類の Alerts、脚注、絵文字、色付けのあるコード、`<details>`、`<kbd>`、`<tt>`、そのまま書いた URL、幅の広い表とコード |
 | `diagrams.md` | YAML の Front Matter、Mermaid（フローチャート、シーケンス図、クラス図）、PlantUML（シーケンス図、クラス図）、WaveDrom。図の中にスタイル指定を書かない |
 | `math.md` | 行内の数式、`$$` の数式、数式のコードブロック、表の中の数式、見出しの中の数式 |
-| `images.md` | 基準フォルダーの中の画像、外の画像（`../` と絶対パス）、外部の画像、`data:` の画像、`<picture>`、左右に寄せた画像、幅を指定した画像、大きさの指定のない SVG、ないファイル |
+| `images.md` | 基準フォルダーの中の画像、外の画像（`../` と絶対パス）、外部の画像、`data:` の画像、`<picture>`（候補はどれも基準フォルダーの中の画像）、左右に寄せた画像、幅を指定した画像、大きさの指定のない SVG、ないファイル（名前の拡張子は画像のもの） |
 | `errors.md` | 構文エラーのある Mermaid、PlantUML、WaveDrom、数式、`!include` のある PlantUML。それぞれの前後に段落を置く |
 | `frontmatter-*.md` | YAML、TOML、読めない YAML、読めない TOML、別名を使った YAML |
 | `external.md` | F-16 に挙げたすべての書き方の外部の画像（[T-117](system-rendering.md#t-117-許可がなければ外部の画像を読み込まずほかの部分を表示する) の表） |
 | `all.md` | 見出し、Mermaid、PlantUML（Graphviz を使うクラス図）、WaveDrom、数式。どれも正しいもの |
-| `links.md` | ページ内リンク、外部へのリンク、ほかの文書へのリンク、リンクのある Mermaid の図、移動先のないページ内リンク。表示領域より長くする |
+| `links.md` | ページ内リンク、外部へのリンク、ほかの文書へのリンク、リンクのある Mermaid の図、移動先のないページ内リンク。表示領域より長くし、ページ内リンクの移動先の後にも、表示領域の高さより長い本文を置く（移動先が上端まで来るようにするため） |
 | `update.md` | 見出し、段落、`<tt>文字</tt>`、Mermaid の図、数式。E2E テストの更新の組で使う（[同期から取り込みまでの流れ](e2e.md#同期から取り込みまでの流れ)） |
 | `shared-folder.md` | [T-154](system-manual.md#t-154-本文に書かれた共有フォルダーに接続しない) に書いた5つの画像 |
 | `standard.md`、`large.md`、`mixed.md` | NF-08 の標準文書、大規模文書、図表入り文書。決まった規則で、テストのプログラムが作る |
 
-確認用アプリの「文書」の一覧（U-15）には、手動テストと E2E テストで使う `gfm.md`、`diagrams.md`、`images.md`、`errors.md`、`all.md`、`links.md`、`shared-folder.md`、`large.md` を必ず含める。
+確認用アプリの「文書」の一覧（U-15）には、手動テストと E2E テストで使う `gfm.md`、`diagrams.md`、`images.md`、`errors.md`、`all.md`、`links.md`、`shared-folder.md`、`large.md`、`update.md` を必ず含める。
 
 ### 比較用の同期元の画面
 
