@@ -4,15 +4,18 @@
 
 ## プロジェクト概要
 
-MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブラリ。開発者がタグを指定して手動で同期すると、[go_MarkView](https://github.com/kznagamori/go_MarkView) の指定版から描画処理を取り出して生成する。生成ライブラリは Wails v3・v2 のアプリが `go get` で取り込む。アイデアと機能要件（F-01〜F-07）は `docs/idea.md`、進捗は `docs/plans/` を参照する。
+MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブラリ。開発者がタグを指定して手動で同期すると、[go_MarkView](https://github.com/kznagamori/go_MarkView) の指定版から描画処理を取り出して生成する。生成ライブラリは Wails v3・v2 のアプリが `go get` で取り込む。要求の一覧と初版の対象外は `docs/specs/requirements/README.md`、進捗は `docs/plans/` を参照する。`docs/idea.md` は元のアイデアで、要求仕様書と内容が異なる場合は要求仕様書を正とする。
 
 ### 主要機能
 
 - 手動同期とライブラリ生成（成功した場合だけ更新し、一時ファイルは成否にかかわらず削除する）
 - 表示設定の受け取りと既定値の適用
 - GFM の描画（本文の HTML、CSS、JavaScript を分けて提供する）
-- 描画エラーの逐次通知と、文書全体の描画完了通知
+- ローカル画像の表示と、リンクを押したときの動作
+- 読み込みの許可（外部の画像と、基準フォルダーの外の画像は、利用アプリが許可した場合だけ読み込む）
+- 描画エラーの逐次通知と、文書全体の描画完了通知（利用アプリの JavaScript で受け取る）
 - 同期元のリリースタグの記録と確認
+- About API と、Third-party ライセンスファイルの自動作成
 
 ### 用語
 
@@ -24,6 +27,8 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 | 生成ライブラリ | 生成システムが出力する Go ライブラリ（`markview/`） |
 | 利用アプリ | 生成ライブラリを組み込む Wails アプリ |
 | 表示設定（4項目） | テーマ、GitHub view、Diagram Style、Front Matter |
+
+描画依頼、表示領域、基準フォルダー、外部の画像、共有フォルダーのパス、操作部品の意味は、`docs/specs/requirements/README.md` の「用語」に従う。
 
 ## 成果物の配置場所
 
@@ -43,8 +48,8 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 | `docs/features/` | 機能追加の検討資料 |
 | `docs/guide/` | 使用方法ドキュメント（画像は `docs/guide/images/`） |
 | `tests/` | テスト、手動テスト用エクセルファイルの作成スクリプト（出力先は `tests/results/`、Git の管理対象外） |
-| `scripts/` | スクリーンショット撮影用、Third-party ライセンスファイル作成用、`CLAUDE.md` 確認用のスクリプト |
-| `THIRD-PARTY-LICENSES.txt` | Third-party ライセンスファイル（自動で作成し、手で編集しない） |
+| `scripts/` | スクリーンショット撮影用、`CLAUDE.md` 確認用のスクリプト |
+| `THIRD-PARTY-LICENSES.txt` | Third-party ライセンスファイル（同期のたびに生成システムが作成し、手で編集しない） |
 | `assets/` | アプリのアイコン |
 | `.claude/rules/` | 特定のフォルダーやファイルだけで必要なルール（対象を扱うときに読み込まれる） |
 | `.claude/skills/` | 手順の多い定型作業（使用する場合） |
@@ -54,8 +59,9 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 ## 技術スタックとディレクトリ構成
 
 - Go: 同期元の `go.mod` が要求するバージョン以上
+- 生成ライブラリが使う Go のパッケージ: 同期元と同じバージョン（同期以外では変えない）
 - CSS、JavaScript: 生成ライブラリに同梱する
-- 対象: Wails v3・v2
+- 対象: Wails v3・v2（生成ライブラリは Wails のパッケージに依存させない）
 
 ```
 cmd/        生成システム（ツール名は未定）
@@ -95,7 +101,7 @@ markview/   生成ライブラリ（生成物。手で編集しない）
 | テスト仕様 | `T-01` |
 | 質問と決定事項 | `Q-01` |
 
-- `docs/idea.md` の F 番号を引き継ぐ。欠番になった番号は再利用しない。
+- 新しい要求には、`docs/specs/requirements/README.md` の一覧の続きの番号を付ける。欠番になった番号は再利用しない。
 
 ### テスト方針
 
