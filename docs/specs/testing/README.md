@@ -12,12 +12,21 @@
 | [unit-sync.md](unit-sync.md) | 生成システム `mvksync` | T-01〜T-41 |
 | [unit-library.md](unit-library.md) | 生成ライブラリの Go の部分 | T-42〜T-81 |
 | [unit-about.md](unit-about.md) | About API、ライセンスの走査と形式、補助のプログラム | T-82〜T-101 |
+| [system.md](system.md) | システムテストの対象、環境、合格の条件、共通の準備、受け入れ条件との対応 | — |
+| [system-rendering.md](system-rendering.md) | システムテスト（自動）: 表示設定、描画、画像、同期元との比較 | T-102〜T-118 |
+| [system-interaction.md](system-interaction.md) | システムテスト（自動）: 通知、リンク、利用アプリの画面への影響 | T-119〜T-142 |
+| [system-platform.md](system-platform.md) | システムテスト（自動）: 安全性、About API、取り込み、同期、描画時間 | T-143〜T-151 |
+| [system-manual.md](system-manual.md) | システムテスト（手動） | T-152〜T-159 |
 
-ブラウザのテスト、取り込みのテスト、確認用アプリの自動確認（D-06）と、手動テストの仕様書は、まだ作成していない。
+| 種類 | 確かめること |
+| --- | --- |
+| 単体テスト | Go の部分の動作を、処理ごとに確かめる |
+| システムテスト | 機能や性能を、要求ごとに確かめる。ブラウザのテスト、取り込みのテスト、確認用アプリの自動確認（D-06）と、手動テストを含む（Q-95） |
+| E2E テスト | 利用者の操作の流れを、通しで確かめる。仕様書は、まだ作成していない |
 
 ## ID の付け方
 
-- ID は、確かめる動作ごとに付ける。1つの ID が、1つのテスト関数に対応する。入力の例は、そのテストの表に並べ、ID を付けない（Q-90）。
+- ID は、確かめる動作ごとに付ける。1つの ID が、1つのテスト関数に対応する。確認用アプリの自動確認では結果の1項目、手動テストでは1つの手順の表に対応する。同じ動作を複数の環境で確かめる場合は、同じ ID を使う。入力の例は、そのテストの表に並べ、ID を付けない（Q-90）。
 - 入力の例を増やしても、ID は変えない。別の動作を確かめる場合は、最後の番号の次を付ける。番号は、テストの種類が違っても、続けて付ける。
 - そのほかの規則は、[ID の規則](../README.md#id-の規則)に従う。
 
@@ -126,3 +135,75 @@
 | T-99 | フォントのライセンス文書がそろっている | [unit-about.md](unit-about.md#t-99-フォントのライセンス文書がそろっている) |
 | T-100 | Git の状態から、埋め込むバージョンを決める | [unit-about.md](unit-about.md#t-100-git-の状態から埋め込むバージョンを決める) |
 | T-101 | Windows のプロパティの版を、数字だけにする | [unit-about.md](unit-about.md#t-101-windows-のプロパティの版を数字だけにする) |
+
+## システムテストの一覧
+
+「環境」の意味は、[実行する環境](system.md#実行する環境)で定める。
+
+### 自動テスト
+
+| ID | 確かめること | 環境 | 文書 |
+| --- | --- | --- | --- |
+| T-102 | 渡した設定が表示に反映される | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-102-渡した設定が表示に反映される) |
+| T-103 | テーマを省略するか不正な値にすると、OS の設定に従う | アプリ | [system-rendering.md](system-rendering.md#t-103-テーマを省略するか不正な値にするとos-の設定に従う) |
+| T-104 | 1項目だけを変えると、ほかの表示は変わらない | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-104-1項目だけを変えるとほかの表示は変わらない) |
+| T-105 | 2つのアプリの設定が、互いに影響しない | アプリ | [system-rendering.md](system-rendering.md#t-105-2つのアプリの設定が互いに影響しない) |
+| T-106 | 同期元と同じ表示になる | Chrome、アプリ（比較） | [system-rendering.md](system-rendering.md#t-106-同期元と同じ表示になる) |
+| T-107 | 操作部品を表示しない | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-107-操作部品を表示しない) |
+| T-108 | 描けない図と数式の場所にエラーを表示し、ほかの部分を表示する | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-108-描けない図と数式の場所にエラーを表示しほかの部分を表示する) |
+| T-109 | 2つのウィンドウで、表示と通知が混ざらない | Chrome | [system-rendering.md](system-rendering.md#t-109-2つのウィンドウで表示と通知が混ざらない) |
+| T-110 | 描画し直すと先頭を表示し、指定すれば位置を保つ | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-110-描画し直すと先頭を表示し指定すれば位置を保つ) |
+| T-111 | GitHub view を切り替えても、個別の設定が戻る | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-111-github-view-を切り替えても個別の設定が戻る) |
+| T-112 | `show` だけで、4種類の記法をネットワークなしで描画する | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-112-show-だけで4種類の記法をネットワークなしで描画する) |
+| T-113 | ローカル画像を、許可に合わせて表示する | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-113-ローカル画像を許可に合わせて表示する) |
+| T-114 | 画像を書き換えると、新しい内容を表示する | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-114-画像を書き換えると新しい内容を表示する) |
+| T-115 | `<picture>` は、読み込める候補をテーマに合わせて表示する | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-115-picture-は読み込める候補をテーマに合わせて表示する) |
+| T-116 | 共有フォルダーを基準フォルダーにすると、その中の画像を表示する（Windows） | アプリ（Windows だけ） | [system-rendering.md](system-rendering.md#t-116-共有フォルダーを基準フォルダーにするとその中の画像を表示するwindows) |
+| T-117 | 許可がなければ、外部の画像を読み込まず、ほかの部分を表示する | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-117-許可がなければ外部の画像を読み込まずほかの部分を表示する) |
+| T-118 | 許可があれば、外部の画像を表示し、書かれた場所だけに接続する | Chrome、アプリ | [system-rendering.md](system-rendering.md#t-118-許可があれば外部の画像を表示し書かれた場所だけに接続する) |
+| T-119 | エラーを1件ずつ通知し、すべて終わってから完了を1回通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-119-エラーを1件ずつ通知しすべて終わってから完了を1回通知する) |
+| T-120 | 次の描画を依頼すると、前の依頼の通知を止める | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-120-次の描画を依頼すると前の依頼の通知を止める) |
+| T-121 | 表示領域を取り除くと、通知を止める | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-121-表示領域を取り除くと通知を止める) |
+| T-122 | 次の変換がエラーになっても、前の描画と通知を続ける | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-122-次の変換がエラーになっても前の描画と通知を続ける) |
+| T-123 | 次の本文に、1回で切り替わる | Chrome | [system-interaction.md](system-interaction.md#t-123-次の本文に1回で切り替わる) |
+| T-124 | エラーの種類、行、コード、詳細を通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-124-エラーの種類行コード詳細を通知する) |
+| T-125 | GitHub view で原文を表示する図は、エラーにせず、変換も待たない | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-125-github-view-で原文を表示する図はエラーにせず変換も待たない) |
+| T-126 | Front Matter のエラーを、表示される場合だけ通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-126-front-matter-のエラーを表示される場合だけ通知する) |
+| T-127 | 読み込まなかった画像を、理由が分かるように通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-127-読み込まなかった画像を理由が分かるように通知する) |
+| T-128 | 描画部品を読み込めないと、使う箇所ごとに通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-128-描画部品を読み込めないと使う箇所ごとに通知する) |
+| T-129 | 利用アプリの関数で例外が起きても、描画と通知を続ける | Chrome | [system-interaction.md](system-interaction.md#t-129-利用アプリの関数で例外が起きても描画と通知を続ける) |
+| T-130 | 図、数式、画像がない文書でも、完了を1回通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-130-図数式画像がない文書でも完了を1回通知する) |
+| T-131 | 応答しない画像があっても、3秒で完了を通知する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-131-応答しない画像があっても3秒で完了を通知する) |
+| T-132 | 終わらない Mermaid の図を、10秒で打ち切る | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-132-終わらない-mermaid-の図を10秒で打ち切る) |
+| T-133 | 応答しない PlantUML の処理系を打ち切る | Chrome | [system-interaction.md](system-interaction.md#t-133-応答しない-plantuml-の処理系を打ち切る) |
+| T-134 | ページ内リンクで、移動先を表示する | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-134-ページ内リンクで移動先を表示する) |
+| T-135 | 移動先がないページ内リンクを、利用アプリに伝える | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-135-移動先がないページ内リンクを利用アプリに伝える) |
+| T-136 | そのほかのリンクを、書かれたとおりに利用アプリへ渡す | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-136-そのほかのリンクを書かれたとおりに利用アプリへ渡す) |
+| T-137 | 左ボタン以外で押しても、何も起こさない | Chrome | [system-interaction.md](system-interaction.md#t-137-左ボタン以外で押しても何も起こさない) |
+| T-138 | キーボードで、リンクを開ける | Chrome | [system-interaction.md](system-interaction.md#t-138-キーボードでリンクを開ける) |
+| T-139 | 図を描いている途中で移動しても、移動先が上端に残る | Chrome | [system-interaction.md](system-interaction.md#t-139-図を描いている途中で移動しても移動先が上端に残る) |
+| T-140 | 表示領域の外の、見た目と動作を変えない | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-140-表示領域の外の見た目と動作を変えない) |
+| T-141 | 利用アプリの画面が Light でも、表示領域だけを Dark にできる | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-141-利用アプリの画面が-light-でも表示領域だけを-dark-にできる) |
+| T-142 | 本文で押されたキーを、利用アプリに1回だけ伝える | Chrome、アプリ | [system-interaction.md](system-interaction.md#t-142-本文で押されたキーを利用アプリに1回だけ伝える) |
+| T-143 | 本文に書かれたコードを実行しない | Chrome、アプリ | [system-platform.md](system-platform.md#t-143-本文に書かれたコードを実行しない) |
+| T-144 | 外部の画像の許可がなければ、どの記法でも通信しない | Chrome、アプリ | [system-platform.md](system-platform.md#t-144-外部の画像の許可がなければどの記法でも通信しない) |
+| T-145 | PlantUML の `!include` に書かれた URL に接続しない | Chrome、アプリ | [system-platform.md](system-platform.md#t-145-plantuml-の-include-に書かれた-url-に接続しない) |
+| T-146 | Wails のアプリで、6項目を取得して表示できる | アプリ | [system-platform.md](system-platform.md#t-146-wails-のアプリで6項目を取得して表示できる) |
+| T-147 | タグを指定して `go get` したアプリで、ビルドと描画ができる | 取り込み | [system-platform.md](system-platform.md#t-147-タグを指定して-go-get-したアプリでビルドと描画ができる) |
+| T-148 | 実行ファイルだけを置いた環境で、描画と About を使える | アプリ | [system-platform.md](system-platform.md#t-148-実行ファイルだけを置いた環境で描画と-about-を使える) |
+| T-149 | `v1.2.0` を2回同期すると、どちらもコミット済みの内容と一致する | 本物の同期 | [system-platform.md](system-platform.md#t-149-v120-を2回同期するとどちらもコミット済みの内容と一致する) |
+| T-150 | 同期元の描画処理を変えると、同じ違いが表示に現れる | 本物の同期 | [system-platform.md](system-platform.md#t-150-同期元の描画処理を変えると同じ違いが表示に現れる) |
+| T-151 | 描画時間の目標を満たす | 測定 | [system-platform.md](system-platform.md#t-151-描画時間の目標を満たす) |
+
+### 手動テスト
+
+| ID | 確かめること | 環境 | 文書 |
+| --- | --- | --- | --- |
+| T-152 | OS のテーマを切り替えると、次の描画から反映する | 手動 | [system-manual.md](system-manual.md#t-152-os-のテーマを切り替えると次の描画から反映する) |
+| T-153 | 同期を Ctrl+C で中断すると、元のまま終わる | 手動 | [system-manual.md](system-manual.md#t-153-同期を-ctrlc-で中断すると元のまま終わる) |
+| T-154 | 本文に書かれた共有フォルダーに接続しない | 手動 | [system-manual.md](system-manual.md#t-154-本文に書かれた共有フォルダーに接続しない) |
+| T-155 | ネットワークを切っても、描画と About を使える | 手動 | [system-manual.md](system-manual.md#t-155-ネットワークを切っても描画と-about-を使える) |
+| T-156 | 実際のマウスとキーの操作が、Wails のアプリで働く | 手動 | [system-manual.md](system-manual.md#t-156-実際のマウスとキーの操作がwails-のアプリで働く) |
+| T-157 | ライセンスの全文を、TextBox で読める | 手動 | [system-manual.md](system-manual.md#t-157-ライセンスの全文をtextbox-で読める) |
+| T-158 | 開発者が始めない限り、同期しない | 手動 | [system-manual.md](system-manual.md#t-158-開発者が始めない限り同期しない) |
+| T-159 | 確認した環境を記録し、対象の版であることを確かめる | 手動 | [system-manual.md](system-manual.md#t-159-確認した環境を記録し対象の版であることを確かめる) |

@@ -47,15 +47,20 @@ MarkViewKit のすべての仕様書の入口。質問への回答と、複数�
 
 ## テスト仕様書
 
-単体テスト仕様書だけを作成済みである。ブラウザのテストなど、ほかのテスト仕様書は未作成である。
+単体テスト仕様書とシステムテスト仕様書を作成済みである。E2E テスト仕様書は未作成である。
 
 | 文書 | 内容 | ID |
 | --- | --- | --- |
-| [testing/README.md](testing/README.md) | 構成、ID の付け方、単体テストの一覧 | — |
+| [testing/README.md](testing/README.md) | 構成、ID の付け方、テストの一覧 | — |
 | [testing/unit.md](testing/unit.md) | 単体テストの指針、禁止事項、共通の準備、確かめる範囲 | — |
 | [testing/unit-sync.md](testing/unit-sync.md) | 単体テスト: 生成システム `mvksync` | T-01〜T-41 |
 | [testing/unit-library.md](testing/unit-library.md) | 単体テスト: 生成ライブラリの Go の部分 | T-42〜T-81 |
 | [testing/unit-about.md](testing/unit-about.md) | 単体テスト: About API、ライセンス、補助のプログラム | T-82〜T-101 |
+| [testing/system.md](testing/system.md) | システムテストの指針、環境、共通の準備、受け入れ条件との対応 | — |
+| [testing/system-rendering.md](testing/system-rendering.md) | システムテスト（自動）: 表示設定、描画、画像、同期元との比較 | T-102〜T-118 |
+| [testing/system-interaction.md](testing/system-interaction.md) | システムテスト（自動）: 通知、リンク、利用アプリの画面への影響 | T-119〜T-142 |
+| [testing/system-platform.md](testing/system-platform.md) | システムテスト（自動）: 安全性、About API、取り込み、同期、描画時間 | T-143〜T-151 |
+| [testing/system-manual.md](testing/system-manual.md) | システムテスト（手動） | T-152〜T-159 |
 
 ## ID の規則
 
