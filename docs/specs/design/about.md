@@ -37,16 +37,26 @@ func ThirdPartyLicenses() string // THIRD-PARTY-LICENSES.txt の全文
 | 対象 | 名称と版 | ライセンス文書 |
 | --- | --- | --- |
 | go_MarkView | 同期元のタグ | ソースの `LICENSE` |
-| Go のパッケージ | `go list -deps` を Windows、macOS、Linux で実行した結果の和集合（D-13）。標準ライブラリと MarkViewKit は除く | 各モジュールの `LICENSE`、`COPYING`、`NOTICE` など |
-| 同梱の JavaScript、CSS、フォントと、その中の部品 | `frontend/vendor/vendor.json` | `vendor.json` が示す文書 |
-| github-markdown-css、Octicons | 同期元の `scripts/genlicenses/main.go` の記載を、構文解析で読む | 同期元の `scripts/genlicenses/texts/` |
-| KaTeX フォント | KaTeX と同じ版 | KaTeX の MIT License と、MarkViewKit が持つ SIL Open Font License 1.1 の全文、フォントに記載された著作権表示 |
+| Go のパッケージ | `go list -deps` を Windows、macOS、Linux で実行した結果の和集合（D-13）。標準ライブラリと MarkViewKit は除く | 各モジュールのルートの `LICENSE*`、`LICENCE*`、`COPYING*`、`NOTICE*`、`PATENTS*` |
+| 同梱の JavaScript、CSS、フォントと、その中の部品 | `frontend/vendor/vendor.json` | `vendor.json` が示す文書。`THIRD_PARTY_NOTICES` にその部品の節があれば、それも加える |
+| github-markdown-css、Octicons | 同期元の `scripts/genlicenses/main.go` の記載を、構文解析で読む | 同期元の `scripts/genlicenses/texts/` の、名称を小文字にした名前の文書 |
+| KaTeX フォント | KaTeX と同じ版 | KaTeX の MIT License と、MarkViewKit が持つ SIL Open Font License 1.1 の全文、フォントに記載された著作権表示（同期のたびに `.ttf` の名前の表から読み、重複を除く。読めなければ失敗とする） |
 
-- `vendor.json` にないファイルが `frontend/vendor/` にあれば、ライセンス文書が見つからないソフトウェアとして扱う。
-- ライセンスの種類は、文書の本文を、空白と大文字の違いをそろえて、知られた文面と比べて決める。`vendor.json` に種類の記載がある場合は、文書から決めた種類と合うかも確かめる。
-- 1つの文書に複数のライセンスがある場合は、すべてを読み取る。すべてが適用されるもの（`AND`）は、すべてが許容する一覧にある場合だけ許容する。選べるもの（`OR`）は、一覧にあるものを1つ選んで記載する。
+- 同梱の部品の一覧は `vendor.json` を正とする。ただし、記載の漏れに気付けるように、次のすべてを確かめ、満たさなければ失敗とする。
+  - `frontend/vendor/` の直下のファイルは `vendor.json` だけである。
+  - 直下のフォルダーごとに、`bundledIn` のない項目がちょうど1件ある（`v1.2.0` では Mermaid、KaTeX、PlantUML、WaveDrom、JSON5）。
+  - ライセンス文書（`LICENSE*`、`THIRD_PARTY_NOTICES`、`licenses/` の中）は、どれも `vendor.json` のどれかの項目から参照されている。
+  - `THIRD_PARTY_NOTICES` の節の見出しと、それを含むソフトウェアの `bundledIn` の項目が、過不足なく一致する。
+- ライセンスの種類は、`LICENSE*`、`LICENCE*`、`COPYING*` と、`vendor.json` が示す文書から決める。`NOTICE*` と `PATENTS*` は、載せるだけで、種類の判定には使わない。判定は次の順に行う。
+  1. 文書、または `THIRD_PARTY_NOTICES` の節に `SPDX-License-Identifier:` があれば、それを使う。
+  2. なければ、行頭のコメントの記号、空白、大文字と小文字、引用符の違いをそろえ、著作権表示の行を除いてから、種類ごとの特徴となる文があるかで決める。BSD の条文の中の名前の部分は、どの名前でも認める。Apache-2.0 は、全文のない短い告知文でも認める。
+- `THIRD_PARTY_NOTICES` は、全体ではなく、部品の名称と同じ見出しの節ごとに調べる。1つの文書に多くの部品のライセンスが並んでいるためである。
+- `vendor.json` に種類の記載がある場合は、文書から決めた種類と合うことも確かめる。
+- 1つのソフトウェアに複数のライセンスがある場合は、すべてを読み取る。すべてが適用されるもの（`AND`）は、すべてが許容する一覧にある場合だけ許容する。選べるもの（`OR`）は、一覧にあるものを1つ選んで記載する。`v1.2.0` では elkjs が `EPL-2.0 OR GPL-3.0-or-later` なので、EPL-2.0 を選ぶ。EPL-2.0 の文書の中で、副次的なライセンスとして挙げられた名前は数えない。
+- 文書に Apache-2.0 の全文がない場合（`v1.2.0` の `go.yaml.in/yaml/v3`）は、MarkViewKit が持つ全文を加える。
+- 文書に著作権表示がない部品は、補足の一覧で補う。`v1.2.0` では Graphviz と、PlantUML のテーマが当たる。
 - 許容する一覧は `MIT`、`BSD-2-Clause`、`BSD-3-Clause`、`Apache-2.0`、`ISC`、`OFL-1.1`、`EPL-2.0` とする。
-- 自動で決められないものは、`internal/licenses/` の補足の一覧に、名称、版、種類、文書、確認した場所を書いて補える。版が変わったら補足を使わず、確認し直させる。
+- 自動で決められないものと、足りない著作権表示は、`internal/licenses/` の補足の一覧に、名称、版、種類、文書、確認した場所を書いて補う。版が変わったら補足を使わず、確認し直させる。版が分からない部品では、含んでいるソフトウェアの版で判断する。
 - 問題は1つ見つけた時点で止めず、すべて集めてから、名称、版、理由を表示して失敗とする。
 - 走査の結果は、ルートの `THIRD-PARTY-LICENSES.txt` と `markview/THIRD-PARTY-LICENSES.txt` の両方に、同じ内容で書く。`go:embed` は、パッケージのフォルダーの外のファイルを取り込めないためである。
 
@@ -54,9 +64,9 @@ func ThirdPartyLicenses() string // THIRD-PARTY-LICENSES.txt の全文
 
 1. 2つの `THIRD-PARTY-LICENSES.txt` が同じ内容である。
 2. 今の `go.mod` で `go list -deps` を実行した結果と、記載されたモジュールの名称と版が合う。同期以外で版を変えると、ここで失敗する。
-3. `markview/assets/vendor/` の部品と記載が合い、Wails が載っていない。
+3. `markview/assets/lib/` の部品と記載が合い、Wails が載っていない。
 
-**根拠**: Q-46、Q-47、Q-50、Q-52、Q-53
+**根拠**: Q-27、Q-46、Q-47、Q-50、Q-52、Q-53、Q-78
 
 ## D-39 `THIRD-PARTY-LICENSES.txt` の形式
 
@@ -84,8 +94,13 @@ License: MIT
 （ライセンス文書の原文）
 ```
 
-- 一覧と全文は、go_MarkView、Go のパッケージ、同梱のファイルの順に並べ、それぞれの中では名前の順とする。
+- 一覧と全文は、go_MarkView、Go のパッケージ、同梱のファイルの順に並べ、それぞれの中では、名前の UTF-8 のバイトの順とする。
+- 一覧の列の幅は、最も長い値に合わせ、列の間を空白2文字とする。
+- 1つのソフトウェアに複数の文書がある場合は、`----- NOTICE -----` のように文書の名前を書いた行で区切り、続けて載せる。
+- ライセンスが複数ある場合は、`MIT AND OFL-1.1` のように書く。
 - 版が分からない部品は、版の欄に `bundled in Mermaid` のように、含まれている先を書く。
-- 同じ文書を共有する部品は、全文を最初の部品に1回だけ載せ、ほかの部品には `See: <部品の名称>` と書く。著作権表示が1文字でも違う文書は、別の文書として扱う。
+- 同じ文書を共有する部品は、文書ごとに、最初の部品に全文を1回だけ載せ、ほかの部品では文書の代わりに `See: <部品の名称>` と書く。`THIRD_PARTY_NOTICES` は、節ごとに1つの文書とみなす。著作権表示が1文字でも違う文書は、別の文書として扱う。
 - 原文は、改行を LF にそろえ、先頭の BOM を除くほかは変えない。
 - 日時と、ファイルの場所の絶対パスは書かない（NF-06）。
+
+**根拠**: Q-50、Q-52
