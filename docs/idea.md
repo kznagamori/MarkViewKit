@@ -1,6 +1,5 @@
 # MarkViewKit
 
-- **元のアイデア** [MarkViewKit.md](../MarkViewKit.md)
 - **清書日** 2026-12-28
 
 ## 概要
