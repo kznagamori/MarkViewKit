@@ -33,7 +33,7 @@ type htmlTextRun struct {
 // 要素に替える。替えたかも返す（MD-061）。印は残す（expandHTMLShortcodes が取り除く）。替えない所は、元のバイト列をそのまま書く。
 //
 // key が空なら、GitHub の出し方の目印を付けない（IMP-120）。
-func mathHTML(converted []byte, mark htmlMark, key string) ([]byte, bool) {
+func mathHTML(converted []byte, mark htmlMark, key string, lines *mvkLines) ([]byte, bool) {
 	if mark == "" {
 		return converted, false
 	}
@@ -50,6 +50,7 @@ func mathHTML(converted []byte, mark htmlMark, key string) ([]byte, bool) {
 				r.place.markGitHub(m, raw, tex, key)
 			}
 			_, _ = w.Write(converted[done : r.span.Start+from])
+			lines.mark(m, converted, r.span.Start+from, mark)
 			writeMathInline(w, m, tex)
 			done = r.span.Start + to
 		}

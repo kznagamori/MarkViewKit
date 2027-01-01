@@ -55,7 +55,8 @@ func (r *Renderer) replacePreLang(converted []byte, opts Options) ([]byte, preLa
 		if tt != html.StartTagToken {
 			continue
 		}
-		lang, ok := preLang(z.Token())
+		tok := z.Token()
+		lang, ok := preLang(tok)
 		if !ok {
 			continue
 		}
@@ -69,7 +70,7 @@ func (r *Renderer) replacePreLang(converted []byte, opts Options) ([]byte, preLa
 			continue
 		}
 		out.Write(converted[written:start])
-		out.Write(renumberPreLang(block, counts))
+		out.Write(opts.mvk.preLang(renumberPreLang(block, counts), tok, lang, converted[start:pos], out.Len()))
 		written = pos
 		needs.katex = needs.katex || n.katex
 		needs.mermaid = needs.mermaid || n.mermaid

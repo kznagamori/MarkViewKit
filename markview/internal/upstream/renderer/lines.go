@@ -216,7 +216,7 @@ func renderHTMLBlock(w util.BufWriter, source []byte, node ast.Node, entering bo
 		if m, ok := mark.(htmlMark); ok {
 			raw = slices.Concat(m.open(), raw, m.closing()) // 絵文字に替える範囲（IMP-147）
 		}
-		gmhtml.DefaultWriter.SecureWrite(w, filterRawHTML(raw)) // tagfilter（IMP-111。BUG-084）
+		gmhtml.DefaultWriter.SecureWrite(w, mvkMarkRaw(filterRawHTML(raw), mvkLine(n))) // tagfilter（IMP-111。BUG-084）
 	}
 	return ast.WalkContinue, nil
 }

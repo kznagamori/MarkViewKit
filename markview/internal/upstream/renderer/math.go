@@ -348,6 +348,7 @@ func writeMathInline(w util.BufWriter, m *mathInline, tex []byte) {
 		_, _ = w.WriteString(` ` + attrDataDisplay + `="` + string(m.display) + `"`)
 	}
 	writeGitHubMathAttrs(w, m)
+	mvkWriteLine(w, mvkLine(m))
 	_ = w.WriteByte('>')
 	_, _ = w.Write(util.EscapeHTML(tex))
 	_, _ = w.WriteString("</span>")
@@ -367,6 +368,7 @@ func renderMathBlock(w util.BufWriter, source []byte, n ast.Node, entering bool)
 		_, _ = w.WriteString(` data-fence="1"`)
 	}
 	writeGitHubMathAttrs(w, n)
+	mvkWriteLine(w, mvkLine(n))
 	writeLineAttr(w, lineAttr(n)) // 行番号の目印（中身の 1 行目。IMP-129）
 	_, _ = w.WriteString(`>`)
 	_, _ = w.Write(util.EscapeHTML(n.(*mathBlock).value))

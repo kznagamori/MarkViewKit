@@ -58,6 +58,7 @@ func newBodyMarkdown(plain parser.Parser) goldmark.Markdown {
 			bareLinkExtension{},
 			shortcodeExtension{plain: plain},
 		),
+		goldmark.WithParserOptions(parser.WithASTTransformers(util.Prioritized(mvkBodyTransformer{}, 1001))),
 		goldmark.WithRendererOptions(
 			html.WithUnsafe(), // サニタイズ（IMP-116）と対。器ごと本文と一緒にサニタイズを通る
 			gmrenderer.WithNodeRenderers(
@@ -77,12 +78,13 @@ func newBodyMarkdown(plain parser.Parser) goldmark.Markdown {
 //
 // **開きと閉じを、この部分の中でそろえてから返す**（closeTags。IMP-125。4.175.0。BUG-111）。書き手の生 HTML をそのまま含む
 // ので、そろわないまま本文の前に置くと、閉じていない注釈が本文を丸ごと飲み込み、閉じていない div が本文を隠れた器の中に入れる。
-func renderFrontMatterBody(md goldmark.Markdown, fm *frontMatter) []byte {
+func renderFrontMatterBody(md goldmark.Markdown, fm *frontMatter, key string) []byte {
 	if md == nil || fm == nil || fm.Format != "toml" {
 		return nil
 	}
 	pc := parser.NewContext()
 	pc.Set(githubLinksKey, true)
+	pc.Set(mvkBodyKeyKey, key)
 	var b bytes.Buffer
 	if err := md.Convert(fm.Text, &b, parser.WithContext(pc)); err != nil {
 		return nil

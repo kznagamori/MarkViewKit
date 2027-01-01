@@ -232,7 +232,7 @@ func renderPlantUML(w util.BufWriter, source []byte, n ast.Node, entering bool) 
 	}
 
 	block := n.(*plantUMLBlock)
-	writePlantUMLBlock(w, block.source, block.ref, lineAttr(block), block.rejected, block.locked)
+	writePlantUMLBlock(w, block.source, block.ref, lineAttr(block), mvkLine(block), block.rejected, block.locked)
 
 	return ast.WalkContinue, nil
 }
@@ -243,7 +243,7 @@ func renderPlantUML(w util.BufWriter, source []byte, n ast.Node, entering bool) 
 //
 // line は行番号の目印の値（中身の 1 行目。IMP-129。無ければ空文字）。原文の pre は 1 行ずつ包む（取り込み指令で
 // 拒んだブロックも同じ。FR-028 の「描けなかった図は各行」。IMP-115, IMP-119。4.116.0）。
-func writePlantUMLBlock(w blockWriter, src []byte, ref, line string, rejected, locked bool) {
+func writePlantUMLBlock(w blockWriter, src []byte, ref, line, mvk string, rejected, locked bool) {
 	_, _ = w.WriteString(`<div class="code-block" data-lang="plantuml" `)
 	if rejected {
 		// フロントエンドはこれを見て理由を表示し、**描画を試みない**（DSP-272）。
@@ -254,6 +254,7 @@ func writePlantUMLBlock(w blockWriter, src []byte, ref, line string, rejected, l
 	writeDiagramRef(w, ref)
 	writeLocked(w, ref, locked)
 	writeDiagramLine(w, line)
+	mvkWriteDiagramLine(w, mvk)
 	_, _ = w.WriteString(`data-source="`)
 	_, _ = w.Write(escapeAttribute(src))
 	_, _ = w.WriteString("\">\n")

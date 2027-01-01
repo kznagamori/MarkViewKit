@@ -221,7 +221,7 @@ func (r *Renderer) RenderPlantUMLFile(source []byte, opts Options) (result Resul
 		// 行番号の目印は各図の @start… の行（原文の span.line は同じ行から順に当たる）。**Go が作る見出しの h2 には
 		// 付けない**（図の器と同じ行の番号を 2 度出さない。IMP-129。UT-230 のケース 14）。
 		line := lineMarkValue(opts.RefKey, lines.Line(d.Span.Start))
-		writePlantUMLBlock(&b, src, diagramRef(opts.RefKey, "plantuml", i), line, rejected, false)
+		writePlantUMLBlock(&b, src, diagramRef(opts.RefKey, "plantuml", i), line, "", rejected, false)
 	}
 
 	// 生 HTML は無い（自分で組み立てた）ため、サニタイズの後の走査は省く。

@@ -39,7 +39,7 @@ func markGitHubOnlyMath(fragment []byte, key string) []byte {
 			}
 			from, to := m.outer()
 			out.Write(fragment[done : r.span.Start+from])
-			out.WriteString(`<span ` + attrDataMathOnlyGitHub + `="` + key + `:` + html.EscapeString(string(tex)) + `"` + display + `>`)
+			out.WriteString(`<span ` + attrDataMathOnlyGitHub + `="` + key + `:` + html.EscapeString(string(tex)) + `"` + display + ` ` + mvkLineAttr + `="` + key + `:1">`)
 			out.Write(raw[from:to])
 			out.WriteString(`</span>`)
 			done = r.span.Start + to

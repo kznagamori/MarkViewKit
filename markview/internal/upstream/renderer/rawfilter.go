@@ -143,6 +143,6 @@ func renderRawHTML(w util.BufWriter, source []byte, node ast.Node, entering bool
 		s := n.Segments.At(i)
 		raw = append(raw, s.Value(source)...)
 	}
-	_, _ = w.Write(filterRawHTML(raw))
+	_, _ = w.Write(mvkMarkRaw(filterRawHTML(raw), mvkLine(n)))
 	return ast.WalkSkipChildren, nil
 }

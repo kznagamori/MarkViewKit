@@ -119,7 +119,7 @@ func renderMermaid(w util.BufWriter, source []byte, n ast.Node, entering bool) (
 	}
 
 	block := n.(*mermaidBlock)
-	writeDiagramBlock(w, diagramMermaid, block.source, block.ref, lineAttr(block), block.locked)
+	writeDiagramBlock(w, diagramMermaid, block.source, block.ref, lineAttr(block), mvkLine(block), block.locked)
 
 	return ast.WalkContinue, nil
 }
@@ -136,11 +136,12 @@ type blockWriter interface {
 //
 // line は行番号の目印の値（中身の 1 行目。IMP-129。無ければ空文字）。原文の pre は 1 行ずつ包む（描く前と
 // 描けなかった間に見えている原文の各行に番号を当てる。IMP-115。4.116.0）。
-func writeDiagramBlock(w blockWriter, kind string, src []byte, ref, line string, locked bool) {
+func writeDiagramBlock(w blockWriter, kind string, src []byte, ref, line, mvk string, locked bool) {
 	_, _ = w.WriteString(`<div class="code-block" data-lang="` + kind + `" data-` + kind + `="1" `)
 	writeDiagramRef(w, ref)
 	writeLocked(w, ref, locked)
 	writeDiagramLine(w, line)
+	mvkWriteDiagramLine(w, mvk)
 	_, _ = w.WriteString(`data-source="`)
 	_, _ = w.Write(escapeAttribute(src))
 	_, _ = w.WriteString("\">\n")

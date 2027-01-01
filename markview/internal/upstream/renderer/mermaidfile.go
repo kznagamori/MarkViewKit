@@ -44,7 +44,7 @@ func (r *Renderer) renderDiagramFile(kind string, source []byte, opts Options) (
 	line := lineMarkValue(opts.RefKey, newLineIndex(source).Line(len(source)-len(body)))
 
 	var b bytes.Buffer
-	writeDiagramBlock(&b, kind, body, diagramRef(opts.RefKey, kind, 0), line, false)
+	writeDiagramBlock(&b, kind, body, diagramRef(opts.RefKey, kind, 0), line, "", false)
 
 	// 生 HTML は無い（自分で組み立てた）ため、サニタイズの後の走査は省く。
 	sanitized := sanitizeAfter(r.policy.SanitizeBytes(b.Bytes()), false, rawImages{})

@@ -11,17 +11,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"net/http"
 	"path/filepath"
 	"runtime"
-	"strings"
 
 	"github.com/kznagamori/MarkViewKit/markview/internal/upstream/document"
 	"github.com/kznagamori/MarkViewKit/markview/internal/upstream/renderer"
 )
-
-// urlPrefix は、生成ライブラリが応える URL の先頭（D-26）。
-const urlPrefix = "/__markview/"
 
 // Kit は、描画と配信に必要なものをまとめた部品（D-19）。複数のゴルーチンから同時に使える。
 type Kit struct {
@@ -69,18 +64,6 @@ type RenderError struct {
 // New は、Kit を作る。
 func New() *Kit { return &Kit{renderer: renderer.New()} }
 
-// Middleware は、/__markview/ 以下の要求に応え、ほかの要求を next に渡す（D-26）。
-// Wails v3 と v2 の AssetServer の Middleware に、そのまま渡せる。
-func (k *Kit) Middleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, urlPrefix) {
-			http.NotFound(w, r)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
-}
-
 // Render は、本文を変換し、show に渡す結果を返す（D-22）。
 // BaseDir が相対パスの場合と、変換できない場合は、エラーを返す。
 func (k *Kit) Render(req Request) (result *Result, err error) {
@@ -110,6 +93,7 @@ func (k *Kit) Render(req Request) (result *Result, err error) {
 			NeedsMath:           converted.NeedsKaTeX,
 			AllowExternalImages: req.AllowExternalImages,
 			Errors:              []RenderError{},
+			FrameURL:            frameURL(req.AllowExternalImages),
 			Platform:            runtime.GOOS,
 		},
 	}, nil

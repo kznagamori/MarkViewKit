@@ -152,7 +152,7 @@ go run ./cmd/mvksync -tag v1.2.0
 | `wavedrom.go`、`mermaidfile.go`、`plantumlfile.go` の、図のブロックを書き出す関数を呼ぶ箇所 | 図のブロックを書き出す関数に、開始行番号の引数を加えるため、呼び出す側も合わせる（D-23） |
 | `renderer.go` の `SanitizeBytes` を呼ぶ箇所 | その直後に、行番号の属性だけになった `<img>` を取り除く（D-23） |
 | `renderer.go` の `beforeSanitize` を呼ぶ箇所 | その直前に、生 HTML の `<a>` に書かれたリンク先の目印を足す（D-35） |
-| `frontmattergh.go` の `newBodyMarkdown` と、変換の結果を受け取る箇所 | TOML の Front Matter を本文として表示する部分にも、リンク先の目印（D-35）と、画像の行番号（D-23）を足す |
+| `frontmattergh.go` の `newBodyMarkdown` と、変換に目印の鍵を渡す箇所、`frontmatter.go` の変換の結果を受け取る箇所 | TOML の Front Matter を本文として表示する部分にも、リンク先の目印（D-35）と、画像の行番号（D-23）を足す |
 | `imageurl.go` の `rewriteImageURL` と、使われなくなる import（`os`） | ファイルに触れず、本文に書かれた URL の目印を返す（D-24） |
 | `ostheme_other.go` のビルドの条件 | macOS を外し、加えたファイルで判定する（D-21） |
 

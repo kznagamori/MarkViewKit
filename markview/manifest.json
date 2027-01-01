@@ -2151,7 +2151,7 @@
       "path": "internal/upstream/renderer/frontmatter.go",
       "kind": "rewritten",
       "source": "internal/renderer/frontmatter.go",
-      "sha256": "46d607b5cb50d096bf91ef93135cb18345d884158140aab4126de3d889e11ae4"
+      "sha256": "5551460b7938ed506359c7c59e12fc62de737a3016429590fead318645f386cd"
     },
     {
       "path": "internal/upstream/renderer/frontmatterescape.go",
@@ -2161,15 +2161,15 @@
     },
     {
       "path": "internal/upstream/renderer/frontmattergh.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/frontmattergh.go",
-      "sha256": "263716d1e88f6fcafec8aca01073fd006d824dfb560afbf9e2ef67786ce916fb"
+      "sha256": "0ba3b4c3ed3d6dad7c486f20a579ff1c4d42f7b0a5b28db30900afcd7db7abd4"
     },
     {
       "path": "internal/upstream/renderer/frontmattermath.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/frontmattermath.go",
-      "sha256": "a83975bb78d3cadd98be7e21d7cbd53f0381e07caced5a8efb8f6e87ddfc3585"
+      "sha256": "de2debc80844161187f1d0ca86e372e8d81c44d0adbef5a6d937a0dcd1ef1885"
     },
     {
       "path": "internal/upstream/renderer/frontmatterproblem.go",
@@ -2233,9 +2233,9 @@
     },
     {
       "path": "internal/upstream/renderer/lines.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/lines.go",
-      "sha256": "88f221e70b919f668472723db28a7599ce197c9d66ec701a79ff5bc2d11e3e09"
+      "sha256": "6a2ab67d170836cc887df9f1de7c46fc14a6613f4e76da64014d19d960d6d757"
     },
     {
       "path": "internal/upstream/renderer/linkend.go",
@@ -2251,9 +2251,9 @@
     },
     {
       "path": "internal/upstream/renderer/math.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/math.go",
-      "sha256": "47fc4c7ae6cc7f53b4613be52ac967c2cee1c13bbb3f3947f373716c4e8f7893"
+      "sha256": "02568e345020e059b0bfe34fae7d72235fe02896b4bb3dc9fc9f3f368f296833"
     },
     {
       "path": "internal/upstream/renderer/mathdouble.go",
@@ -2269,9 +2269,9 @@
     },
     {
       "path": "internal/upstream/renderer/mathhtml.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/mathhtml.go",
-      "sha256": "71a45a647cd09ecdb5a9657edc4a0dd64f6de21e9410de2680e110300b1eb2b5"
+      "sha256": "b5b6494934a7f500845ea88bb3c47735aacfd5987ca1c3f836f22c5ad5906829"
     },
     {
       "path": "internal/upstream/renderer/mathopencode.go",
@@ -2305,15 +2305,25 @@
     },
     {
       "path": "internal/upstream/renderer/mermaid.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/mermaid.go",
-      "sha256": "a868a25369fc95b2fd439b610b6651ea895a1bc6f6734a9fcb7617e9d0402c33"
+      "sha256": "f70a48ae45d03bf4a53f1f8c889d197848178b86fc73e973327d4bdb8e083c01"
     },
     {
       "path": "internal/upstream/renderer/mermaidfile.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/mermaidfile.go",
-      "sha256": "b85b5e26c5bccc373670de460362a4953bb8e33d23bbc67cb736985849f98d15"
+      "sha256": "51aa8575ee3df5a9a632e8d3c149c4d6e331b214d71284693f1a7faf8e6ea9da"
+    },
+    {
+      "path": "internal/upstream/renderer/mvk_lines.go",
+      "kind": "added",
+      "sha256": "2123455fb717a0f25cb83a31d309399b62f463d2c577719d838a742fc19e93fa"
+    },
+    {
+      "path": "internal/upstream/renderer/mvk_links.go",
+      "kind": "added",
+      "sha256": "8abaad57d161beffeee99029a3e8c2b74964e88c7364b769cf69c690c41bbde7"
     },
     {
       "path": "internal/upstream/renderer/nolink.go",
@@ -2323,21 +2333,21 @@
     },
     {
       "path": "internal/upstream/renderer/plantuml.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/plantuml.go",
-      "sha256": "2407fd38e3bb19ee9c966b5728d8e8b9447f9c0cdb65b574ea4e7df18cc918e7"
+      "sha256": "4a2147a375493307d635892d01ebdce4c7c047e899a969b371a3368c03b88aac"
     },
     {
       "path": "internal/upstream/renderer/plantumlfile.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/plantumlfile.go",
-      "sha256": "56349b0b279726119b93f66266341fb0bc5bbaf52651fc7b47e24e661871c62d"
+      "sha256": "5af08baa87e23c79235fd1ece4a02f73d12e4ce3dc5333cd6a2b71083dea9b79"
     },
     {
       "path": "internal/upstream/renderer/prelang.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/prelang.go",
-      "sha256": "04c42e66969d9d9fadc7dd07edfc8edd3a2ed53ebc77efc5bb818f8c1afd4f5b"
+      "sha256": "50b469ddbef968f412e57f8de4a683555275c7c1217b94f605cf6077b7880610"
     },
     {
       "path": "internal/upstream/renderer/rawdecl.go",
@@ -2347,9 +2357,9 @@
     },
     {
       "path": "internal/upstream/renderer/rawfilter.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/rawfilter.go",
-      "sha256": "9b5ad126259f8e256aa755074b88985483046771a672add7fb230cc2779b2c0e"
+      "sha256": "750ea1124b182358ac816ae0642364c01cfcff5aa0ab4d3f44682216eb1c7d75"
     },
     {
       "path": "internal/upstream/renderer/rawheading.go",
@@ -2373,7 +2383,7 @@
       "path": "internal/upstream/renderer/renderer.go",
       "kind": "rewritten",
       "source": "internal/renderer/renderer.go",
-      "sha256": "44c0d81a5573c5b62e097abf5a0bb4086d7b91dcd575ccacc489a70c5efca523"
+      "sha256": "2d5f5b5802c7cac14137b433e6228a0283590a89e2f4c4d5d6f77215535ec684"
     },
     {
       "path": "internal/upstream/renderer/rootimage.go",
@@ -2455,14 +2465,19 @@
     },
     {
       "path": "internal/upstream/renderer/wavedrom.go",
-      "kind": "copied",
+      "kind": "rewritten",
       "source": "internal/renderer/wavedrom.go",
-      "sha256": "f316619bdd1fb9363f9849c464572f5a2cc342c2ff62589f54ca38a464459339"
+      "sha256": "4b08ae6e818f4cd8a424a1940c7b037f66fa0bb7202064b521bc940b7fdb6ae9"
     },
     {
       "path": "markview.go",
       "kind": "added",
-      "sha256": "ef4a24289d2f33164ef61cfda330bcf8494aba9fde9f3adcae221ca890b2c2c1"
+      "sha256": "b7c648eddd5444a243c9acc4a13309d57c7ef5db4ad993f8733db64a2a820cb1"
+    },
+    {
+      "path": "serve.go",
+      "kind": "added",
+      "sha256": "2e492f0d4db25f4d79e95e5659e19024d6aaff7dc9dff5497d5898d0fdf0ff89"
     },
     {
       "path": "settings.go",

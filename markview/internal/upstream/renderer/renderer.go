@@ -55,6 +55,8 @@ type Options struct {
 	// TextRefs は修飾の目印（text:<n>）も付けるか（IMP-120。編集モードの間だけ真）。
 	// 付けないときも番号は同じに数える（Locate と Visible は付けるかどうかを知らない）。
 	TextRefs bool
+
+	mvk *mvkLines // 行の数え方（MarkViewKit が加えた）。Render が決める
 }
 
 // Renderer は goldmark のパイプラインを保持する（IMP-110）。
@@ -73,7 +75,7 @@ type Renderer struct {
 func New() *Renderer {
 	unguarded := newUnguardedParser()
 	return &Renderer{
-		policy:    Policy(),
+		policy:    mvkPolicy(),
 		body:      newBodyMarkdown(unguarded),
 		unguarded: unguarded,
 		md: goldmark.New(
@@ -125,6 +127,8 @@ func New() *Renderer {
 					util.Prioritized(rawHTMLTransformer{}, 90),
 					// 言語指定の後ろの属性を読ませない（IMP-114。highlight.go）
 					util.Prioritized(codeAttrTransformer{}, 85),
+					// 開始行番号の目印（MarkViewKit が加えた）。ほかの変換の後の木に付ける
+					util.Prioritized(mvkLineTransformer{}, 1001),
 				),
 			),
 
@@ -161,6 +165,7 @@ func New() *Renderer {
 // **アプリケーションは必ず鍵を渡す**（IMP-102）。空にできるのはテストのためである。
 func (r *Renderer) Render(source []byte, opts Options) (result Result, err error) {
 	baseDir, refKey := opts.BaseDir, opts.RefKey
+	opts.mvk = &mvkLines{key: refKey}
 	// 変換中のパニックをエラーへ変える（IMP-022, FR-111）。
 	defer recoverRender(&result, &err)
 
@@ -238,7 +243,7 @@ func (r *Renderer) Render(source []byte, opts Options) (result Result, err error
 		mark, _ := pc.Get(htmlMarkKey).(htmlMark)
 		// HTML のブロックの文字の中の数式（IMP-148。4.214.0。BUG-153）。リンクと絵文字の前に行う（中を替えない）
 		var math bool
-		converted, math = mathHTML(converted, mark, refKey)
+		converted, math = mathHTML(converted, mark, refKey, opts.mvk)
 		needsKaTeX = needsKaTeX || math
 		// 生 HTML の文字の中の裸の URL（IMP-138。4.163.0。BUG-093）。pre を置き換えた後に行う（中をリンクにしない）
 		converted = linkHTMLText(converted, refKey)
@@ -260,7 +265,7 @@ func (r *Renderer) Render(source []byte, opts Options) (result Result, err error
 	// 行き先が空か `#` だけのリンクの href は、サニタイズを通る形に替えておき、最後に戻す（emptylink.go。BUG-106）
 	links := newEmptyLinks()
 	if walk {
-		converted = beforeSanitize(converted, links, refKey)
+		converted = beforeSanitize(mvkMarkLinks(converted, refKey), links, refKey)
 	} else {
 		converted = links.hold(converted)
 	}
@@ -268,7 +273,7 @@ func (r *Renderer) Render(source []byte, opts Options) (result Result, err error
 	// 画像の記法から書き換えた URL には imageTransformer が印を付けており、走査はそれを外すだけにする。
 	mark, _ := pc.Get(imageMarkKey).(string)
 	images := rawImages{on: true, baseDir: baseDir, mark: mark}
-	sanitized := links.release(sanitizeAfter(r.policy.SanitizeBytes(converted), walk, images))
+	sanitized := links.release(sanitizeAfter(mvkDropEmptyImages(r.policy.SanitizeBytes(converted)), walk, images))
 	if walk {
 		sanitized = wrapRootImages(sanitized)   // 一番外側に直にある生 HTML の画像を段落で包む（rootimage.go。BUG-113）
 		sanitized = addDetailsTitles(sanitized) // 題の無い折りたたみに題を足す（detailstitle.go。BUG-200）

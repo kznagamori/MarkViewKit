@@ -182,7 +182,7 @@ func frontMatterBody(md goldmark.Markdown, fm *frontMatter, refKey string) (out 
 			out = nil
 		}
 	}()
-	return markGitHubOnlyMath(renderFrontMatterBody(md, fm), refKey)
+	return markGitHubOnlyMath(mvkMarkBody(renderFrontMatterBody(md, fm, refKey), refKey), refKey)
 }
 
 // frontMatterTable は表を組み立てる。パニックは読めないとして返す（FR-111）。

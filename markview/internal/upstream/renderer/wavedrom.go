@@ -87,7 +87,7 @@ func (waveDromRenderer) RegisterFuncs(reg gmrenderer.NodeRendererFuncRegisterer)
 func renderWaveDrom(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
 	if entering {
 		block := n.(*waveDromBlock)
-		writeDiagramBlock(w, diagramWaveDrom, block.source, block.ref, lineAttr(block), block.locked)
+		writeDiagramBlock(w, diagramWaveDrom, block.source, block.ref, lineAttr(block), mvkLine(block), block.locked)
 	}
 
 	return ast.WalkContinue, nil

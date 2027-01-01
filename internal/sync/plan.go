@@ -2,6 +2,8 @@ package sync
 
 import (
 	"io/fs"
+	"maps"
+	"slices"
 
 	"github.com/kznagamori/MarkViewKit/internal/template"
 )
@@ -79,16 +81,20 @@ func DefaultPlan() Plan {
 	}
 
 	// Go のファイル
-	for _, name := range []string{"markview.go", "settings.go", "about.go", "assets.go"} {
+	for _, name := range []string{"markview.go", "settings.go", "about.go", "assets.go", "serve.go"} {
 		add(name)
 	}
 	for _, name := range []string{"renderer", "localurl", "mdfile", "applog", "ostheme"} {
 		take(KindCopied, "internal/"+name+"/*", goTarget+name)
 	}
 	take(KindCopied, "internal/document/encoding.go", goTarget+"document/encoding.go")
-	// import パスを置き換えるファイル。フォルダーの項目の「写す」と区別するために書く。
-	for _, name := range []string{"frontmatter", "frontmatteryaml", "highlight", "imagefile", "imageurl", "locate", "renderer", "visible"} {
-		take(KindRewritten, "internal/renderer/"+name+".go", goTarget+"renderer/"+name+".go")
+	// 書き換えるファイル。フォルダーの項目の「写す」と区別するために書く。import パスだけを置き換えるものは、書き換える箇所がない。
+	goRewrites := rendererRewrites()
+	for _, name := range slices.Sorted(maps.Keys(goRewrites)) {
+		take(KindRewritten, "internal/renderer/"+name+".go", goTarget+"renderer/"+name+".go", goRewrites[name]...)
+	}
+	for _, name := range []string{"mvk_lines.go", "mvk_links.go"} {
+		add(goTarget + "renderer/" + name)
 	}
 	// macOS のテーマは、加えたファイルで判定する（D-21）。
 	take(KindRewritten, "internal/ostheme/ostheme_other.go", goTarget+"ostheme/ostheme_other.go",
@@ -125,6 +131,77 @@ func DefaultPlan() Plan {
 		items = append(items, Item{Kind: KindReplaced, Source: "frontend/js/" + name + ".js", Target: target, Template: target + ".tmpl"})
 	}
 	return Plan{Items: items}
+}
+
+// rendererRewrites は、同期元の renderer の書き換えるファイル（拡張子を除いた名前）と、書き換える箇所を返す。
+func rendererRewrites() map[string][]Rewrite {
+	// 図のブロックを書き出す関数に、開始行番号の引数を加える（D-23）。
+	const lineParam = "ref, line string, "
+	blockLine := Rewrite{"lineAttr(block), ", "lineAttr(block), mvkLine(block), ", 1}
+	writeLine := Rewrite{"	writeDiagramLine(w, line)\n", "	writeDiagramLine(w, line)\n	mvkWriteDiagramLine(w, mvk)\n", 1}
+	return map[string][]Rewrite{
+		"frontmatteryaml": nil,
+		"highlight":       nil,
+		"imagefile":       nil,
+		"imageurl":        nil,
+		"locate":          nil,
+		"visible":         nil,
+
+		"renderer": {
+			{"policy:    Policy(),", "policy:    mvkPolicy(),", 1},
+			{"util.Prioritized(codeAttrTransformer{}, 85),\n", "util.Prioritized(codeAttrTransformer{}, 85),\n" +
+				"					// 開始行番号の目印（MarkViewKit が加えた）。ほかの変換の後の木に付ける\n" +
+				"					util.Prioritized(mvkLineTransformer{}, 1001),\n", 1},
+			{"	TextRefs bool\n}", "	TextRefs bool\n\n	mvk *mvkLines // 行の数え方（MarkViewKit が加えた）。Render が決める\n}", 1},
+			{"	baseDir, refKey := opts.BaseDir, opts.RefKey\n", "	baseDir, refKey := opts.BaseDir, opts.RefKey\n	opts.mvk = &mvkLines{key: refKey}\n", 1},
+			{"mathHTML(converted, mark, refKey)", "mathHTML(converted, mark, refKey, opts.mvk)", 1},
+			{"converted = beforeSanitize(converted, links, refKey)", "converted = beforeSanitize(mvkMarkLinks(converted, refKey), links, refKey)", 1},
+			{"r.policy.SanitizeBytes(converted)", "mvkDropEmptyImages(r.policy.SanitizeBytes(converted))", 1},
+		},
+		"math": {
+			{"	writeGitHubMathAttrs(w, m)\n", "	writeGitHubMathAttrs(w, m)\n	mvkWriteLine(w, mvkLine(m))\n", 1},
+			{"	writeLineAttr(w, lineAttr(n))", "	mvkWriteLine(w, mvkLine(n))\n	writeLineAttr(w, lineAttr(n))", 1},
+		},
+		"mathhtml": {
+			{"mark htmlMark, key string) ([]byte, bool)", "mark htmlMark, key string, lines *mvkLines) ([]byte, bool)", 1},
+			{"			writeMathInline(w, m, tex)\n", "			lines.mark(m, converted, r.span.Start+from, mark)\n			writeMathInline(w, m, tex)\n", 1},
+		},
+		"mermaid": {
+			blockLine,
+			{lineParam + "locked bool", "ref, line, mvk string, locked bool", 1},
+			writeLine,
+		},
+		"plantuml": {
+			blockLine,
+			{lineParam + "rejected, locked bool", "ref, line, mvk string, rejected, locked bool", 1},
+			writeLine,
+		},
+		"wavedrom":     {blockLine},
+		"mermaidfile":  {{"kind, 0), line, false)", `kind, 0), line, "", false)`, 1}},
+		"plantumlfile": {{`"plantuml", i), line, rejected, false)`, `"plantuml", i), line, "", rejected, false)`, 1}},
+		"prelang": {
+			{"		lang, ok := preLang(z.Token())\n", "		tok := z.Token()\n		lang, ok := preLang(tok)\n", 1},
+			{"out.Write(renumberPreLang(block, counts))", "out.Write(opts.mvk.preLang(renumberPreLang(block, counts), tok, lang, converted[start:pos], out.Len()))", 1},
+		},
+		"lines": {
+			{"SecureWrite(w, filterRawHTML(raw))", "SecureWrite(w, mvkMarkRaw(filterRawHTML(raw), mvkLine(n)))", 1},
+		},
+		"rawfilter": {
+			{"w.Write(filterRawHTML(raw))", "w.Write(mvkMarkRaw(filterRawHTML(raw), mvkLine(n)))", 1},
+		},
+		"frontmatter": {
+			{"markGitHubOnlyMath(renderFrontMatterBody(md, fm), refKey)", "markGitHubOnlyMath(mvkMarkBody(renderFrontMatterBody(md, fm, refKey), refKey), refKey)", 1},
+		},
+		"frontmattergh": {
+			{"			shortcodeExtension{plain: plain},\n		),\n", "			shortcodeExtension{plain: plain},\n		),\n" +
+				"		goldmark.WithParserOptions(parser.WithASTTransformers(util.Prioritized(mvkBodyTransformer{}, 1001))),\n", 1},
+			{"fm *frontMatter) []byte {\n	if md == nil", "fm *frontMatter, key string) []byte {\n	if md == nil", 1},
+			{"	pc.Set(githubLinksKey, true)\n", "	pc.Set(githubLinksKey, true)\n	pc.Set(mvkBodyKeyKey, key)\n", 1},
+		},
+		"frontmattermath": {
+			{"+ `\"` + display + `>`)", "+ `\"` + display + ` ` + mvkLineAttr + `=\"` + key + `:1\">`)", 1},
+		},
+	}
 }
 
 // goTarget は、同期元の Go のコードを置く場所。
