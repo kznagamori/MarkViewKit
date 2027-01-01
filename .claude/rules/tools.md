@@ -2,6 +2,7 @@
 paths:
   - "Taskfile.yml"
   - "scripts/**"
+  - ".gitignore"
 ---
 
 # 作業用のコマンドと補助のプログラムのルール
@@ -14,3 +15,4 @@ paths:
 - `staticcheck` と `govulncheck` の版は、`Taskfile.yml` の変数に1か所だけ書く。Wails v2 の CLI の版は、確認用アプリの `go.mod` から `go list -m` で読む。
 - `gofmt -l` は整形が必要でも終了コードが 0 なので、合否は `gofmt -d` の終了コードで判定する。
 - `markview/internal/upstream/` に加える `mvk_*.go` は、元のひな形を `gofmt` で確かめる。
+- ビルドの前に補助のプログラムが写すか作るファイル（アイコン、Wails v2 の `info.json`、検証用の文書）は、`.gitignore` に加える。除かないと、タグのあるコミットでも `-dirty` の版になる（D-02、D-04）。
