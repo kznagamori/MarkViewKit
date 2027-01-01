@@ -96,6 +96,9 @@ tasks:
   lint:apps:
     desc: 確認用アプリの静的解析を行う
     deps: [testdocs]
+    env:
+      # Linux では、ビルド（scripts/buildapp）と同じタグを付ける。Wails v3 と v2 の使う画面の部品を、CI に入れるものにそろえる。
+      GOFLAGS: '{{if eq OS "linux"}}-tags=gtk3,webkit2_41{{end}}'
     cmds:
       - for: ["tests/apps/wailsv3", "tests/apps/wailsv2"]
         task: lint:module

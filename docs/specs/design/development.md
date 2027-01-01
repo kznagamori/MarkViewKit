@@ -129,7 +129,7 @@ MarkViewKit/
 | --- | --- |
 | Wails v2 | 確認用アプリの `go.mod` と同じ版の Wails の CLI を `go run` で呼ぶ。`go build` だけでは、必要なビルドタグ、アイコン、プロパティが付かないためである |
 | Wails v2（Linux） | `libgtk-3-dev` と `libwebkit2gtk-4.1-dev` を入れ、ビルドタグ `webkit2_41` を付ける |
-| Wails v3 | `wails3` を使わず、`go build` にビルドタグ `production` を付けて作る（Q-114）。実行ファイルのアイコンとプロパティの入れ方は、未確認のまま残す（[未確認のこと](README.md#事前に確かめたことと実装の初めに確かめること)） |
+| Wails v3 | `wails3` を使わず、`go build` にビルドタグ `production` を付けて作る（Q-114）。Linux では、Wails v2 と同じライブラリで作れるように、ビルドタグ `gtk3` も付ける。実行ファイルのアイコンとプロパティの入れ方は、未確認のまま残す（[未確認のこと](README.md#事前に確かめたことと実装の初めに確かめること)） |
 
 **根拠**: Q-65、Q-114
 
