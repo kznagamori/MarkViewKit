@@ -107,6 +107,24 @@ func failUpstream(err error) *failure {
 	return f
 }
 
+// failPackages は、Go のパッケージを取得できない失敗。
+func failPackages(err error) *failure {
+	return newFailure(err, "Go のパッケージをダウンロードできません", "通信環境を確認し、復旧後に再実行してください。")
+}
+
+// failLicenses は、ライセンスの問題による失敗。unknown は確認できないもの、disallowed は許容していないもの。
+// err は、ソフトウェアの記載の漏れなど、1つのソフトウェアの問題として示せないエラーで、なければ nil とする。
+func failLicenses(err error, unknown, disallowed []string) *failure {
+	f := &failure{stage: stageLicenses, err: err}
+	if err != nil || len(unknown) > 0 {
+		f.causes = append(f.causes, cause{"ライセンスを確認できないソフトウェアがあります", "配布元でライセンスを確認し、生成システムに情報を補うか、別のリリースのタグを指定してください。", unknown})
+	}
+	if len(disallowed) > 0 {
+		f.causes = append(f.causes, cause{"許容していないライセンスのソフトウェアがあります", "そのソフトウェアを含まないリリースのタグを指定するか、取り除くか許容するかを判断して生成システムを修正してください。", disallowed})
+	}
+	return f
+}
+
 func failInterrupted() *failure {
 	f := newFailure(nil, "開発者が中断しました", "必要に応じて再実行してください。")
 	f.interrupted = true

@@ -1,6 +1,4 @@
 // Package sync は、go_MarkView の指定版から生成ライブラリを作る（D-08〜D-17）。
-//
-// 今は、設定の確認までと、入れ替えの処理だけを持つ。生成とその確認は実装していない。
 package sync
 
 import (
@@ -20,10 +18,9 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
-)
 
-// errNotImplemented は、処理を実装していないことを示す。
-var errNotImplemented = errors.New("sync: not implemented")
+	"github.com/kznagamori/MarkViewKit/internal/licenses"
+)
 
 // 終了コード（D-08）。
 const (
@@ -150,6 +147,8 @@ type session struct {
 	tag   string
 	stage string     // 今の処理の、案内に表示する名前
 	temp  *workspace // ロックを取るまでは nil
+
+	software int // 載せた第三者のソフトウェアの件数
 }
 
 // run は、同期を行い、後始末をしてから結果を表示する。
@@ -167,9 +166,7 @@ func (s *session) run(ctx context.Context) int {
 	}
 	f, left := s.cleanUp(f)
 	if f == nil {
-		if left != "" {
-			fmt.Fprint(s.cfg.Stdout, left)
-		}
+		fmt.Fprint(s.cfg.Stdout, successMessage(s.tag, s.software), left)
 		return ExitOK
 	}
 	s.report(f)
@@ -240,13 +237,81 @@ func (s *session) steps(ctx context.Context) error {
 	}
 
 	s.progress(4, "ライブラリの生成", stageGenerate)
-	if _, err := config.read(); err != nil {
+	settings, err := config.read()
+	if err != nil {
 		return err
 	}
-	if _, err := resolvePlan(source, s.cfg.Plan, s.tag); err != nil {
-		return failUpstream(err)
+	work, err := filepath.Abs(temp.path(workDir))
+	if err != nil {
+		return failUnexpected(err)
 	}
-	return errNotImplemented
+	g := &generator{source: source, templates: s.cfg.Templates, tag: s.tag, dir: filepath.Join(work, TargetLibrary)}
+	if err := g.generate(ctx, s.cfg.Plan, settings); err != nil {
+		return err
+	}
+	goTemp := filepath.Join(filepath.Dir(work), goTempDir)
+	modules, err := prepareModules(ctx, goCommand{dir: work, temp: goTemp}, source)
+	if err != nil {
+		return err
+	}
+
+	s.progress(5, "ライセンスの走査", stageLicenses)
+	if s.software, err = writeLicenses(g, source, s.tag, modules, filepath.Join(work, TargetLicenses)); err != nil {
+		return err
+	}
+	if err := g.writeManifest(); err != nil {
+		return err
+	}
+
+	s.progress(6, "生成結果の確認", stageGenerate)
+	if err := CheckGenerated(ctx, work); err != nil {
+		return upstreamUnlessCanceled(ctx, err)
+	}
+
+	s.progress(7, "生成物の入れ替え", stageGenerate)
+	if err := NewSwap(s.cfg.Dir).Run(ctx); err != nil {
+		var f *failure
+		if ctx.Err() != nil || errors.As(err, &f) {
+			return err
+		}
+		return failWrite(err)
+	}
+	return nil
+}
+
+// upstreamUnlessCanceled は、中断のほかのエラーを、生成の失敗にする。
+func upstreamUnlessCanceled(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return failUpstream(err)
+}
+
+// writeLicenses は、第三者のライセンスを走査し、ルートと markview/ の両方のファイルに書く。載せた件数を返す。
+func writeLicenses(g *generator, source fs.FS, tag string, modules []licenses.Module, rootFile string) (count int, err error) {
+	list, problems, err := licenses.Scan(source, tag, modules, licenses.Supplements())
+	if err != nil {
+		return 0, failLicenses(err, nil, nil)
+	}
+	if len(problems) > 0 {
+		var unknown, disallowed []string
+		for _, p := range problems {
+			if p.Disallowed {
+				disallowed = append(disallowed, fmt.Sprintf("%s %s: %s（%s）", p.Name, p.Version, p.Reason, p.License))
+			} else {
+				unknown = append(unknown, fmt.Sprintf("%s %s: %s", p.Name, p.Version, p.Reason))
+			}
+		}
+		return 0, failLicenses(nil, unknown, disallowed)
+	}
+	data, err := licenses.Format(list)
+	if err != nil {
+		return 0, failLicenses(err, nil, nil)
+	}
+	if err := os.WriteFile(rootFile, data, 0o644); err != nil {
+		return 0, failWrite(err)
+	}
+	return len(list), g.write(TargetLicenses, KindGenerated, "", data)
 }
 
 // fetch は、ソースアーカイブを取得して展開する。
@@ -287,13 +352,22 @@ func (s *session) cleanUp(f *failure) (result *failure, left string) {
 	return f, left
 }
 
+// successMessage は、成功したときの結果と、続けて行うことの表示を作る（U-14）。
+func successMessage(tag string, software int) string {
+	return fmt.Sprintf(`
+同期に成功しました。
+  生成ライブラリ: markview/
+  同期元のタグ: %[1]s
+  第三者のソフトウェア: %[2]d件（THIRD-PARTY-LICENSES.txt）
+
+続けて、次のことを行ってください。
+  - task tidy を実行し、tests/ と確認用アプリの依存関係を更新する
+  - README.md に記載した同期元のバージョンを %[1]s に更新する
+`, tag, software)
+}
+
 // report は、失敗の案内を表示する。
 func (s *session) report(f *failure) {
 	library, _ := pathExists(filepath.Join(s.cfg.Dir, TargetLibrary))
 	fmt.Fprint(s.cfg.Stderr, f.guide(s.tag, s.stage, library))
-}
-
-// CheckGenerated は、入れ替える前の生成結果（work フォルダー）を確かめる（D-14 の 2〜7）。
-func CheckGenerated(ctx context.Context, work string) error {
-	return errNotImplemented
 }

@@ -22,8 +22,8 @@ type Plan struct {
 // Item は、取り込みの一覧の1項目。
 type Item struct {
 	Kind     Kind
-	Source   string // 同期元のパス（/ 区切り）。加える項目では空。最後が /* なら直下のファイル、/** なら下のすべて
-	Target   string // markview/ からの相対パス。Source が /* か /** で終わる場合はフォルダー
+	Source   string // 同期元のパス（/ 区切り）。加える項目では空。最後が /* や /*.go なら直下の当てはまるファイル、/** なら下のすべて
+	Target   string // markview/ からの相対パス。Source が * を含む場合はフォルダー
 	Template string // 差し替える項目、加える項目、frame.html のひな形の、Templates の中のパス
 
 	Rewrites []Rewrite // 書き換える箇所
