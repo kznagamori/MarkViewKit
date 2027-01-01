@@ -44,9 +44,19 @@ check("T-00", "本物の入力", { envs: ["chrome"] }, async (t) => {
   await t.cdp("key", { key: "a", code: "KeyA", keyCode: 65, text: "a" });
   t.equal(seen, [["click", true, false], ["click", true, true], ["key", "a", false]], "届いたイベント");
   t.equal(await t.cdp("pixels", { points: [{ x: 50, y: 50 }] }), ["#123456"], "画面の色");
+  t.equal(await t.cdp("eval", { text: "[1 + 1, document.title]" }), [2, document.title], "式の実行");
   t.equal((await t.cdp("targets")).length, 1, "画面の数");
   window.open("/?blank=1");
   await t.wait(async () => (await t.cdp("targets")).length === 2, "開いた画面が一覧に出る");
   await t.cdp("closeOthers");
   await t.wait(async () => (await t.cdp("targets")).length === 1, "開いた画面が閉じる");
+});
+
+// 広告を止めるソフトなどが、画面にスクリプトを加えることがある。加わると、通信の記録（T-112、T-144）や、
+// window の名前の一覧（T-140）が変わり、生成ライブラリの結果と見分けられない。
+check("T-00", "ほかのソフトが画面を変えない", { envs: ["chrome"] }, async (t) => {
+  await t.sleep(300);
+  const urls = (await t.cdp("network")).map((n) => n.url).filter((url) => !url.startsWith(location.origin) && !url.startsWith("data:"));
+  t.equal(urls, [], "検証用の画面のほかへの通信");
+  t.equal([...document.scripts].map((s) => s.src), [`${location.origin}/main.js`], "画面のスクリプト");
 });

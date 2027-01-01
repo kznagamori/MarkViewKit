@@ -219,7 +219,9 @@ func newPage(t *testing.T, upstream string) *page {
 	p.backend = b
 
 	web := b.Middleware(b.Web(platformJS))
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// HTTP で配信すると、広告を止めるソフトが画面にスクリプトを加えることがある。HTTPS で配信して避ける。
+	// 証明書の確認は、ブラウザの起動の指定で省いている。
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/__test/call" {
 			web.ServeHTTP(w, r)
 			return

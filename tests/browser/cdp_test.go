@@ -125,6 +125,7 @@ type cdpParams struct {
 //	console / dialogs                  コンソールの行、開いたダイアログの文を返す
 //	targets                            開いている画面の URL を返す（ほかのテストのものは除く）
 //	closeOthers                        この画面のほかの、開いた画面を閉じる
+//	eval     text                      画面で式を実行し、JSON にできる値を返す
 //	drop     x, y, path                ファイルをドラッグして落とす
 func (p *page) cdp(raw json.RawMessage) (any, error) {
 	var a cdpParams
@@ -185,6 +186,19 @@ func (p *page) cdp(raw json.RawMessage) (any, error) {
 	case "screenshot":
 		shot, err := chromedp.Run(p.ctx, chromedp.CaptureScreenshot())
 		return base64.StdEncoding.EncodeToString(shot), err
+	case "eval":
+		r, err := chromedp.Call(p.ctx, runtime.Evaluate, runtime.EvaluateParams{Expression: "JSON.stringify(" + a.Text + ") ?? 'null'"})
+		if err != nil {
+			return nil, err
+		}
+		if r.ExceptionDetails != nil {
+			return nil, fmt.Errorf("式の実行で例外が起きた: %s", r.ExceptionDetails.Text)
+		}
+		var value string
+		if err := json.Unmarshal([]byte(r.Result.Value), &value); err != nil {
+			return nil, err
+		}
+		return json.RawMessage(value), nil
 	case "network":
 		p.rec.mu.Lock()
 		defer p.rec.mu.Unlock()

@@ -1,0 +1,80 @@
+// page.js — 同期元の main.js の代わりに、描画に関わる初期化と renderDocument を呼ぶ（MarkViewKit のテスト用）。
+//
+// 描画が終わって配置が落ち着いたら、window.mvkUpstream を { ready: true } にする。失敗したら { error } を置く。
+
+import { state } from "../js/state.js";
+import { applyTheme } from "../js/theme.js";
+import { initCodeView } from "../js/codeview.js";
+import { initFrontMatter } from "../js/frontmatter.js";
+import { initGitHubView } from "../js/githubview.js";
+import { initLinkRing } from "../js/linkring.js";
+import { initMedia } from "../js/media.js";
+import { initTableButtons } from "../js/tablebutton.js";
+import { initTableSort } from "../js/tablesort.js";
+import { initViewer, renderDocument } from "../js/viewer.js";
+import { $ } from "../js/util.js";
+
+const LIMIT = 30000; // 1回の描画を待つ上限
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// 隠れた画面では requestAnimationFrame が止まることがあるので、時間でも進める。
+const frame = () => Promise.race([new Promise((resolve) => requestAnimationFrame(resolve)), sleep(200)]);
+
+async function until(get, label) {
+  const end = performance.now() + LIMIT;
+  while (!get()) {
+    if (performance.now() > end) throw new Error(`同期元の画面の描画が終わらない: ${label}`);
+    await sleep(20);
+  }
+}
+
+// settled は、要素の数と本文の大きさが、続けて変わらなくなるまで待つ。
+async function settled(root) {
+  const measure = () => [root.querySelectorAll("*").length, root.scrollHeight, root.getBoundingClientRect().height, $("viewer").scrollHeight].join();
+  const end = performance.now() + LIMIT;
+  for (let last = "", same = 0; same < 5;) {
+    await frame();
+    await sleep(20);
+    const now = measure();
+    same = now === last ? same + 1 : 0;
+    last = now;
+    if (performance.now() > end) throw new Error("同期元の画面の配置が落ち着かない");
+  }
+}
+
+async function start() {
+  const id = new URLSearchParams(location.search).get("mvk");
+  const response = await fetch(new URL(`state?id=${encodeURIComponent(id)}`, import.meta.url));
+  if (!response.ok) throw new Error(await response.text());
+  const { platform, settings, document: doc } = await response.json();
+  for (const key of Object.keys(settings)) {
+    if (!(key in state)) throw new Error(`同期元の state.js に ${key} がない`);
+  }
+
+  $("app").dataset.platform = platform;
+  Object.assign(state, settings);
+  applyTheme(settings.theme);
+  let diagrams = false;
+  initViewer({ onFollow() {} });
+  initFrontMatter({});
+  initGitHubView({});
+  initLinkRing($("markdown"));
+  initTableButtons({ onExpand() {}, focusViewer() {} });
+  initMedia({ onAllDiagramsSettled: () => { diagrams = true; } });
+  initTableSort({});
+  initCodeView({});
+
+  const root = $("markdown");
+  renderDocument(doc);
+  await until(() => diagrams, "図");
+  await until(() => !root.querySelector(":is(.math-inline, .math-block):not([data-rendered], [data-as-text])"), "数式");
+  await until(() => [...root.querySelectorAll("img")].every((img) => img.complete), "画像");
+  await document.fonts.ready;
+  await settled(root);
+  await document.fonts.ready;
+}
+
+const fail = (error) => { window.mvkUpstream = { error: String((error && error.stack) || error) }; };
+window.addEventListener("error", (event) => fail(event.error || event.message));
+window.addEventListener("unhandledrejection", (event) => fail(event.reason));
+start().then(() => { window.mvkUpstream ??= { ready: true }; }, fail);
