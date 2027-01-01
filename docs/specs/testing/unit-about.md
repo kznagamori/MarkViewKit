@@ -46,7 +46,8 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 | 全文のない、Apache-2.0 の短い告知文 | `Apache-2.0` |
 | `SPDX-License-Identifier: ISC` と、MIT の全文 | `ISC` |
 | MIT と BSD-3-Clause の両方の全文 | `MIT AND BSD-3-Clause` |
-| `GPL-3.0`、`LGPL-3.0`、`MPL-2.0` の全文 | 許容しないもの、または特定できないものとして扱い、許容する種類にしない |
+| `GPL-3.0` の全文 | `GPL-3.0` と分かり、許容しない |
+| `LGPL-3.0`、`MPL-2.0` の全文（2通り） | 許容する種類にしない。許容しないものと、特定できないもののどちらとして扱ってもよい |
 | MIT の全文から、保証をしないことの段落を除いたもの、空の文書、`All rights reserved.` だけの文書 | 特定できない |
 | GPL を副次的なライセンスとして挙げる EPL-2.0 の全文 | `EPL-2.0` だけ |
 
@@ -61,6 +62,7 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 | `MIT AND BSD-3-Clause` | 許容し、そのまま記載する |
 | `MIT AND GPL-3.0-only` | 許容しない |
 | `EPL-2.0 OR GPL-3.0-or-later`、`GPL-3.0-or-later OR EPL-2.0` | 許容し、`EPL-2.0` と記載する |
+| `MIT OR Apache-2.0`、`Apache-2.0 OR MIT` | 許容し、式の中で最初に現れるもの（`MIT`、`Apache-2.0`）を記載する |
 | `GPL-2.0-only OR GPL-3.0-only` | 許容しない |
 
 ### T-86 種類の判定に使う文書と、載せるだけの文書を分ける
@@ -76,6 +78,7 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 | `LICENSE`（MIT）と `ATTRIB`（BSD-3-Clause） | `MIT AND BSD-3-Clause` | 両方 |
 | `LICENCE.md`（ISC）、`COPYING`（ISC） | `ISC` | その文書 |
 | `LICENSE`（BSD-3-Clause）と `PATENTS` | `BSD-3-Clause` | 両方 |
+| `ATTRIB`（Apache-2.0）、`LICENSE`（BSD-3-Clause）、`NOTICE`、`PATENTS` | `BSD-3-Clause AND Apache-2.0`（D-38 の許容する一覧の順） | `ATTRIB`、`LICENSE`、`NOTICE`、`PATENTS` の順 |
 | `NOTICE` だけ、`docs/LICENSE` だけ | 文書がない | — |
 
 ### T-87 著作権表示の有無を、条文の説明と区別して調べる
@@ -89,6 +92,8 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 | `Copyright (c) 2020 Example`、`© Example`、`(c) 2020 Example`、`Copyright Example Authors`（年がない） | はい |
 | 文の途中にある `Portions are Copyright 2019 Example.` | はい |
 | `The above copyright notice and this permission notice shall be included` | いいえ |
+| `(c) You must retain, in the Source form of any Derivative Works`、`2. Grant of Copyright License. Subject to the terms and conditions of`（Apache-2.0 の条文） | いいえ |
+| `AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER`（MIT の条文） | いいえ |
 | `Copyright [yyyy] [name of copyright owner]` | いいえ |
 
 著作権表示のないソフトウェアは、補足（[T-88](#t-88-補足の情報は確かめた版にだけ使う)）がなければ問題として報告する。
@@ -149,7 +154,7 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 - **仕様**: D-38
 - **見つける不具合**: 隣の部品のライセンスを読む。文書の題を、部品として数える。
 - **手順**: `=` の題、MIT の部品 A、BSD-3-Clause の部品 B、`SPDX-License-Identifier: Apache-2.0` のある部品 C が並ぶ文書を読む。B の節には、見出しと長さの違う `-` の行も入れる。
-- **期待する結果**: 部品は A、B、C の3つで、種類は順に `MIT`、`BSD-3-Clause`、`Apache-2.0` になる。各節の文書は、次の見出しの前で終わり、原文と一致する。
+- **期待する結果**: 部品は A、B、C の3つで、種類は順に `MIT`、`BSD-3-Clause`、`Apache-2.0` になる。各節の文書は、見出しの行から、次の見出しの行の直前まで（空行を含む）で、原文と一致する。
 
 ### T-92 同期元のプログラムに書かれた部品を、実行せずに読む
 
@@ -175,8 +180,8 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 
 | フォント | 期待する結果 |
 | --- | --- |
-| ID 0 が同じ2つと、違う1つ | 重複を除いた2つの著作権表示を、名前の順に載せる |
-| ID 13 に `with Reserved Font Name Example` がある | その文を載せる |
+| ID 0 が同じ2つと、違う1つ。渡す順序を変えて2回行う | 重複を除いた2つの著作権表示を、フォントのファイル名の順に、最初に現れた順で載せる |
+| ID 13 が複数の段落で、1つ目の段落の2行目に `with Reserved Font Name Example` がある | 1つ目の段落だけを、2行とも載せる |
 | UTF-16 の名前（Windows 用）と、1バイトの名前（Macintosh 用） | どちらも文字化けせずに読む |
 | ID 0 がない、途中で切れている | 失敗し、ファイルの名前を表示する |
 
@@ -195,14 +200,15 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 - **要求**: F-18、NF-06
 - **仕様**: D-39
 - **見つける不具合**: 実行のたびに順序が変わる。原文を変える。
-- **手順**: 名前に大文字、小文字、`@` を含む部品、2つの文書を持つ部品、版の分からない部品、CRLF と BOM のある文書、末尾に改行のない文書を、順序を変えて2回渡す。結果を、期待する内容のファイルとバイト単位で比べる。
+- **手順**: 名前に大文字、小文字、`@` を含む部品、2つの文書を持つ部品、`NOTICE` と `PATENTS` と補った全文を持つ部品、版の分からない部品、CRLF と BOM のある文書、末尾に改行のない文書を、順序を変えて2回渡す。結果を、期待する内容のファイルとバイト単位で比べる。
 
 | 確かめること | 期待する結果 |
 | --- | --- |
 | 順序 | go_MarkView、Go のパッケージ、同梱のファイルの順で、それぞれの中は名前の UTF-8 のバイトの順になる。渡す順序で変わらない |
 | 一覧 | 列の幅が最も長い値に合い、列の間が空白2文字である |
 | 版の分からない部品 | 版の欄が `bundled in Mermaid` の形になる |
-| 2つの文書 | `----- NOTICE -----` の形の行で区切る。補った文書は `(added by MarkViewKit)` を含む |
+| 2つ以上の文書 | それぞれの文書の前に、`----- NOTICE -----` の形の行がある。順序は、種類の判定に使う文書、`NOTICE`、`PATENTS`、補った文書である。補った文書の名前は `(added by MarkViewKit)` を含む |
+| 空行 | 文書と、次の文書の名前の行、次のソフトウェアの区切りの行との間に1行だけある。最後の文書の後にはない |
 | 文字コードと改行 | UTF-8、BOM なし、LF。末尾に改行がない文書には1つ加え、ほかは原文と一致する |
 
 ### T-96 同じ文書は1回だけ載せ、場所を示す
@@ -242,6 +248,7 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 | `markview/assets/lib/vendor.json` の部品 | 名称と版（または含まれている先）が、すべて記載と一致する |
 | go_MarkView、Mermaid、KaTeX、PlantUML、WaveDrom、JSON5、github-markdown-css、Octicons | すべて記載がある |
 | 上のどれにも当たらない記載 | KaTeX fonts と、Go のパッケージだけである |
+| `PlantUML themes (Apache-2.0)` | `future-architect` の著作権表示と、Apache License 2.0 の全文（または `See:` の示す先の全文）がある。MIT のテーマは、別の部品として載せない（Q-110） |
 | 一覧にあるすべてのソフトウェア | 全文、または `See:` の示す先に全文がある。種類は、許容する7種類だけでできている |
 
 ### T-99 フォントのライセンス文書がそろっている
@@ -252,7 +259,7 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 
 | 対象 | 期待する結果 |
 | --- | --- |
-| `KaTeX fonts` の節 | MIT の全文、SIL Open Font License 1.1 の全文、フォントから読んだ著作権表示のすべてがある |
+| `KaTeX fonts` の節 | MIT の全文（または `See:` の示す先の全文）、SIL Open Font License 1.1 の全文がある。フォントから読んだ著作権表示として、`Copyright (c) 2009-2010 Design Science, Inc.` と `Copyright (c) 2014-2018 Khan Academy`、`with Reserved Font Name` に続く12種類の名前（`KaTeX_AMS` など）がある（`v1.2.0` の値） |
 | MathJax と TeX フォントの節 | `The MathJax Consortium` の著作権表示と、Apache License 2.0 の全文（または `See:` の示す先の全文）がある |
 
 ## 補助のプログラム
@@ -272,6 +279,7 @@ About API（D-37）、ライセンスの走査（`internal/licenses/`、D-38、D
 | 同じコミットに `v1.0.0-rc.2`、`v1.0.0-rc.10` | `v1.0.0-rc.10` |
 | `1.0.0`、`v1.0`、`v1.0.0-beta` のタグだけ | `dev-<短いハッシュ>` |
 | タグが1つ前のコミットにある | `dev-<短いハッシュ>` |
+| タグがなく、ファイルを変えた | `dev-<短いハッシュ>-dirty` |
 | タグがあり、ファイルを変えた、または新しいファイルがある（2通り） | `dev-<短いハッシュ>-dirty` |
 | Git の管理対象ではないフォルダー | `dev` |
 
