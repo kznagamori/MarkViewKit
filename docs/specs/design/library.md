@@ -170,8 +170,6 @@ GitHub view の優先順位（F-12）は、同期元の処理をそのまま使�
 | PlantUML のコードブロック（取り込みの指定で拒んだものを含む） | `plantuml.go` の `writePlantUMLBlock` |
 | `<pre lang="…">` の図と数式 | `prelang.go` の `replacePreLang` |
 
-`v1.2.0-rc.7` には `mathhtml.go` と `writeMathInline` がないので、行内の数式は `math.go` の `renderMathInline` に足す（D-12）。
-
 - Front Matter を除いた分のずれは、同期元の処理が返すずれの量で補う。
 
 **根拠**: Q-29、Q-79

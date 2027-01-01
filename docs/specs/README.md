@@ -9,7 +9,7 @@ MarkViewKit のすべての仕様書の入口。質問への回答と、複数�
 | [要求仕様書](requirements/README.md) | 何を実現するか | `F-01`〜（機能要求）、`NF-01`〜（非機能要求） |
 | [実装仕様書](design/README.md) | どのように実現するか | `D-01`〜 |
 | [表示仕様書](ui/README.md) | どのように見えて、どのように動くか | `U-01`〜 |
-| テスト仕様書（未作成） | どのように確かめるか | `T-01`〜 |
+| [テスト仕様書](testing/README.md) | どのように確かめるか | `T-01`〜 |
 | [質問と決定事項の記録](decisions.md) | なぜそう決めたか | `Q-01`〜 |
 | [ID 対応表](traceability.md) | 要求と、ほかの仕様との対応 | — |
 
@@ -44,6 +44,18 @@ MarkViewKit のすべての仕様書の入口。質問への回答と、複数�
 | [ui/README.md](ui/README.md) | 表示の方針、言語 | — |
 | [ui/content.md](ui/content.md) | 表示領域に描く本文 | U-01〜U-13 |
 | [ui/tools.md](ui/tools.md) | `mvksync` の端末の表示、確認用アプリの画面 | U-14〜U-16 |
+
+## テスト仕様書
+
+単体テスト仕様書だけを作成済みである。ブラウザのテストなど、ほかのテスト仕様書は未作成である。
+
+| 文書 | 内容 | ID |
+| --- | --- | --- |
+| [testing/README.md](testing/README.md) | 構成、ID の付け方、単体テストの一覧 | — |
+| [testing/unit.md](testing/unit.md) | 単体テストの指針、禁止事項、共通の準備、確かめる範囲 | — |
+| [testing/unit-sync.md](testing/unit-sync.md) | 単体テスト: 生成システム `mvksync` | T-01〜T-41 |
+| [testing/unit-library.md](testing/unit-library.md) | 単体テスト: 生成ライブラリの Go の部分 | T-42〜T-81 |
+| [testing/unit-about.md](testing/unit-about.md) | 単体テスト: About API、ライセンス、補助のプログラム | T-82〜T-101 |
 
 ## ID の規則
 
