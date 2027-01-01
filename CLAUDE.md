@@ -48,7 +48,7 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 | `docs/features/` | 機能追加の検討資料 |
 | `docs/guide/` | 使用方法ドキュメント（画像は `docs/guide/images/`） |
 | `tests/` | テスト、手動テスト用エクセルファイルの作成スクリプト（出力先は `tests/results/`、Git の管理対象外） |
-| `scripts/` | 補助のプログラム（`CLAUDE.md` の確認、バージョンの決定、アイコンのコピー、スクリーンショットの撮影） |
+| `scripts/` | 補助のプログラム（`CLAUDE.md` の確認、バージョンの決定、アイコンのコピー、検証用の文書の用意、スクリーンショットの撮影） |
 | `THIRD-PARTY-LICENSES.txt` | Third-party ライセンスファイル（同じ内容を `markview/` にも置く。同期のたびに生成システムが作成し、手で編集しない） |
 | `assets/` | アプリのアイコン |
 | `.claude/rules/` | 特定のフォルダーやファイルだけで必要なルール（対象を扱うときに読み込まれる） |

@@ -26,14 +26,14 @@
 | PlantUML の見た目 `github`（Mermaid だけで使える値） | `default` |
 | テーマ `Dark`、Front Matter `TABLE`、色 ` indigo`（大文字、空白の違い） | どれも既定値 |
 
-どの場合も、エラーを返さない。
+どの場合も、エラーを返さない。「テーマは OS の設定」の行は、macOS と Linux では `dark` を返す代わりのコマンド（[T-44](#t-44-テーマを省略すると描画依頼のたびに-os-の設定を調べるmacoslinux)）を使い、Windows では [T-45](#t-45-テーマを省略するとwindows-の設定に従う) と同じ方法で、OS の値と比べる。
 
 ### T-43 使える値をすべて受け取り、ほかの項目を変えない
 
 - **要求**: F-01、F-12
 - **仕様**: D-20
 - **見つける不具合**: 定数の誤り。項目どうしの取り違え。GitHub view をオンにすると、個別の設定が失われる。
-- **手順**: 8つの値を、どれも既定値ではない値にした設定を基準にする。1つの項目だけを、F-01 の表の使える値に順に変えて `Render` を呼ぶ。値は公開の定数で渡し、定数の中身も F-01 の表の値と比べる。
+- **手順**: 8つの値を、どれも既定値ではない値にした設定を基準にする。1つの項目だけを、F-01 の表の使える値に順に変えて `Render` を呼ぶ。値は公開の定数（D-20 の名前）で渡し、定数の中身も D-20 の値と比べる。
 - **期待する結果**: 変えた項目だけが変わり、ほかの7つは基準のままである。GitHub view をオンにしても、図の見た目と Front Matter は基準のまま残る。色の `none` は、同期元の空文字になる。
 
 ### T-44 テーマを省略すると、描画依頼のたびに OS の設定を調べる（macOS、Linux）
@@ -159,7 +159,7 @@
 - **仕様**: D-19、D-22
 - **見つける不具合**: 描画用のスタイルやスクリプトを、HTML に含めて返す。
 - **手順**: 見出し、コード、4種類の図と数式、表を含む本文を変換する。GitHub view のオンとオフで行う。
-- **期待する結果**: `script`、`style`、`link` の要素と、`style` 属性、`on` で始まる属性がない。
+- **期待する結果**: `script`、`style`、`link` の要素と、`style` 属性、`on` で始まる属性がない。対照として、見出し、コードブロック、3種類の図のブロック、数式、表が1つ以上あることも確かめる。
 
 ### T-54 危険な内容を取り除く
 
@@ -188,6 +188,7 @@
 | 本文に書くもの | 期待する結果 |
 | --- | --- |
 | `<p data-mvk-line="0123456789abcdef:99">` | その値があっても、鍵が `View` の鍵と一致しない |
+| `<img src="none.png" data-mvk-line="0123456789abcdef:99">`、`<span class="math-inline" data-mvk-line="0123456789abcdef:99">x</span>` | 通知の一覧と、要素の目印の行は、どちらも本当の行である。99 を持つ目印はない |
 | `<a href="a.md" data-link="0123456789abcdef:evil">` | `data-link` は、`View` の鍵と `a.md` の値になる |
 | 図のブロックと同じ形の `<div data-mermaid="1" data-ref="0123456789abcdef:mermaid:0" …>` | `data-ref` の鍵が、`View` の鍵と一致しない |
 | `![a](/__local/…)`（基準フォルダーの外にある画像の絶対パスを符号化したもの） | 枠になり、その画像を取得できる URL がない |
@@ -230,23 +231,25 @@
 - **要求**: F-05
 - **仕様**: D-23
 - **見つける不具合**: 段落の先頭や、中身の1行目の行番号を付ける。
-- **手順**: 1行目に見出し、2行目に空行を置き、3行目から表の内容を書いて変換する。`data-mvk-line` の値を、`View` の鍵で確かめて読む。
+- **手順**: 1行目に見出し、2行目に空行を置き、3行目から表の内容を書いて変換する。画像は、[画像の判定](#画像の判定)と同じ一時フォルダーに置き、許可は指定しない。`data-mvk-line` の値を、`View` の鍵で確かめて読む。
 
 | 3行目からの内容 | 期待する行 |
 | --- | --- |
 | Mermaid、PlantUML、WaveDrom、`math` のコードブロック（4通り） | 3 |
 | リストの項目の中と、引用の中の Mermaid のコードブロック | 開始フェンスの行 |
 | `!include` のために拒んだ PlantUML のコードブロック | 3 |
+| 中身が空の Mermaid、PlantUML、WaveDrom のコードブロック（3通り） | 3 |
 | `<pre lang="mermaid">`、`<pre lang="math">` | 3 |
 | 3行の段落の、2行目の途中にある `$x$` と、3行目の `![a](none.png)` | 4 と 5 |
 | 同じ行にある2つの `$x$` と `$y$` | どちらも 3 |
 | 4行にわたる `$$` の数式 | 3 |
 | `<table>` の4行目の `<td>$x$</td>` | 6 |
 | `<div>` の次の行の `<img src="none.png">`、`<image src="none.png">` | 4 |
-| 1行目が `<picture>`、2行目が `<source>`、3行目が `<img>` | 3 |
+| 1行目が `<picture>`、2行目が `<source srcset="../outside/b.png">`、3行目が `<img src="images/a.png">` | 3 |
+| 3行の段落の、2行目の途中にある `<span class="math-inline">x</span>` と、3行目の途中にある `<img src="none.png">` | 4 と 5 |
 | `<span class="math-inline">x</span>` を2行目に含む HTML ブロック | 4 |
 
-画像の行は、通知の一覧と、画面側で読み込みの失敗を調べるための属性の両方で確かめる。
+画像の行は、2つの方法で確かめる。表の読めない画像（`none.png`）は枠に置き換わるので、通知の一覧の行を調べる。`none.png` を読める `images/a.png` に変えた本文も変換し、画面側で読み込みの失敗を調べるために `<img>` に付ける属性を調べる。`<picture>` の行では、1つの本文で両方を調べる。
 
 ### T-59 Front Matter のある本文でも、渡された本文の行で数える
 
@@ -259,6 +262,7 @@
 | 4行の YAML の後、6行目に読めない画像と Mermaid のコードブロック（2通り） | 6 |
 | 4行の TOML の後、同じもの | 6 |
 | GitHub view がオンで、TOML の Front Matter の2行目に `title = "a $x$ ![i](none.png)"` がある | 数式も画像も 1 |
+| GitHub view がオンで、YAML の Front Matter に `title: a $x$` がある | 数式が 1 |
 
 GitHub view がオフのときに、この画像を通知しないこと（D-24）は、ブラウザのテストで確かめる。
 
@@ -270,7 +274,7 @@ GitHub view がオフのときに、この画像を通知しないこと（D-24�
 
 | 本文 | 期待する結果 |
 | --- | --- |
-| `<img>`、`<img onerror="alert(1)">` | `img` も枠もない |
+| `<img>`、`<img onerror="alert(1)">` | `img` も枠もなく、空の `p` もない |
 | `<img alt="a">` | `img` が残り、`alt` と行番号がある |
 
 ## リンク
@@ -289,6 +293,7 @@ GitHub view がオフのときに、この画像を通知しないこと（D-24�
 | `[文書](a%20b.md)` | `a%20b.md` | `a%20b.md` |
 | `www.example.com` | `http://www.example.com` | `www.example.com` |
 | `user@example.com` | `mailto:user@example.com` | `user@example.com` |
+| GitHub view がオンで、TOML の Front Matter の中にある `[文書](日本語.md)` | 符号化した値 | `日本語.md` |
 | `<a href="javascript:alert(1)">x</a>` | 属性がない | 確かめない（リンクとして扱わないため） |
 
 押したときに渡す値の選び方は、ブラウザのテストで確かめる。
@@ -345,6 +350,8 @@ GitHub view がオフのときに、この画像を通知しないこと（D-24�
 | 外にない画像、外にある画像ではないファイル | 外の画像の許可あり | `image-unreadable` |
 | 外の画像の絶対パス | `BaseDir` の指定なし、許可なし | `outside-not-allowed` |
 
+対照として、最後の行に外の画像の許可を加えると、画像の内容が一致することを確かめる。
+
 ### T-65 許可があるときだけ、基準フォルダーの外の画像を読み込む
 
 - **要求**: F-14
@@ -358,6 +365,8 @@ GitHub view がオフのときに、この画像を通知しないこと（D-24�
 | `base/` の中にある、`outside/b.png` へのシンボリックリンク | 同上 | 同上 |
 | `base/` の中にある、`outside/` へのリンク（Windows ではジャンクション）の下の `b.png` | 同上 | 同上 |
 | `base/` の中にある、`base/images/` へのリンクの下の `a.png` | 内容が一致する | 同上 |
+| `base/images/a.png` の絶対パス（Markdown の画像記法） | 内容が一致する | 同上 |
+| `base/` の外にある、`base/images/` へのリンク `link/` の下の `a.png`（`../link/a.png`）。書かれたパスだけで外に出るので、許可がなければリンクをたどらない | 枠、`outside-not-allowed` | 内容が一致する |
 | `base` と名前の先頭が同じ `base2/` の画像（`../base2/c.png`） | 枠、`outside-not-allowed` | 内容が一致する |
 
 `base/` 自体がリンクの場合も、その中の画像は許可なしで読み込む。Windows では、基準フォルダーと大文字、小文字が違う絶対パスも、中にあると判断する。
@@ -394,7 +403,8 @@ Windows だけで行う。外の画像の許可を指定し、Markdown の画像
 | 画像 | 期待する結果 |
 | --- | --- |
 | `C:\…\outside\b.png`、`C:/…/outside/b.png`、`\\?\C:\…\outside\b.png`、`\??\C:\…\outside\b.png` | 内容が一致する |
-| ドライブ文字を除いた `/…/outside/b.png`（一時フォルダーが、今のドライブにある場合） | 同上 |
+| ドライブ文字を除いた `/…/outside/b.png`（`t.Chdir` で、今のフォルダーを一時フォルダーに移してから行う） | 同上 |
+| `\\?\Volume{…}\…\outside` を指すジャンクション（`cmd /c mklink /J` で作る）の下の `b.png` | 同上 |
 | 許可を指定しない場合の、上のすべて | 枠、`outside-not-allowed` |
 
 ### T-68 たどり続けるリンクと、共有フォルダーへのリンクで止まる
@@ -403,13 +413,13 @@ Windows だけで行う。外の画像の許可を指定し、Markdown の画像
 - **仕様**: D-24
 - **見つける不具合**: 互いを指すリンクで終わらない。リンクを使って、共有フォルダーの画像を読ませる。
 
-2つの許可を指定する。
+2つの許可を指定する。一時フォルダーの場所は、先にリンクをたどった後のものにしておく。macOS では一時フォルダーのパスにもリンクがあり、数に加わるためである。
 
 | `base/` の中のリンク | 期待する結果 |
 | --- | --- |
 | `x.png` → `y.png` → `x.png` | 10秒以内に終わり、枠、`image-unreadable` |
-| 300 個のリンクを順にたどると画像に着く | 枠、`image-unreadable` |
-| 10 個のリンクを順にたどると画像に着く | 内容が一致する |
+| 256 個のリンクを順にたどると画像に着く | 枠、`image-unreadable` |
+| 255 個のリンクを順にたどると画像に着く | 内容が一致する |
 | `s.png` → `\\localhost\C$\…\b.png`（Windows） | 枠、`shared-folder` |
 
 ### T-69 基準フォルダーが共有フォルダーの場合だけ、その中の画像を読み込む（Windows）
@@ -423,14 +433,14 @@ Windows だけで行う。外の画像の許可を指定し、Markdown の画像
 | --- | --- | --- |
 | `images/a.png` | 内容が一致する | 同左 |
 | `../outside/b.png` | 枠、`outside-not-allowed` | 内容が一致する |
-| `//localhost/C$/…/outside/b.png` と、共有フォルダーのパスで本文に書いたもの | 枠、`shared-folder` | 同左 |
+| `//localhost/C$/…/outside/b.png`、`//localhost/C$/…/base/images/a.png`（共有フォルダーのパスで書いたもの） | 枠、`shared-folder` | 同左 |
 
 ### T-70 画像ではないファイルの内容を渡さない
 
 - **要求**: F-14、NF-04
 - **仕様**: D-24、D-25
 - **見つける不具合**: 名前の拡張子だけで画像と判断する。
-- **手順**: 秘密の文字列を書いた `secret.txt` を `base/` に置き、外の画像の許可の有無の両方で変換する。
+- **手順**: 秘密の文字列を書いた `secret.txt` を `base/` に置き、外の画像の許可の有無の両方で変換する。どの本文にも、対照として、読める `images/a.png` を1つ加える。
 
 | 参照するもの | 期待する結果 |
 | --- | --- |
@@ -438,8 +448,9 @@ Windows だけで行う。外の画像の許可を指定し、Markdown の画像
 | `secret.txt` を指すリンク `fake.png` | 同上 |
 | `dir.png` という名前のフォルダー | 同上 |
 | `pipe.png` という名前付きパイプ（macOS、Linux） | 同上。10秒以内に終わる |
+| `<picture>` の `<source srcset="fake.png">`（`<img>` は `images/a.png`） | 候補の URL は 404 になる。通知は0件 |
 
-HTML の中の画像の URL をすべて取得しても、秘密の文字列がない。
+HTML の中の画像の URL をすべて取得しても、秘密の文字列がない。`images/a.png` の内容は取得できる。
 
 ### T-71 `<picture>` は、読み込めない候補だけを除く
 
@@ -457,11 +468,14 @@ HTML の中の画像の URL をすべて取得しても、秘密の文字列が�
 | 外と外部 | 中 | `<img>` だけ | `external-not-allowed` が1件（D-24 の表で上の行のコード） |
 | 共有フォルダー（`//server/share/a.png`） | 中 | `<img>` だけ | `shared-folder` が1件 |
 | 共有フォルダーと外 | 中 | `<img>` だけ | `shared-folder` が1件（D-24 の表で上の行のコード） |
+| 外（`../outside/b.png`）と、別の外（`../outside/c.png`） | 中 | `<img>` だけ | `outside-not-allowed` が1件。詳細メッセージの URL は `../outside/b.png` |
 | 外 | 外部 | なし。全体が枠1つになる | `external-not-allowed` が1件 |
 | なし（`none.png`） | 中 | 両方。`none.png` の候補の URL は 404 になる | 0件 |
 | 外 | なし（`none.png`） | `<img>` だけ。URL は 404 になる | `outside-not-allowed` が1件 |
 | `a.txt`（画像ではない拡張子） | 中 | `<img>` だけ | 0件（同期元が除くため） |
 | 中と外を並べた1つの `srcset`（`1x`、`2x`） | 中 | `srcset` の中は「中」だけで、`1x` が残る | `outside-not-allowed` が1件 |
+
+詳細メッセージの URL は、通知のコードに当たる候補のうち、本文で最初に書かれたものである。
 
 ### T-72 除いた画像の URL と、内部の目印を HTML に残さない
 
@@ -501,7 +515,7 @@ HTML の中の画像の URL をすべて取得しても、秘密の文字列が�
 | 別の `New` で作った `Kit` に、同じ URL を要求する | 404 |
 | `/__markview/image/`、`/__markview/image/../../secret.txt` | 404 |
 
-404 の応答の本文は、どの場合も同じである。
+404 の応答の本文は、どの場合も同じである。`v` の値だけを変えた要求と、`v` を除いた要求は、200 で同じ内容になる（D-25）。
 
 ### T-75 配信のときに、場所をもう一度調べる
 
@@ -515,6 +529,7 @@ HTML の中の画像の URL をすべて取得しても、秘密の文字列が�
 | 画像を、`outside/b.png` へのリンクに置き換える | 404 |
 | 途中のフォルダーを、`outside/` へのリンク（Windows ではジャンクション）に置き換える | 404 |
 | 画像を、`base/secret.txt` へのリンクに置き換える | 404 |
+| 画像を、`\\localhost\C$\…\b.png` へのリンクに置き換える（Windows） | 404 |
 | 画像を削除する | 404 |
 | 画像を、`base/` の中の別の画像へのリンクに置き換える | 200。リンク先の内容になる |
 
@@ -566,7 +581,8 @@ HTML の中の画像の URL をすべて取得しても、秘密の文字列が�
 
 | 確かめること | 期待する結果 |
 | --- | --- |
-| 内容 | `Assets()` から読んだものと一致する |
+| 内容 | `Assets()` から読んだものと一致する（`frame.html` は `?images=self` で要求する） |
+| `X-Content-Type-Options` | どれも `nosniff` である |
 | `.js`、`.mjs` / `.css` / `.html` | `text/javascript` / `text/css` / `text/html`（文字コードは UTF-8） |
 | `.woff2` / `.woff` / `.ttf` / `.json` | `font/woff2` / `font/woff` / `font/ttf` / `application/json` |
 | `.txt` / そのほか（拡張子のない `LICENSE`、`.md` など） | `text/plain`（文字コードは UTF-8） / `application/octet-stream` |
@@ -596,4 +612,4 @@ HTML の中の画像の URL をすべて取得しても、秘密の文字列が�
 | --- | --- |
 | `Assets()` の一覧 | `markview/assets/` のファイルの一覧と一致する |
 | `StyleSheets()` と `Scripts()` の値 | どれも `Assets()` にある。`Scripts()` は `markview.js` と `frame.js` の2つである。`StyleSheets()` の順序は、`frame.html` が読み込む順序と一致する |
-| `.ttf`、`.woff`、`.woff2`、`.otf`、`.eot` のファイル | すべて `lib/katex/fonts/` の下で、名前が `KaTeX_` で始まる |
+| `.ttf`、`.woff`、`.woff2`、`.otf`、`.eot` のファイル | すべて `lib/katex/fonts/` の下で、名前が `KaTeX_` で始まる。`v1.2.0` では60個ある |
