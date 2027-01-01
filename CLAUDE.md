@@ -70,7 +70,7 @@ markview/   生成ライブラリ（生成物。手で編集しない）
 - ビルド: 未定
 - 起動（同期の実行）: 未定
 - テスト: 未定
-- `CLAUDE.md` の確認: 未定
+- `CLAUDE.md` と `.claude/rules/` の確認: `go run scripts/checkclaudemd/main.go`（ルートで実行する。編集後はフックでも実行される）
 
 ## 開発ルール
 
