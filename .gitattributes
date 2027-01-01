@@ -1,0 +1,19 @@
+# 改行は、どの OS でも LF にそろえる（D-02）。
+* text=auto eol=lf
+
+# 生成ライブラリは、生成したままの内容を保つ。
+markview/** -text
+
+# 画像とアイコン
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.bmp binary
+*.ico binary
+*.icns binary
+
+# 改行の種類を確かめる検証用の文書
+tests/testdata/newline/** -text
