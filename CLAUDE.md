@@ -60,7 +60,6 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 
 - Go: 同期元の `go.mod` が要求するバージョン以上
 - 生成ライブラリが使う Go のパッケージ: 同期元と同じバージョン（同期以外では変えない）
-- `mvksync`: Go の標準ライブラリだけで作る
 - CSS、JavaScript: ブラウザの標準の ES モジュールと CSS（バンドラーを使わない）。生成ライブラリに同梱する
 - 作業用のコマンド: Task。テスト: `go test`、chromedp、確認用アプリ
 - 対象: Wails v3・v2（生成ライブラリは Wails のパッケージに依存させない）
@@ -68,7 +67,8 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 ```
 cmd/mvksync/   生成システムの入口
 internal/      sync/（同期の処理）、licenses/（ライセンスの走査）、
-               template/（生成ライブラリに入れる MarkViewKit のファイル、*.tmpl）
+               template/（生成ライブラリに入れる MarkViewKit のファイル、*.tmpl）、
+               markviewtest/（生成ライブラリの単体テスト。公開の API で確かめる）
 markview/      生成ライブラリ（生成物。手で編集しない）
 scripts/       補助のプログラム
 tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確認用アプリ
@@ -93,6 +93,9 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 ### 仕様と実装
 
 - 仕様書を正とする。仕様と実装が食い違う場合は実装を直す。仕様の誤りが疑われる場合はユーザに確認する。
+- 実装仕様書、表示仕様書、テスト仕様書が要求仕様書と食い違う場合は、要求仕様書を正とする。仕様書が `docs/specs/decisions.md` の決定と食い違う場合は、仕様書の誤りとして直す。
+- 決定を記録したら、同じ作業の中で、関係するすべての仕様書と ID 対応表に反映する。
+- 同期元の動作は、指定版のソースで確かめてから仕様書に書く。
 - `markview/` を変える場合は、生成システムを直して再生成する。
 - 実装の初めに `docs/specs/design/README.md` の未確認のことを確かめる。問題があれば、仕様を変える前にユーザに確認する。
 
