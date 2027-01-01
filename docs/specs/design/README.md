@@ -104,13 +104,21 @@ markview/（生成ライブラリ）
 | Mermaid のスタイル指定の中の URL（Chrome） | フローチャートの `style` と `classDef` では構文エラーになり、クラス図と状態遷移図では Mermaid が URL を取り除いた。どれも接続は発生しなかった |
 | GitHub view の数式の、未定義の命令（同期元の CSS と KaTeX、Chrome。2027-01-02） | 赤くならず、本文と同じ色で表示された。KaTeX は MathML の `mathcolor` に `var(--danger-fg)` を書くが、この属性では CSS の変数が働かないためである。エラーの色の指定は要素に残るので、エラーとして検出できる（D-32、U-10） |
 
+2027-01-02 に、捨てる試作（Windows 11、WebView2 159.0.4402.78、Chrome 159）で次のことを確かめた。どれも問題はなく、仕様は変えていない。
+
+| 確かめたこと | 結果 |
+| --- | --- |
+| Wails v3.2.0（Windows）での iframe の配信と CSP（D-26、D-28） | `http://wails.localhost` の同じオリジンの iframe を表示でき、Mermaid、PlantUML（Graphviz を使う図）、WaveDrom、数式とそのフォントを描け、描画中の CSP の違反は0件だった。`'self'` はそのまま働く。許可のない外部の画像、インラインのスクリプト、`eval`、`fetch` は CSP が、`window.open` と親の画面の移動は `sandbox` が止めた。許可がある場合は、外部の画像だけが読み込まれた。Wails v2.17.8 でも同じだった |
+| 時間の上限を過ぎた Mermaid の図の後の描画（D-30。Wails v3・v2 の WebView2） | 応答しない画像を含む図を10秒で打ち切った後、次のフローチャートを約20ミリ秒、シーケンス図を約40ミリ秒で描けた |
+| 画面が隠れている間の、WaveDrom の図の `image.decode()`（D-30、D-33） | ウィンドウの最小化（v3、v2）と非表示（v3）で `visibilityState` が `hidden` の間も、1枚30ミリ秒以内に終わった。Mermaid、PlantUML、数式も描き終えた。隠れている間に作った iframe でも同じだった。`requestAnimationFrame` は止まった（D-32 のとおり、使わない） |
+| Mermaid の分割ファイルの読み込みの失敗と、構文エラーの見分け（D-32。Chrome と WebView2） | `render` の例外の `code` は、構文エラーでは `SYNTAX`（ほかに `SEMANTIC`、`UNSUPPORTED_DIAGRAM`、`LIMIT`）、分割ファイルの 404 と 500 では `INTERNAL` になり、`cause` に `import()` の `TypeError`（`Failed to fetch dynamically imported module: …`）が入っていた。図の種類、配置、HTML のラベル、アイコン、数式、手書き風の、どの分割ファイルでも同じだった。配置やラベルの部品は `parse` では読み込まれず、`render` で初めて失敗する |
+| Wails v3 の確認用アプリの、アイコンとプロパティの入れ方（D-04、D-05） | `go-winres` で作った `.syso` を `main` パッケージのフォルダーに置いて `go build` すると、実行ファイルにアイコン、プロパティ、マニフェストが付いた。`wails3` は不要である |
+
 次のことは未確認なので、実装の初めに確かめる。問題があれば、仕様を変える前にユーザに確認する。
 
 | 確かめること | 関連 |
 | --- | --- |
-| Wails v3 と、macOS（WKWebView）、Linux（WebKitGTK）での iframe の配信と CSP。独自のスキームで `'self'` が働かない場合は、スキームを CSP に明記する | D-26、D-28 |
-| WebView でも、時間の上限を過ぎた Mermaid の図の後に、次の図を描けること（Chrome では確認済み） | D-30 |
-| WaveDrom の図の画像の読み込み待ち（`image.decode()`）が、画面が隠れている間も終わること | D-30、D-33 |
-| 描画部品の分割されたファイルの読み込み失敗を、構文エラーと見分けられること。Node.js では、Mermaid の例外の `code` が、構文エラーでは `SYNTAX`、読み込みの失敗では `INTERNAL` になり、`cause` に `import()` の例外が入っていた。`INTERNAL` はほかの内部エラーにも使われるので、`cause` も調べる。ブラウザでも同じかを確かめる | D-32 |
+| macOS（WKWebView）と Linux（WebKitGTK）での iframe の配信と CSP。独自のスキームで `'self'` が働かない場合は、スキームを CSP に明記する | D-26、D-28 |
+| macOS と Linux の WebView でも、時間の上限を過ぎた Mermaid の図の後に、次の図を描けること（Chrome と WebView2 では確認済み） | D-30 |
+| macOS と Linux の WebView でも、Mermaid の分割ファイルの読み込みの失敗を、構文エラーと見分けられること（例外の文はブラウザごとに違うため、文の全体の一致では判定しない） | D-32 |
 | 確認用アプリの自動確認のそれぞれの組が、GitHub Actions でも120秒に収まること | D-06 |
-| Wails v3 の確認用アプリの、Windows の実行ファイルのアイコンとプロパティの入れ方（`wails3` は使わない。必要な場合は、導入の前にユーザに確認する。Q-114） | D-04〜D-06 |

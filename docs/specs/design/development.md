@@ -70,7 +70,7 @@ MarkViewKit/
 
 ## D-03 ビルドと作業用のコマンド
 
-`Taskfile.yml` に次のタスクを用意する。中身は `go` と `gofmt` のコマンドだけとし、Task のないところでも同じコマンドを直接実行できるようにする。補助のプログラムは `go run scripts/…`、外部のツール（`staticcheck`、`govulncheck`、Wails v2 の CLI）は `go run <パス>@<版>` の形で呼ぶ。`staticcheck` と `govulncheck` の版は `Taskfile.yml` の変数に1か所だけ書き、Wails v2 の CLI の版は確認用アプリの `go.mod` から `go list -m` で読む。ルートの `go.mod` には、ツールを書かない。
+`Taskfile.yml` に次のタスクを用意する。中身は `go` と `gofmt` のコマンドだけとし、Task のないところでも同じコマンドを直接実行できるようにする。補助のプログラムは `go run scripts/…`、外部のツール（`staticcheck`、`govulncheck`、Wails v2 の CLI、`go-winres`）は `go run <パス>@<版>` の形で呼ぶ。`staticcheck` と `govulncheck` の版は `Taskfile.yml` の変数に1か所だけ書き、Wails v2 の CLI の版は確認用アプリの `go.mod` から `go list -m` で読む。`go-winres` の版は、それを呼ぶ `scripts/buildapp` に1か所だけ書く。ルートの `go.mod` には、ツールを書かない。
 
 | タスク | 内容 |
 | --- | --- |
@@ -107,7 +107,7 @@ MarkViewKit/
 | Git の情報がない、または埋め込まずにビルドした | `dev` |
 
 - 1つのコミットに複数のタグがある場合は、SemVer で最も新しいものを使う。
-- 確認用アプリの、Windows のファイルのプロパティには、数字だけの値を入れる（`v1.0.0` と `v1.0.0-rc.1` は `1.0.0.0`、開発版は `0.0.0.0`）。製品バージョンの文字列には、上の表の値を入れる。Wails v2 では、ビルドの前に補助のプログラムが、この値を入れた `build/windows/info.json` を作る。作ったファイルは Git の管理対象外とする。Wails v3 での入れ方は、実装の初めに確かめて決める（[未確認のこと](README.md#事前に確かめたことと実装の初めに確かめること)）。
+- 確認用アプリの、Windows のファイルのプロパティには、数字だけの値を入れる（`v1.0.0` と `v1.0.0-rc.1` は `1.0.0.0`、開発版は `0.0.0.0`）。製品バージョンの文字列には、上の表の値を入れる。Wails v2 では、ビルドの前に補助のプログラムが、この値を入れた `build/windows/info.json` を作る。作ったファイルは Git の管理対象外とする。Wails v3 では、同じ値を `go-winres` の設定に書く（D-05）。
 - バージョンは生成ライブラリのファイルには書かない。同じタグの同期で、同じ内容を出力するためである（D-17）。
 
 **根拠**: Q-66、Q-76
@@ -131,7 +131,7 @@ MarkViewKit/
 | --- | --- |
 | Wails v2 | 確認用アプリの `go.mod` と同じ版の Wails の CLI を `go run` で呼ぶ。`go build` だけでは、必要なビルドタグ、アイコン、プロパティが付かないためである |
 | Wails v2（Linux） | `libgtk-3-dev` と `libwebkit2gtk-4.1-dev` を入れ、ビルドタグ `webkit2_41` を付ける |
-| Wails v3 | `wails3` を使わず、`go build` にビルドタグ `production` を付けて作る（Q-114）。Linux では、Wails v2 と同じライブラリで作れるように、ビルドタグ `gtk3` も付ける。実行ファイルのアイコンとプロパティの入れ方は、未確認のまま残す（[未確認のこと](README.md#事前に確かめたことと実装の初めに確かめること)） |
+| Wails v3 | `wails3` を使わず、`go build` にビルドタグ `production` を付けて作る（Q-114）。Linux では、Wails v2 と同じライブラリで作れるように、ビルドタグ `gtk3` も付ける。Windows では、`go build` の前に、`github.com/tc-hib/go-winres@v0.3.3` の `make` を `go run` で呼び、アプリのフォルダーに `rsrc_windows_<アーキテクチャ>.syso` を作る。`go build` がこれを自動で取り込む。設定の JSON は、補助のプログラムが一時フォルダーに作る。アイコンの ID は、Wails v3 がウィンドウとダイアログのアイコンに使う `3` とする。マニフェストには、Wails v3 の標準のものと同じ指定（`asInvoker`、モニターごとの DPI（v2）、Common Controls 6）を書く。`.syso` は Git の管理対象外とする |
 
 **根拠**: Q-65、Q-114
 
