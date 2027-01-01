@@ -228,6 +228,11 @@ export function settingsOf(s) {
   }));
 }
 
+// loadMarkview は、最初の show のときに markview.js を読み込む。待ちを1つにまとめ、頼んだ順に show を呼ばせる。
+// 読み込む間に import() を何度も呼ぶと、待ちが逆の順に終わることがある。
+let markview = null;
+const loadMarkview = () => (markview ??= import("/__markview/markview.js"));
+
 // Run は、show の1回の呼び出しと、届いた通知の記録。
 export class Run {
   constructor(t, result, area) {
@@ -249,7 +254,7 @@ export class Run {
     };
     if (keepScroll !== undefined) options.keepScroll = keepScroll;
     this.shown = (async () => {
-      const { show } = await import("/__markview/markview.js");
+      const { show } = await loadMarkview();
       this.startedAt = performance.now();
       return show(this.area, this.result, options);
     })();
