@@ -48,8 +48,8 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 | `docs/features/` | 機能追加の検討資料 |
 | `docs/guide/` | 使用方法ドキュメント（画像は `docs/guide/images/`） |
 | `tests/` | テスト、手動テスト用エクセルファイルの作成スクリプト（出力先は `tests/results/`、Git の管理対象外） |
-| `scripts/` | スクリーンショット撮影用、`CLAUDE.md` 確認用のスクリプト |
-| `THIRD-PARTY-LICENSES.txt` | Third-party ライセンスファイル（同期のたびに生成システムが作成し、手で編集しない） |
+| `scripts/` | 補助のプログラム（`CLAUDE.md` の確認、バージョンの決定、アイコンのコピー、スクリーンショットの撮影） |
+| `THIRD-PARTY-LICENSES.txt` | Third-party ライセンスファイル（同じ内容を `markview/` にも置く。同期のたびに生成システムが作成し、手で編集しない） |
 | `assets/` | アプリのアイコン |
 | `.claude/rules/` | 特定のフォルダーやファイルだけで必要なルール（対象を扱うときに読み込まれる） |
 | `.claude/skills/` | 手順の多い定型作業（使用する場合） |
@@ -61,18 +61,21 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 - Go: 同期元の `go.mod` が要求するバージョン以上
 - 生成ライブラリが使う Go のパッケージ: 同期元と同じバージョン（同期以外では変えない）
 - `mvksync`: Go の標準ライブラリだけで作る
-- CSS、JavaScript: 生成ライブラリに同梱する
+- CSS、JavaScript: ブラウザの標準の ES モジュールと CSS（バンドラーを使わない）。生成ライブラリに同梱する
+- 作業用のコマンド: Task。テスト: `go test`、chromedp、確認用アプリ
 - 対象: Wails v3・v2（生成ライブラリは Wails のパッケージに依存させない）
 
 ```
 cmd/mvksync/   生成システムの入口
-internal/      生成システムの処理、生成ライブラリのひな形
+internal/      sync/（同期の処理）、licenses/（ライセンスの走査）、
+               template/（生成ライブラリに入れる MarkViewKit のファイル、*.tmpl）
 markview/      生成ライブラリ（生成物。手で編集しない）
+scripts/       補助のプログラム
 tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確認用アプリ
 ```
 
 - 利用アプリの import パス: `github.com/kznagamori/MarkViewKit/markview`
-- `go.mod` は、ルート、`tests/`、`tests/apps/wailsv3/`、`tests/apps/wailsv2/` の4つに分ける。Wails と chromedp をルートの `go.mod` に加えない。
+- `go.mod` は、ルート、`tests/`、`tests/apps/wailsv3/`、`tests/apps/wailsv2/` の4つに分ける。Wails、chromedp、開発ツールをルートの `go.mod` に加えない。
 - 詳細: `docs/specs/design/development.md`
 
 ## ビルド、起動、テストのコマンド
@@ -80,8 +83,8 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 `Taskfile.yml` のタスクを使う（実装前のため、まだ実行できない）。
 
 - ビルド: `task build`（確認用アプリは `task app:v3`、`task app:v2`）
-- 同期の実行: `task sync TAG=v1.2.0`
-- テスト: `task test`（単体とブラウザ）、`task test:apps`（確認用アプリ）
+- 同期の実行: `task sync TAG=v1.2.0`（成功した後は `task tidy` でほかのモジュールの依存関係を更新する）
+- テスト: `task test`（`test:unit` と `test:browser`）、`task test:apps`（確認用アプリ）
 - 整形と静的解析: `task lint`
 - `CLAUDE.md` と `.claude/rules/` の確認: `go run scripts/checkclaudemd/main.go`（ルートで実行する。編集後はフックでも実行される）
 
@@ -91,12 +94,13 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 
 - 仕様書を正とする。仕様と実装が食い違う場合は実装を直す。仕様の誤りが疑われる場合はユーザに確認する。
 - `markview/` を変える場合は、生成システムを直して再生成する。
+- 実装の初めに `docs/specs/design/README.md` の未確認のことを確かめる。問題があれば、仕様を変える前にユーザに確認する。
 
 ### コーディング規約
 
 - コード内のコメント（GoDoc を含む）は日本語で書く。
 - コミットメッセージは「種類: 日本語の説明」（種類: `feat`、`fix`、`docs`、`test`、`ci`、`chore`）。
-- 整形は `gofmt`、静的解析は `go vet` と `staticcheck` に合格させる。`govulncheck` は結果を記録するだけにする。
+- 整形は `gofmt`、静的解析は `go vet` と `staticcheck` に合格させる。`govulncheck` は結果を記録するだけにする。同期元から写した `markview/internal/upstream/` は、どれも対象にしない。
 
 ### ID の付け方
 
@@ -108,8 +112,9 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 | テスト仕様 | `T-01` |
 | 質問と決定事項 | `Q-01` |
 
-- 新しい要求には、`docs/specs/requirements/README.md` の一覧の続きの番号を付ける。
-- 一度使用した ID は、項目を削除した後も再利用しない。仕様の項目を変えたら、`docs/specs/traceability.md` も更新する。
+- 新しい項目には、種類ごとの最後の番号の次を付ける。
+- 一度使用した ID は再利用しない。削除した ID は `docs/specs/README.md` に記録する。
+- 仕様の項目を追加、変更、削除したら、`docs/specs/traceability.md` も更新する。
 
 ### テスト方針
 
@@ -145,6 +150,7 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 ## 質問のルール
 
 - 質問する前に `docs/specs/decisions.md` を確認し、回答済みの内容は質問しない。
+- 質問は1つずつ順番にし、すべての回答を得てから成果物を作る。詳しい手順は `docs/specs/decisions.md` の「質問のルール」に従う。
 - 選択肢を示す場合は、どれが推奨かと、その理由も示す。
 - 仕様に関わる回答を得たら、すぐに `docs/specs/decisions.md` に記録する。
 
