@@ -23,7 +23,7 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 | --- | --- |
 | 同期 | 指定版のソース取得からライブラリ生成までの一連の処理 |
 | 同期元 | 取り込む go_MarkView のリリース |
-| 生成システム | 同期を実行するツール（`cmd/`） |
+| 生成システム | 同期を実行するツール `mvksync`（`cmd/mvksync/`） |
 | 生成ライブラリ | 生成システムが出力する Go ライブラリ（`markview/`） |
 | 利用アプリ | 生成ライブラリを組み込む Wails アプリ |
 | 表示設定（4項目） | テーマ、GitHub view、Diagram Style、Front Matter |
@@ -60,22 +60,29 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 
 - Go: 同期元の `go.mod` が要求するバージョン以上
 - 生成ライブラリが使う Go のパッケージ: 同期元と同じバージョン（同期以外では変えない）
+- `mvksync`: Go の標準ライブラリだけで作る
 - CSS、JavaScript: 生成ライブラリに同梱する
 - 対象: Wails v3・v2（生成ライブラリは Wails のパッケージに依存させない）
 
 ```
-cmd/        生成システム（ツール名は未定）
-markview/   生成ライブラリ（生成物。手で編集しない）
+cmd/mvksync/   生成システムの入口
+internal/      生成システムの処理、生成ライブラリのひな形
+markview/      生成ライブラリ（生成物。手で編集しない）
+tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確認用アプリ
 ```
 
 - 利用アプリの import パス: `github.com/kznagamori/MarkViewKit/markview`
-- `go.mod` の構成と、上記以外のコードの配置: 未定
+- `go.mod` は、ルート、`tests/`、`tests/apps/wailsv3/`、`tests/apps/wailsv2/` の4つに分ける。Wails と chromedp をルートの `go.mod` に加えない。
+- 詳細: `docs/specs/design/development.md`
 
 ## ビルド、起動、テストのコマンド
 
-- ビルド: 未定
-- 起動（同期の実行）: 未定
-- テスト: 未定
+`Taskfile.yml` のタスクを使う（実装前のため、まだ実行できない）。
+
+- ビルド: `task build`（確認用アプリは `task app:v3`、`task app:v2`）
+- 同期の実行: `task sync TAG=v1.2.0`
+- テスト: `task test`（単体とブラウザ）、`task test:apps`（確認用アプリ）
+- 整形と静的解析: `task lint`
 - `CLAUDE.md` と `.claude/rules/` の確認: `go run scripts/checkclaudemd/main.go`（ルートで実行する。編集後はフックでも実行される）
 
 ## 開発ルール
@@ -89,7 +96,7 @@ markview/   生成ライブラリ（生成物。手で編集しない）
 
 - コード内のコメント（GoDoc を含む）は日本語で書く。
 - コミットメッセージは「種類: 日本語の説明」（種類: `feat`、`fix`、`docs`、`test`、`ci`、`chore`）。
-- そのほかの規約（整形、静的解析など）: 未定
+- 整形は `gofmt`、静的解析は `go vet` と `staticcheck` に合格させる。`govulncheck` は結果を記録するだけにする。
 
 ### ID の付け方
 
@@ -101,13 +108,14 @@ markview/   生成ライブラリ（生成物。手で編集しない）
 | テスト仕様 | `T-01` |
 | 質問と決定事項 | `Q-01` |
 
-- 新しい要求には、`docs/specs/requirements/README.md` の一覧の続きの番号を付ける。欠番になった番号は再利用しない。
+- 新しい要求には、`docs/specs/requirements/README.md` の一覧の続きの番号を付ける。
+- 一度使用した ID は、項目を削除した後も再利用しない。仕様の項目を変えたら、`docs/specs/traceability.md` も更新する。
 
 ### テスト方針
 
 - 実機テストは Windows だけで行う。macOS と Linux は GitHub Actions の自動テストだけを行う。
 - テストを通すために、テストの削除や条件の緩和をしない。
-- テストの道具と構成: 未定
+- テストには `go test`、chromedp、確認用アプリを使う（`docs/specs/design/development.md` の D-06）。
 
 ## ブランチの運用: GitHub Flow
 

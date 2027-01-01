@@ -22,8 +22,8 @@ MarkViewKit は、Wails アプリの画面に GitHub Flavored Markdown（GFM）�
 
 ## 開発状況
 
-- アイデアの整理: 完了
-- 仕様書、実装、テスト: 準備中
+- アイデアの整理、要求仕様書、実装仕様書、表示仕様書: 完了
+- テスト仕様書、実装、テスト: 準備中
 - MarkViewKit のリリース: 準備中
 - 生成元の go_MarkView のバージョン: 準備中
 
@@ -46,7 +46,7 @@ MarkViewKit は、Wails アプリの画面に GitHub Flavored Markdown（GFM）�
 ## ドキュメント
 
 - [アイデア（機能と受け入れ条件）](docs/idea.md)
-- 仕様書: 準備中
+- [仕様書の索引](docs/specs/README.md)（テスト仕様書は準備中）
 - 使用方法ドキュメント: 準備中
 
 ## 開発方法

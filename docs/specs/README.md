@@ -1,0 +1,57 @@
+# 仕様書の索引
+
+MarkViewKit のすべての仕様書の入口。質問への回答と、複数の機能に共通する方針は、[質問と決定事項の記録](decisions.md)にまとめている。
+
+## 仕様書の関係
+
+| 仕様書 | 定めること | ID |
+| --- | --- | --- |
+| [要求仕様書](requirements/README.md) | 何を実現するか | `F-01`〜（機能要求）、`NF-01`〜（非機能要求） |
+| [実装仕様書](design/README.md) | どのように実現するか | `D-01`〜 |
+| [表示仕様書](ui/README.md) | どのように見えて、どのように動くか | `U-01`〜 |
+| テスト仕様書（未作成） | どのように確かめるか | `T-01`〜 |
+| [質問と決定事項の記録](decisions.md) | なぜそう決めたか | `Q-01`〜 |
+| [ID 対応表](traceability.md) | 要求と、ほかの仕様との対応 | — |
+
+仕様書の内容が食い違う場合は、要求仕様書を正とする。
+
+## 要求仕様書
+
+| 文書 | 内容 | ID |
+| --- | --- | --- |
+| [requirements/README.md](requirements/README.md) | 目的、用語、要求の一覧、初版の対象外 | — |
+| [requirements/rendering.md](requirements/rendering.md) | 表示設定と描画 | F-01、F-02、F-11、F-12、F-14〜F-16 |
+| [requirements/notification.md](requirements/notification.md) | 描画エラーと描画完了の通知 | F-05、F-07、F-13 |
+| [requirements/sync.md](requirements/sync.md) | ライブラリの同期と生成 | F-03、F-04、F-06、F-08〜F-10 |
+| [requirements/about.md](requirements/about.md) | About API と Third-party ライセンス | F-17、F-18 |
+| [requirements/non-functional.md](requirements/non-functional.md) | 非機能要求 | NF-01〜NF-10 |
+
+## 実装仕様書
+
+| 文書 | 内容 | ID |
+| --- | --- | --- |
+| [design/README.md](design/README.md) | 全体の構造、設計の方針、確認済みのことと未確認のこと | — |
+| [design/development.md](design/development.md) | 技術スタック、ディレクトリ構成、ビルド、バージョン、アイコン、テストのツール | D-01〜D-07 |
+| [design/sync.md](design/sync.md) | 生成システム `mvksync` | D-08〜D-17 |
+| [design/library.md](design/library.md) | 生成ライブラリの Go の部分 | D-18〜D-26 |
+| [design/frontend.md](design/frontend.md) | 生成ライブラリの JavaScript の部分 | D-27〜D-36 |
+| [design/about.md](design/about.md) | About API と Third-party ライセンス | D-37〜D-39 |
+
+## 表示仕様書
+
+| 文書 | 内容 | ID |
+| --- | --- | --- |
+| [ui/README.md](ui/README.md) | 表示の方針、言語 | — |
+| [ui/content.md](ui/content.md) | 表示領域に描く本文 | U-01〜U-13 |
+| [ui/tools.md](ui/tools.md) | `mvksync` の端末の表示、確認用アプリの画面 | U-14〜U-16 |
+
+## ID の規則
+
+- 仕様の各項目に、上の表の形式の ID を付ける。新しい項目には、種類ごとに最後の番号の次を付ける。
+- **一度使用した ID は、項目を削除した後も再利用しない。** 削除した ID は、下の「削除した ID」に、削除した日と理由を記録する。
+- 項目の内容を変えても、目的が同じなら ID を変えない。別の目的になる場合は、元の ID を削除して新しい ID を付ける。
+- 項目を追加、削除、変更したら、[ID 対応表](traceability.md)も更新する。
+
+### 削除した ID
+
+なし。
