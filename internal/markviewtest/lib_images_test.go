@@ -226,6 +226,10 @@ func TestT68_LinkChainsStop(t *testing.T) {
 		f.symlink(t, f.path("base/x.png"), "base/y.png")
 		libWantDenied(t, libRenderWithin(t, markview.New(), allowed(f, "x.png"), limit), libUnreadable, "x.png")
 	})
+	t.Run("ないフォルダーを重ねた長いパス", func(t *testing.T) {
+		src := strings.Repeat("a/", 64000) + "x.png"
+		libWantDenied(t, libRenderWithin(t, markview.New(), allowed(libNewFiles(t), src), limit), libUnreadable, src)
+	})
 	for _, c := range []struct {
 		links int
 		code  string

@@ -48,7 +48,7 @@ func TestT58_LineNumbers(t *testing.T) {
 		{"pre の math", "<pre lang=\"math\">\nx\n</pre>", libBlockMath, []int{3}, nil},
 		{"段落の途中の数式と画像", "1行目\n2行目の $x$ です\n3行目の ![a](none.png) です", libInlineMath, []int{4}, []int{5}},
 		{"同じ行の2つの数式", "式 $x$ と $y$ です", libInlineMath, []int{3, 3}, nil},
-		{"4行の数式", "$$\nx\n+ y\n$$", libBlockMath, []int{3}, nil},
+		{"4行の数式", "$$\nx\ny\n$$", libBlockMath, []int{3}, nil},
 		{"表のセルの数式", "<table>\n<tr>\n<td>a</td>\n<td>$x$</td>\n</tr>\n</table>", libInlineMath, []int{6}, nil},
 		{"div の中の img", "<div>\n<img src=\"none.png\">\n</div>", nil, nil, []int{4}},
 		{"div の中の image", "<div>\n<image src=\"none.png\">\n</div>", nil, nil, []int{4}},
@@ -100,6 +100,7 @@ func TestT59_LineNumbersWithFrontMatter(t *testing.T) {
 	}{
 		{"YAML の後の画像", "---\na: 1\nb: 2\n---\n\n![a](none.png)\n", "off", nil, nil, []int{6}},
 		{"YAML の後の Mermaid", "---\na: 1\nb: 2\n---\n\n```mermaid\ngraph TD\n```\n", "off", libHas("data-mermaid"), []int{6}, nil},
+		{"YAML の後の、同じ名前のクラスの中の画像", "---\na: 1\nb: 2\n---\n\n<div class=\"front-matter-body\">\n\n![a](none.png)\n\n</div>\n", "off", nil, nil, []int{8}},
 		{"TOML の後の画像", "+++\na = 1\nb = 2\n+++\n\n![a](none.png)\n", "off", nil, nil, []int{6}},
 		{"TOML の後の Mermaid", "+++\na = 1\nb = 2\n+++\n\n```mermaid\ngraph TD\n```\n", "off", libHas("data-mermaid"), []int{6}, nil},
 		{"TOML の中の数式と画像", "+++\ntitle = \"a $x$ ![i](none.png)\"\n+++\n\n本文\n", "on", libHas("data-math-only-github"), []int{1}, []int{1}},

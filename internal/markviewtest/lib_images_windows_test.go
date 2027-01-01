@@ -22,6 +22,16 @@ func TestT65_WindowsPathIgnoresCase(t *testing.T) {
 	}
 }
 
+// T-65: Windows が別の名前として扱う文字を、大文字と小文字の違いとみなさないことを確かめる。
+func TestT65_WindowsDistinctLetters(t *testing.T) {
+	const src = "../ba\u017fe/b.png"
+	f := libNewFiles(t)
+	f.write(t, "ba\u017fe/b.png", libPNG(t, 6))
+	kit := markview.New()
+	libCheckImage(t, kit, markview.Request{BaseDir: f.base}, src, libOutside, nil)
+	libCheckImage(t, kit, markview.Request{BaseDir: f.base, AllowOutsideImages: true}, src, "", f.read(t, "ba\u017fe/b.png"))
+}
+
 // T-66: Windows の本物の共有フォルダーにある画像も、許可があっても読み込まないことを確かめる。
 func TestT66_RealShareIsRefused(t *testing.T) {
 	f := libNewFiles(t)

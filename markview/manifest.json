@@ -1957,6 +1957,31 @@
       "sha256": "313ec04d76b160cec070598fbdb09d056e2d96e547cc7f0215e8427714ca5a06"
     },
     {
+      "path": "imagehtml.go",
+      "kind": "added",
+      "sha256": "3e1cc06573da4dea3b6aae58feaa8c3e073d08847953300e937fd5a302a10f95"
+    },
+    {
+      "path": "imagename_other.go",
+      "kind": "added",
+      "sha256": "f1d0ce01d2f317a36bec9c42dc167cf1cf7c3c7f868ca08bfc1ce482e9ef569f"
+    },
+    {
+      "path": "imagename_windows.go",
+      "kind": "added",
+      "sha256": "05331a268f9ed4a5ce4c28fe626fb4633cf2561b4e9712dd0dc94f81c8007ddf"
+    },
+    {
+      "path": "imageplace.go",
+      "kind": "added",
+      "sha256": "252ddf8647c677870d052b4b6742d273098558415d8da080204e62b0971d763c"
+    },
+    {
+      "path": "imageserve.go",
+      "kind": "added",
+      "sha256": "fbd306f40deda69107e9b25bba782847cd369ffc24aa2819d8cccde62da479fc"
+    },
+    {
       "path": "internal/upstream/applog/applog.go",
       "kind": "copied",
       "source": "internal/applog/applog.go",
@@ -2217,7 +2242,7 @@
       "path": "internal/upstream/renderer/imageurl.go",
       "kind": "rewritten",
       "source": "internal/renderer/imageurl.go",
-      "sha256": "f57a65fb62059251e4dca2e998b43d11d594ddff88b605d5a3ed2375f220a228"
+      "sha256": "267116790ba9035c2506bde338879b6482cb641361714c820a28c3e7dc8af56d"
     },
     {
       "path": "internal/upstream/renderer/lazytable.go",
@@ -2472,12 +2497,12 @@
     {
       "path": "markview.go",
       "kind": "added",
-      "sha256": "b7c648eddd5444a243c9acc4a13309d57c7ef5db4ad993f8733db64a2a820cb1"
+      "sha256": "4e9dd76c0addc2be378b5c9d5c3bd18b0b34784f0efadabf150c437a40432a01"
     },
     {
       "path": "serve.go",
       "kind": "added",
-      "sha256": "2e492f0d4db25f4d79e95e5659e19024d6aaff7dc9dff5497d5898d0fdf0ff89"
+      "sha256": "2d9049369ac3a94f79df4905836bfe474eb934973f3c7be45c9b6596dc281d8e"
     },
     {
       "path": "settings.go",

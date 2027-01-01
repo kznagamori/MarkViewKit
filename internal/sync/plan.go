@@ -81,7 +81,8 @@ func DefaultPlan() Plan {
 	}
 
 	// Go のファイル
-	for _, name := range []string{"markview.go", "settings.go", "about.go", "assets.go", "serve.go"} {
+	for _, name := range []string{"markview.go", "settings.go", "about.go", "assets.go", "serve.go", "imageplace.go", "imagehtml.go", "imageserve.go",
+		"imagename_windows.go", "imagename_other.go"} {
 		add(name)
 	}
 	for _, name := range []string{"renderer", "localurl", "mdfile", "applog", "ostheme"} {
@@ -143,9 +144,17 @@ func rendererRewrites() map[string][]Rewrite {
 		"frontmatteryaml": nil,
 		"highlight":       nil,
 		"imagefile":       nil,
-		"imageurl":        nil,
 		"locate":          nil,
 		"visible":         nil,
+
+		// 画像の URL を、本文に書かれたままの文字を符号化した目印にする。ファイルには触れない（D-24）
+		"imageurl": {
+			{"	\"os\"\n", "", 1},
+			{"	path := ResolveRef(src, baseDir)\n	u := localurl.Encode(path)\n\n" +
+				"	if fi, err := os.Stat(path); err == nil {\n		u += \"?v=\" + localurl.Version(fi)\n	}\n\n	return u\n",
+				"	// MarkViewKit では、書かれたままの URL を目印にする。場所の判定と版は、サニタイズの後に決める\n" +
+					"	return localurl.Prefix + url.PathEscape(src)\n", 1},
+		},
 
 		"renderer": {
 			{"policy:    Policy(),", "policy:    mvkPolicy(),", 1},

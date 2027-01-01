@@ -7,7 +7,6 @@ package renderer
 import (
 	"crypto/rand"
 	"net/url"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -239,14 +238,8 @@ func rewriteImageURL(src, baseDir string) string {
 		}
 	}
 
-	path := ResolveRef(src, baseDir)
-	u := localurl.Encode(path)
-
-	if fi, err := os.Stat(path); err == nil {
-		u += "?v=" + localurl.Version(fi)
-	}
-
-	return u
+	// MarkViewKit では、書かれたままの URL を目印にする。場所の判定と版は、サニタイズの後に決める
+	return localurl.Prefix + url.PathEscape(src)
 }
 
 // ResolveRef は Markdown 内の参照をローカルの絶対パスへ解決する（AR-042）。

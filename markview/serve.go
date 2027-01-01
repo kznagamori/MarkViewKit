@@ -85,6 +85,8 @@ func (k *Kit) Middleware(next http.Handler) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		if rest == "markview.js" {
 			serveAsset(w, r, rest, "no-cache")
+		} else if name, ok := strings.CutPrefix(r.URL.Path, imagePrefix); ok {
+			k.serveImage(w, r, name)
 		} else if name, ok := strings.CutPrefix(r.URL.Path, assetsPrefix()); !ok {
 			http.NotFound(w, r)
 		} else if name == "frame.html" {

@@ -21,6 +21,7 @@ import (
 // Kit は、描画と配信に必要なものをまとめた部品（D-19）。複数のゴルーチンから同時に使える。
 type Kit struct {
 	renderer *renderer.Renderer
+	imageKey []byte // 画像の URL の署名の鍵（D-25）
 }
 
 // Request は、描画依頼の内容（D-19）。
@@ -62,7 +63,11 @@ type RenderError struct {
 }
 
 // New は、Kit を作る。
-func New() *Kit { return &Kit{renderer: renderer.New()} }
+func New() *Kit {
+	key := make([]byte, 32)
+	_, _ = rand.Read(key) // 失敗しない（失敗したらプログラムが終わる）
+	return &Kit{renderer: renderer.New(), imageKey: key}
+}
 
 // Render は、本文を変換し、show に渡す結果を返す（D-22）。
 // BaseDir が相対パスの場合と、変換できない場合は、エラーを返す。
@@ -81,18 +86,20 @@ func (k *Kit) Render(req Request) (result *Result, err error) {
 	if err != nil {
 		return nil, fmt.Errorf("markview: 本文を変換できません: %w", err)
 	}
+	settings := req.Settings.apply()
+	body, imageErrors := k.rewriteImages(converted.HTML, &req, key, settings.GitHubView)
 	return &Result{
 		ID:   newKey(),
-		HTML: converted.HTML,
+		HTML: body,
 		View: View{
-			Settings:            req.Settings.apply(),
+			Settings:            settings,
 			RefKey:              key,
 			NeedsMermaid:        converted.NeedsMermaid,
 			NeedsPlantUML:       converted.NeedsPlantUML,
 			NeedsWaveDrom:       converted.NeedsWaveDrom,
 			NeedsMath:           converted.NeedsKaTeX,
 			AllowExternalImages: req.AllowExternalImages,
-			Errors:              []RenderError{},
+			Errors:              imageErrors,
 			FrameURL:            frameURL(req.AllowExternalImages),
 			Platform:            runtime.GOOS,
 		},

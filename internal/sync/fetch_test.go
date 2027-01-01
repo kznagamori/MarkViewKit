@@ -21,6 +21,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -335,8 +336,8 @@ func TestT07_SilentConnectionsTimeOut(t *testing.T) {
 		}
 	}
 	release := githubtest.ReleaseHandler(tagV120, false, false)
-	// lastData は、最後のデータを送った時刻。
-	var lastData time.Time
+	// lastData は、最後のデータを送った時刻（time.Time）。代わりのサーバーのゴルーチンからも書く。
+	var lastData atomic.Value
 
 	tests := []struct {
 		name     string
@@ -375,7 +376,7 @@ func TestT07_SilentConnectionsTimeOut(t *testing.T) {
 					_, _ = w.Write(part)
 					_ = http.NewResponseController(w).Flush()
 				}
-				lastData = time.Now()
+				lastData.Store(time.Now())
 				hang(r)
 			},
 			step: stepDownload, min: 30 * time.Second, max: 31 * time.Second,
@@ -416,9 +417,9 @@ func TestT07_SilentConnectionsTimeOut(t *testing.T) {
 				}
 				var out, errOut bytes.Buffer
 				cfg.Stdout, cfg.Stderr = &out, &errOut
-				lastData = time.Now()
+				lastData.Store(time.Now())
 				code := Main(t.Context(), cfg)
-				elapsed := time.Since(lastData)
+				elapsed := time.Since(lastData.Load().(time.Time))
 				r := result{code, out.String(), errOut.String()}
 				detail := detailNetwork
 				if tt.step == stepSettings {
