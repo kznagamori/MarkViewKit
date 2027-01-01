@@ -29,15 +29,16 @@ MarkViewKit/
 │  ├─ licenses/                ライセンスの走査と、補う文書
 │  ├─ markviewtest/            生成ライブラリの単体テスト
 │  ├─ githubtest/              テストで使う、代わりの GitHub
+│  ├─ moduletest/              テストで使う、リポジトリの写しと仮の版の取り込み
 │  ├─ testenv/                 テストの環境が足りない場合の共通の判断
 │  └─ template/                生成ライブラリに入れる MarkViewKit のファイル（*.tmpl）
 ├─ markview/                   生成ライブラリ（生成物。手で編集しない）
-├─ scripts/                    補助のプログラム（checkclaudemd、version など）
+├─ scripts/                    補助のプログラム（checkclaudemd、version、buildapp、upstream など）
 └─ tests/                      別のモジュール。ブラウザを使うテスト
    ├─ testdata/                検証用の文書とソース
    ├─ browser/                 Chrome でのテスト
    ├─ apptest/                 確認用アプリ、描画時間、本物の同期のテスト（ビルドタグで分ける）
-   ├─ internal/                tests/ の中で共有するプログラム（外部の画像のサーバーなど）
+   ├─ internal/                tests/ の中で共有するプログラム（外部の画像のサーバー、比較用の同期元の画面）
    ├─ .upstream/               比較に使う同期元のソース（Git の管理対象外）
    ├─ results/                 出力先（Git の管理対象外）
    └─ apps/

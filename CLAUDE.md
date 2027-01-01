@@ -80,7 +80,7 @@ tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確�
 
 ## ビルド、起動、テストのコマンド
 
-`Taskfile.yml` のタスクを使う（実装前のため、まだ実行できない）。
+`Taskfile.yml` のタスクを使う。
 
 - ビルド: `task build`（確認用アプリは `task app:v3`、`task app:v2`）
 - 同期の実行: `task sync TAG=v1.2.0`（成功した後は `task tidy` でほかのモジュールの依存関係を更新する）

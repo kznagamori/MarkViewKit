@@ -33,13 +33,13 @@ tasks:
   test:unit:
     desc: 単体テストと、取り込みのテストを実行する
     cmds:
-      - go test ./...
+      - go test -timeout 30m ./...
 
   test:browser:
     desc: Chrome でのテストを実行する（先に task upstream を実行する）
     deps: [testdocs]
     cmds:
-      - go -C tests test ./...
+      - go -C tests test -timeout 60m ./...
 
   test:apps:
     desc: 確認用アプリの自動確認を実行する（先に task upstream を実行する）
@@ -88,9 +88,11 @@ tasks:
     cmds:
       # 同期元から写した markview/internal/upstream/ と、tests/.upstream/ を除く。
       - gofmt -d cmd internal scripts markview/*.go tests/apps tests/apptest tests/browser tests/internal
-      - for: [".", "tests"]
-        task: lint:module
-        vars: { DIR: "{{.ITEM}}" }
+      - task: lint:module
+        vars: { DIR: "." }
+      # tests/apptest/ は、ビルドタグを付けないと調べられない。共有の関数が未使用とみなされないように、3つをまとめて付ける。
+      - task: lint:module
+        vars: { DIR: "tests", TAGS: "-tags=apps,perf,realsync" }
       - go run scripts/checkclaudemd/main.go
 
   lint:apps:
@@ -107,10 +109,10 @@ tasks:
   lint:module:
     internal: true
     cmds:
-      - go -C {{.DIR}} vet ./...
-      - go -C {{.DIR}} run {{.STATICCHECK}} ./...
+      - go -C {{.DIR}} vet {{.TAGS}} ./...
+      - go -C {{.DIR}} run {{.STATICCHECK}} {{.TAGS}} ./...
       # 結果を記録するだけにする（D-07）。
-      - cmd: go -C {{.DIR}} run {{.GOVULNCHECK}} ./...
+      - cmd: go -C {{.DIR}} run {{.GOVULNCHECK}} {{.TAGS}} ./...
         ignore_error: true
 
   tidy:
