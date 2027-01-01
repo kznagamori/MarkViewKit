@@ -114,11 +114,11 @@ markview/（生成ライブラリ）
 | Mermaid の分割ファイルの読み込みの失敗と、構文エラーの見分け（D-32。Chrome と WebView2） | `render` の例外の `code` は、構文エラーでは `SYNTAX`（ほかに `SEMANTIC`、`UNSUPPORTED_DIAGRAM`、`LIMIT`）、分割ファイルの 404 と 500 では `INTERNAL` になり、`cause` に `import()` の `TypeError`（`Failed to fetch dynamically imported module: …`）が入っていた。図の種類、配置、HTML のラベル、アイコン、数式、手書き風の、どの分割ファイルでも同じだった。配置やラベルの部品は `parse` では読み込まれず、`render` で初めて失敗する |
 | Wails v3 の確認用アプリの、アイコンとプロパティの入れ方（D-04、D-05） | `go-winres` で作った `.syso` を `main` パッケージのフォルダーに置いて `go build` すると、実行ファイルにアイコン、プロパティ、マニフェストが付いた。`wails3` は不要である |
 | macOS（WKWebView）と Linux（WebKitGTK）での iframe の配信と CSP（D-26、D-28。Wails v3・v2、GitHub Actions の確認用アプリ） | `'self'` がそのまま働き、スキームの明記は要らない。図、数式とそのフォントを表示できた（T-102、T-112）。図の中の外部の画像は、許可がなければ要求が0件で、許可すると届いた（T-117 の要求の部分） |
+| macOS と Linux の WebView での、時間の上限を過ぎた Mermaid の図の後の描画（D-30。Wails v3・v2、GitHub Actions の確認用アプリ） | 10秒で打ち切った後、次の図を描けた（T-132） |
 
 次のことは未確認なので、実装の初めに確かめる。問題があれば、仕様を変える前にユーザに確認する。
 
 | 確かめること | 関連 |
 | --- | --- |
-| macOS と Linux の WebView でも、時間の上限を過ぎた Mermaid の図の後に、次の図を描けること（Chrome と WebView2 では確認済み） | D-30 |
 | macOS と Linux の WebView でも、Mermaid の分割ファイルの読み込みの失敗を、構文エラーと見分けられること（例外の文はブラウザごとに違うため、文の全体の一致では判定しない） | D-32 |
 | 確認用アプリの自動確認のそれぞれの組が、GitHub Actions でも120秒に収まること | D-06 |
