@@ -18,7 +18,7 @@ const shown = await show(area, result, {
 
 | 引数 | 内容 |
 | --- | --- |
-| `area` | 表示領域の要素。中身は `show` が管理する |
+| `area` | 表示領域の要素。中身は `show` が管理する。画面に表示した状態（`display: none` ではない状態）で渡す。表示していないと、図の文字の大きさを測れず、図が壊れるためである。このことは、使用方法ドキュメントに書く |
 | `result` | Go の `Render` が返した `Result`（D-19） |
 | 3番目 | 通知を受け取る関数と、表示の指定。どれも省略できる |
 
@@ -43,10 +43,11 @@ const shown = await show(area, result, {
 
 - `show` は、`area` の中に iframe を1つ置く。大きさは `area` の幅と高さいっぱいとし、枠線を付けない。スクロールは iframe の中で行う。
 - `sandbox` 属性は `allow-same-origin allow-scripts` とする。新しいウィンドウ、フォームの送信、親の画面の移動、`alert` などのダイアログを止めるためである。CSP（D-26）と併せて使う。
-- `frame.html` は、同期元の画面と同じ ID とクラスの要素と、アイコンの定義だけを持つ。要素は、`#app`、`#viewer`、`#markdown-frame`、`#markdown` と、`readpos.js` が参照する空の `#commentpane`（隠しておく）とする。`<html>` の `lang` は、同期元と同じ `en` とする。`#app` の `data-theme`、`data-view`、`data-platform` に、適用する設定を書く。
+- `frame.html` は、同期元の画面と同じ ID とクラスの要素と、アイコンの定義だけを持つ。要素は、`#app`、`#viewer-frame`、`#viewer`（フォーカスを移せるように `tabindex="-1"` を付ける）、`#markdown-frame`、`#markdown` と、`readpos.js` が参照する空の `#commentpane`（隠しておく）とする。`<html>` の `lang` は、同期元と同じ `en` とする。`#app` の属性には、適用する設定を書く（D-29 の 2）。
 - `frame.css` は、同期元の CSS のうち、画面の部品を前提にした次の点だけを上書きする。
   - `#app` の行の高さ: ツールバーとステータスの行をなくし、`#viewer` を全体に広げる
   - コードブロックと図のエラーの右の余白: ボタンのための空きをなくし、左と同じにする
+  - GitHub view のコードブロックと Front Matter の原文: 左に詰めて並べる。リストの中では、印との間隔の調整（`column-gap` と `::before` の `margin-right`）もなくす。同期元はコピーボタンを右端に置く並べ方にしているため、ボタンがないと、リストの中のコードが右端に寄る
 - iframe の用意ができたら、最初の組み込みの前に、同期元が起動時に行う `initFoldTriangle`、`initItemMarker`、`initLinkRing` を1回ずつ呼ぶ。折りたたみの三角、リストの印、図の中のリンクのフォーカスの枠を、WebKitGTK でも正しく表示するためである。
 - 用意ができたかどうかは、`load` イベントの時点で、`frame.js` が置く印があるかで判断する。ファイルがない場合も `load` は発生するためである。
 - 同期元の CSS は iframe の中だけで読み込む。利用アプリの画面には、CSS もグローバル変数も加えない（NF-05）。
@@ -63,7 +64,7 @@ iframe の入れ替えは次のとおりとする。
 
 1. 新しい iframe を、初めから `area` の中に、古い iframe と同じ位置と大きさで重ねて置く。後から別の場所に移すと、中身が読み直されるためである。
 2. 用意ができるまで、`visibility: hidden` で隠す。`display: none` では、図の文字の大きさを測れず、図が壊れるためである。
-3. 本文の組み込み、スクロールの位置の引き継ぎ、表示への切り替え、古い iframe の取り除きを、1つのタスクの中で行う。
+3. 本文の組み込み、スクロールの位置の引き継ぎ、表示への切り替え、古い iframe の取り除きを、1つのタスクの中で行う。古い iframe の中にフォーカスがあった場合は、表示に切り替えた後に、新しい iframe の `#viewer` へフォーカスを移す。隠れている間は、フォーカスを移せないためである。
 
 - iframe の用意を待つ間に次の `show` が呼ばれたら、最後の依頼だけを組み込む。
 - `show` と iframe の中の処理は、同じオリジンなので関数を直接呼び合う。`postMessage` は使わない。
@@ -74,8 +75,8 @@ iframe の入れ替えは次のとおりとする。
 
 `frame.js` は、次の処理を1つのタスクの中で続けて行う。途中の状態を画面に見せないためである。順序は、同期元の `viewer.js` の `renderDocument` に合わせる。
 
-1. 前の依頼を打ち切る（D-34）。
-2. `#app` の属性と `state` に、今回の設定を書く。`state.doc` には、`View` の `RefKey` と、文書の種類 `markdown` を入れる。どちらかがないと、図が描かれないか、GitHub view の表示が変わる。読み込み済みの部品の記録（`state.lazy`）は消さない。
+1. 前の依頼を打ち切る（D-34）。続けて、毎回 `releaseHold` を呼び、保とうとしていた位置（なければ今のスクロールの位置）を控える。本文を入れ替えた後では、位置が分からなくなるためである。
+2. `#app` の属性と `state` に、今回の設定を書く（下の表）。`state.doc` には、`View` の `RefKey` と、文書の種類 `markdown` を入れる。どちらかがないと、図が描かれないか、GitHub view の表示が変わる。読み込み済みの部品の記録（`state.lazy`）は消さない。
 3. 本文の HTML を `#markdown` に入れ、`is-markdown` を付ける。
 4. Front Matter の表示を切り替える（`applyFrontMatter`）。
 5. GitHub view の場合の、リンクと数式の範囲をそろえる（`applyGitHubLinks`、`applyGitHubMath`）。
@@ -84,35 +85,46 @@ iframe の入れ替えは次のとおりとする。
 8. 画像に番号を付け、番号と開始行番号の対応を控える（D-32）。
 9. 画像の読み込みの失敗を受け取れるようにし（`markBrokenImages`）、読み込めた画像を、同期元と同じ要素で包む（`frameImage`、`classifyImage`）。
 10. 図と数式の描画を始める（D-30）。
-11. スクロールの位置を決める（`readpos.js` の `holdUntil`、`applyScroll`）。`keepScroll` が `true` なら前の位置、そうでなければ先頭とする。
+11. スクロールの位置を決める（`readpos.js` の `holdUntil`、`applyScroll`）。`keepScroll` が `true` なら 1 で控えた位置、そうでなければ先頭とする。
+
+| 設定（D-20） | `state` のキー | `#app` の属性 |
+| --- | --- | --- |
+| `Theme` | `theme` | `data-theme`（`light`、`dark`） |
+| `GitHubView` | `gitHubView`（真偽値） | `data-view`（オンなら `github`、オフなら属性を付けない） |
+| `MermaidStyle`、`MermaidColor` | `mermaidTheme`、`mermaidColor`（`none` は空文字） | — |
+| `PlantUMLStyle`、`PlantUMLColor` | `plantumlTheme`、`plantumlColor`（`none` は空文字） | — |
+| `WaveDromStyle` | `wavedromTheme` | — |
+| `FrontMatter` | `frontMatter` | — |
+| OS の種類 | — | `data-platform`（`windows`、`linux`、`darwin`） |
 
 変換時に分かったエラーの通知（D-32）は、このタスクが終わってから始める。
 
 - コピー、拡大、並べ替えなどの操作部品を付ける処理は呼ばない（Q-12）。
-- 画像を包む処理は、操作部品ではなく、左右に寄せた画像の余白と、大きさの指定のない SVG の表示に必要である。この処理は差し替えた `media.js` に置き、ボタンは付けない。大きさを決められない画像（閉じた折りたたみの中など）は、開いたときと、幅が変わったときに判定し直す。
+- 画像を包む処理は、操作部品ではなく、左右に寄せた画像の余白と、大きさの指定のない SVG の表示に必要である。この処理は差し替えた `media.js` に置き、ボタンは付けない。大きさを決められない画像（閉じた折りたたみの中など）は、開いたときと、幅が変わったときに判定し直す。`<picture>` の画像が選び直されて読み込まれたときも同じとする。
 - 位置を保つ場合と、ページ内リンクで移動した場合は、図と数式を描き終え、画像を読み終えるまで、利用者がスクロールしない限り、同じ位置に合わせ直す。同期元の `readpos.js` の処理を使う。
-- 前の描画の途中で `keepScroll` を指定された場合は、画面の位置ではなく、保とうとしていた位置を引き継ぐ（`releaseHold`）。
+- `v1.2.0-rc.7` には `releaseHold`、`holdUntil`、`moveTo` がなく、`applyScroll` は取り込まない `viewer.js` にある。この版では、MarkViewKit の処理で位置を1回だけ合わせる（D-12）。
 - 組み込みの前に、iframe の中にフォーカスがあった場合だけ、組み込みの後に `#viewer` へフォーカスを移す。矢印キーでのスクロールを続けられるようにするためである。iframe の外にフォーカスがある場合は動かさない。
 
 **根拠**: Q-12、Q-72
 
 ## D-30 図と数式の描画
 
-- 図は同期元の `drawDiagrams`（Mermaid の有無は `View` の値を渡す）、数式は `drawMath` で描く。Mermaid、PlantUML、WaveDrom、数式は並行して進め、同じ種類の図は1枚ずつ順に描く。
+- 図は同期元の `drawDiagrams`（Mermaid の有無は `View` の値を渡す）、数式は `drawMath` で描く。数式の有無は、`View` の値か、`applyGitHubMath`（D-29 の 5）の戻り値のどちらかが真であれば「ある」とする。`View` の値には、GitHub view で表示される Front Matter の中の数式が入らないためである。Mermaid、PlantUML、WaveDrom、数式は並行して進め、同じ種類の図は1枚ずつ順に描く。
 - 描画部品は、本文に必要なものだけを、最初に必要になったときに読み込む。
 - 図の見た目、GitHub view での原文の表示、明暗の違いは、`state` の値を使う同期元の処理に任せる。
 - 本文に元からある要素を、図として扱わない。`Render` が付けた鍵と合う図だけを描く（D-22）。
 
-| 記法 | 1枚の時間の上限 | 実現方法 |
+| 記法 | 時間の上限 | 実現方法 |
 | --- | --- | --- |
-| PlantUML | 10秒 | 同期元の処理をそのまま使う |
-| Mermaid | 10秒 | `mermaidlimit.js` が Mermaid を包み、`render` を始めてから10秒で失敗にする。同期元が1枚の図を2回に分けて描く場合（GitHub の見た目の一部の図）は、合わせて10秒とする |
-| WaveDrom、数式 | なし | 待ち時間のない処理で描くため |
+| PlantUML | 処理系に1回描かせるごとに10秒 | 同期元の処理をそのまま使う。1枚の図で、準備用の捨てる図と本番の2回、エラー図が返った場合などはさらに2回描かせるため、処理系が応答しないと1枚で10秒を超える（Q-83） |
+| Mermaid | 1枚につき10秒 | `mermaidlimit.js` が Mermaid の `parse`、`initialize`、`render` を包む。1枚の図の `parse` か `render` の早いほうを始めてから10秒で失敗にする。同期元が1枚の図を2回に分けて描く場合（GitHub の見た目の一部の図）は、合わせて10秒とする。`themeVariables.useGradient` を `false` にした `initialize` の後の `render` を、前の `render` の続きとみなす |
+| WaveDrom、数式 | なし | 数式は、待ち時間のない処理で描く。WaveDrom が待つのは、`data:` の画像にした図の読み込みだけで、応答しないサーバーを待つことがない |
 
+- `mermaidlimit.js` は、`lazy.js` が Mermaid を読み込むときにだけ読み込む。時間切れと読み込みの失敗の記録と、打ち切りの合図（D-34）は、差し替えた `state.js` に置き、`frame.js` と共有する。`frame.js` が `mermaidlimit.js` を直接読み込むと、図のない文書でも Mermaid を読み込むことになるためである。
 - Mermaid が時間の上限に達したら、次の図に進む。遅れて届いた結果は使わない。読み込み中の画像は取り消さない。取り消さなくても、次の図をすぐに描ける。
 - 図の計算で画面の処理が止まっている間は、上限を確かめられない（F-07）。
 
-**根拠**: Q-36、Q-61
+**根拠**: Q-36、Q-61、Q-83
 
 ## D-31 図の中の外部の画像
 
@@ -124,10 +136,10 @@ iframe の入れ替えは次のとおりとする。
 4. URL ごとに1件ずつ、`kind` を `image`、`line` を図の開始フェンスの行、`code` を `external-not-allowed` として通知する。同じ図の中の同じ URL は1件にまとめる。
 
 - 図が構文エラーで描けなかった場合は、図のエラーだけを通知する。
-- Mermaid が自分で取り除いた URL は、SVG に残らないため、通知しない。`//` で始まる URL、`srcset`、`themeCSS` の中の URL が当たる。許可があっても表示されず、接続も発生しないので、許可がないことを知らせる通知の対象にならない。
+- Mermaid が自分で取り除いた URL は、SVG に残らないため、通知しない。`//` で始まる URL、`srcset`、`themeCSS` の中の URL、クラス図の `style` と状態遷移図の `classDef` の中の URL が当たる。許可があっても表示されず、接続も発生しないので、許可がないことを知らせる通知の対象にならない。
 - 図に書かれたローカルの画像は、同期元と同じく表示せず、通知もしない（F-14）。
 
-2027-01-01 の試作では、ラベルの `<img>` と、ノードの `img` 指定の画像が SVG に残ることを確かめた。`style F fill:url(…)` は Mermaid の構文エラーになった。
+2027-01-01 の試作では、ラベルの `<img>` と、ノードの `img` 指定の画像が SVG に残ることを確かめた。フローチャートの `style F fill:url(…)` は Mermaid の構文エラーになり、クラス図の同じ指定は、エラーにならずに URL だけが取り除かれた。
 
 **根拠**: Q-34、Q-40、Q-58、Q-69、Q-80
 
@@ -157,12 +169,12 @@ iframe の入れ替えは次のとおりとする。
 
 | 箇所 | 検出の方法 |
 | --- | --- |
-| 図 | 同期元が図を1枚処理するたびに呼ぶ `onDiagramSettled` で、エラーの行（`.mermaid-error` など）があるかを調べる。この関数は、差し替えた `media.js` に置く。`code` は下の「図の `code` の決め方」に従う |
+| 図 | 同期元が図を1枚処理するたびに呼ぶ `onDiagramSettled` で、エラーの行（`.mermaid-error` など）があるかを調べる。この関数は、差し替えた `media.js` に置く。図の種類は、同期元の `isOwnRef` で見分ける。`code` は下の「図の `code` の決め方」に従う |
 | PlantUML のエラー図 | 同期元の `isErrorDiagram` で見分ける |
-| 数式 | 描く前に、元の式と、独立した数式かどうかを控える。描いた後に、KaTeX のエラーの要素（`.katex-error`）か、エラーの色の文字があるかを調べる。KaTeX は、未定義の命令などを例外にせず赤い文字で描くためである |
-| Front Matter | D-29 の 4 の処理の後に、エラーの行が表示されているかを調べる |
+| 数式 | 描く前（D-29 の 5 の後）に、元の式と、独立した数式かどうかを控える。描いた後に、KaTeX のエラーの要素（`.katex-error`）か、エラーの色の文字があるかを調べる。KaTeX は、未定義の命令などを例外にせず赤い文字で描くためである |
+| Front Matter | D-29 の 4 の処理の後に、エラーの行が表示されているかを調べる。`.front-matter-error` と、GitHub view で GitHub と同じ文を表示する `.front-matter-alias` の2種類がある（U-05） |
 | 画像（変換時に分かったもの） | `Result` の `View` に入れた一覧を使う（D-24） |
-| 画像（読み込みの失敗） | 同期元が代替テキストの枠に置き換えたときに呼ぶ `onImageBroken` で受け取る。元の画像の要素は残っていないため、同期元と同じ `data-media-index` の番号（D-29 の 8）から開始行番号を求める |
+| 画像（読み込みの失敗） | 同期元が代替テキストの枠に置き換えたときに呼ぶ `onImageBroken` で受け取る。元の画像の要素は残っていないため、同期元と同じ `data-media-index` の番号（D-29 の 8）から開始行番号を求める。`src` のない画像も、ここで受け取る |
 | 図の中の外部の画像 | D-31 |
 
 ### 図の `code` の決め方
@@ -171,13 +183,14 @@ iframe の入れ替えは次のとおりとする。
 
 | 条件 | `code` |
 | --- | --- |
+| PlantUML で、`!include` などの取り込みの指定のため、変換時に拒んだ図（`data-puml-error="include"`）である。描画部品を読み込む前に処理されるので、最初に判定する | `render-failed` |
 | `state.lazy` で、その種類の部品が読み込まれていない | `load-failed` |
 | PlantUML で、`!theme` を使っていて、テーマの定義を読み込めていない | `load-failed` |
 | Mermaid で、`mermaidlimit.js` が、分割ファイルの読み込みの失敗を記録した | `load-failed` |
 | Mermaid で、`mermaidlimit.js` が時間切れを記録した。または、PlantUML で、文が `PlantUML rendering did not complete.` である | `timeout` |
 | そのほか | `render-failed` |
 
-数式は、`drawMath` が失敗した場合を `load-failed`、そのほかを `render-failed` とする。
+数式は、`drawMath` が失敗し、`state.lazy` で KaTeX が読み込まれていない場合を `load-failed`、そのほかを `render-failed` とする。KaTeX を読み込めた後に `drawMath` が失敗した場合は、控えた式のうち、描かれていないものを通知する。
 
 ### `message` の決め方
 
@@ -187,12 +200,14 @@ iframe の入れ替えは次のとおりとする。
 | 数式で `.katex-error` がある | その要素の `title` から、先頭の `ParseError: ` を除いた文 |
 | 数式で赤い文字だけがある | 控えた式を、同じ設定で `throwOnError` だけを有効にして解析し直したときの例外の文。例外にならなければ `Unsupported or disallowed command.` |
 | 数式の部品を読み込めない | `The math renderer could not be loaded.` |
+| 部品は読み込めたが、数式が描かれていない | `The math could not be rendered.` |
+| Front Matter | 画面に表示したエラーの文 |
 | `image-unreadable` | `The image could not be read.` |
 | `shared-folder` | `Images on network shares are not loaded.` |
 | `outside-not-allowed` | `Images outside the base folder are not allowed.` |
 | `external-not-allowed` | `External images are not allowed.` |
 
-変換時に分かった画像のエラーと、図の中の外部の画像では、上の文に続けて、書かれた URL を加える（例: `External images are not allowed. (https://example.com/a.png)`）。
+変換時に分かった画像のエラーと、図の中の外部の画像では、上の文に続けて、書かれた URL を加える（例: `External images are not allowed. (https://example.com/a.png)`）。生 HTML に書かれた URL は、サニタイズの後の値とする。
 
 ### 通知の順序
 
@@ -226,7 +241,8 @@ iframe の入れ替えは次のとおりとする。
 
 - iframe の中で、依頼ごとに番号を1つ進める。通知の直前に番号を確かめ、今の依頼でなければ通知しない。
 - 番号は、次の依頼の HTML を組み込むとき（D-29 の 1）に進める。`show` を呼んだだけでは打ち切らない。`Render` がエラーを返した場合は `show` が呼ばれないため、前の描画と通知が続く。
-- 同期元の描画の世代（`startDrawing`）も同時に進め、残りの図を描かせない。描いている途中の Mermaid の図は、`mermaidlimit.js` がすぐに失敗にする。Mermaid は1枚ずつ順に描くため、終わるのを待つと、次の依頼の図が最大10秒遅れる。
+- 同期元の描画の世代（`startDrawing`）も同時に進め、残りの図を描かせない。描いている途中の Mermaid の図は、`mermaidlimit.js` がすぐに失敗にする。Mermaid は1枚ずつ順に描くため、終わるのを待つと、次の依頼の図が最大10秒遅れる。打ち切った後に、前の依頼の `parse` や `render` が始まった場合も、すぐに失敗にする。
+- PlantUML は、同期元の処理をそのまま使うため、描いている途中の図の終わりを待つ。処理系が応答しない場合は、次の依頼の PlantUML の図が遅れる。
 - iframe を取り除いても、中の処理の一部は続くことがある。このため `show` の側で、iframe が画面にあり、`contentWindow` が依頼のときと同じであることを確かめてから、利用アプリの関数を呼ぶ。表示領域を取り除いた後には通知が届かない。
 - 取り除いた表示領域を画面に戻しても、本文は元に戻らない。表示領域を画面の中の別の場所に移した場合も同じである。利用アプリが `show` を呼び直す。このことは、使用方法ドキュメントに書く。
 
@@ -238,11 +254,14 @@ iframe の入れ替えは次のとおりとする。
 
 利用アプリに渡す `href` は、次のとおりとする。`linkHref` の値は、変換のときに日本語などが `%E4…` の形に変わっていて、本文に書かれたとおりではないためである。
 
-| リンク | 渡す値 |
+| リンク（上から順に判定する） | 渡す値 |
 | --- | --- |
-| Markdown のリンク | 同期元が本文に書かれたとおりに残した値（`ownLinkTarget`） |
-| `www.example.com` やメールアドレスのように、そのまま書いてリンクになったもの | `http://` や `mailto:` が補われた `linkHref` の値 |
-| 生 HTML のリンク、図の中のリンク | `linkHref` の値 |
+| `www.example.com` やメールアドレスのように、そのまま書いてリンクになったもの。`linkHref` の値が `http://` か `mailto:` で始まり、`ownLinkTarget` の値がそれで始まらない（大文字と小文字を区別しない）ことで見分ける | `http://` や `mailto:` が補われた `linkHref` の値 |
+| Markdown のリンク、生 HTML のリンク | 本文に書かれたとおりに残した値（`ownLinkTarget`） |
+| 図の中のリンク | `linkHref` の値（書かれたとおりの値が残っている） |
+
+- 同期元が `ownLinkTarget` で読む目印（`data-link`）は、Markdown のリンクにだけ付く。生 HTML の `<a>` には、サニタイズの直前に、`renderer` に加えるファイル（`mvk_*.go`）で、同じ形（`<鍵>:<書かれた href の値>`）の目印を付ける。本文に書かれた `data-link` は、この値に置き換える。
+- サニタイズで `href` が除かれた `<a>`（`javascript:` など）は、目印が残っていてもリンクとして扱わない。リンクかどうかは、`linkHref` の値だけで決めるためである。
 
 リンクを押したときの動作は次のとおりとする。
 
@@ -256,7 +275,7 @@ iframe の入れ替えは次のとおりとする。
 | `#` で始まり、移動先がない | 画面を動かさず、`onMissingAnchor` を呼ぶ |
 | そのほか | `onLink` を呼ぶ |
 
-- 移動先は、同期元の `findInDocument` で探し、`openAncestorDetails` で折りたたみを開く。滑らかに動かす効果は付けない。
+- 移動先は、同期元の `findInDocument` で探し、`openAncestorDetails` で折りたたみを開き、`readpos.js` の `moveTo` で表示する。先頭を表示する場合は、先に `releaseHold` を呼ぶ。描画の途中で、元の位置に戻されないようにするためである。滑らかに動かす効果は付けない。
 - Enter キーで開いた場合は、ブラウザが左ボタンと同じ `click` を発生させるため、同じ処理になる。
 - 描画の途中でも、完了した後でも働く。リンクの通知は、打ち切りと関係なく、表示中の本文の `id` を付けて行う。
 - 画像などのファイルを iframe にドロップしても、画面が移らないように既定の動作を止める。
