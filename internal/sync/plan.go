@@ -42,7 +42,26 @@ type Rewrite struct {
 
 // AppliesTo は、tag の版でこの項目を使うかを返す。SemVer として読めないタグはエラーとする。
 func (it Item) AppliesTo(tag string) (bool, error) {
-	return false, errNotImplemented
+	version, err := parseSemver(tag)
+	if err != nil {
+		return false, err
+	}
+	for _, limit := range []struct {
+		tag   string
+		after bool // この版以上で使う
+	}{{it.From, true}, {it.Before, false}} {
+		if limit.tag == "" {
+			continue
+		}
+		edge, err := parseSemver(limit.tag)
+		if err != nil {
+			return false, err
+		}
+		if (version.compare(edge) >= 0) != limit.after {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // DefaultPlan は、go_MarkView の取り込みの一覧を返す。
