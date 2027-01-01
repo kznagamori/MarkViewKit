@@ -66,7 +66,7 @@
     {
       "path": "assets/frame.js",
       "kind": "added",
-      "sha256": "33ef6a19ce4b1bf5df70ab1db66be7c4a6f89f511244059572531882efd88e1a"
+      "sha256": "a041825f714fd94a4c610d981d359288b0d1e4bf15247ade530da549c92c1d2c"
     },
     {
       "path": "assets/js/api.js",
@@ -168,7 +168,7 @@
       "path": "assets/js/media.js",
       "kind": "replaced",
       "source": "frontend/js/media.js",
-      "sha256": "a63d206c139d4830dc36fdee5b98afc4e93337b2d2be23228af900db1693506e"
+      "sha256": "df84da15a625ca51cd4558d733183db3926da8588b9518ca5af9d41e467f000b"
     },
     {
       "path": "assets/js/mermaidlimit.js",
@@ -1954,7 +1954,7 @@
     {
       "path": "assets/markview.js",
       "kind": "added",
-      "sha256": "313ec04d76b160cec070598fbdb09d056e2d96e547cc7f0215e8427714ca5a06"
+      "sha256": "bf8acd4b285a34fd70d3102e859cd1f7ddff778f9eddd808057fcf5d0d2fd2d8"
     },
     {
       "path": "imagehtml.go",
