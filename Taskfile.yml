@@ -87,7 +87,7 @@ tasks:
     deps: [testdocs]
     cmds:
       # 同期元から写した markview/internal/upstream/ と、tests/.upstream/ を除く。
-      - gofmt -d cmd internal scripts markview/*.go tests/apps tests/apptest tests/browser tests/internal
+      - gofmt -d cmd internal scripts markview/*.go tests/apps tests/apptest tests/browser tests/internal tests/manualsheet
       - task: lint:module
         vars: { DIR: "." }
       # tests/apptest/ は、ビルドタグを付けないと調べられない。共有の関数が未使用とみなされないように、3つをまとめて付ける。

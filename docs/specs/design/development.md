@@ -39,6 +39,7 @@ MarkViewKit/
    ├─ browser/                 Chrome でのテスト
    ├─ apptest/                 確認用アプリ、描画時間、本物の同期のテスト（ビルドタグで分ける）
    ├─ internal/                tests/ の中で共有するプログラム（外部の画像のサーバー、比較用の同期元の画面）
+   ├─ manualsheet/             手動テスト用エクセルファイルを作るプログラム（excelize を使う）
    ├─ .upstream/               比較に使う同期元のソース（Git の管理対象外）
    ├─ results/                 出力先（Git の管理対象外）
    └─ apps/
