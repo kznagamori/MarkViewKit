@@ -15,7 +15,7 @@ type step struct {
 	Expected string
 }
 
-// testCase は、システムテスト（手動）の1つの ID を表す。
+// testCase は、手動テストの1つの ID を表す。
 type testCase struct {
 	ID           string
 	Title        string
@@ -30,7 +30,7 @@ type testCase struct {
 
 var (
 	headingPattern = regexp.MustCompile(`^## (T-\d+) (.+)$`)
-	bulletPattern  = regexp.MustCompile(`^- \*\*(.+?)\*\*: (.*)$`)
+	bulletPattern  = regexp.MustCompile(`^- \*\*(.+?)\*\*:(.*)$`)
 	linkPattern    = regexp.MustCompile(`\[([^\]]*)\]\([^)]*\)`)
 	summaryPattern = regexp.MustCompile(`^\[(T-\d+)\]\(`)
 )
@@ -63,7 +63,7 @@ func cells(line string) []string {
 	return result
 }
 
-// parseSpec は、システムテスト（手動）の仕様書を読み取る。
+// parseSpec は、手動テストの仕様書（システムテストか E2E テスト）を読み取る。
 // 読み落とした内容のあるファイルを作らないように、想定しない書き方はエラーにする。
 func parseSpec(markdown string) ([]testCase, error) {
 	var (
@@ -73,7 +73,7 @@ func parseSpec(markdown string) ([]testCase, error) {
 		summary = map[string]string{}
 		listed  []string
 		inTable bool
-		inList  bool // 箇条書き（要求、準備など）の続きを読んでいる
+		field   *string // 読んでいる箇条書き（要求、準備など）の値。箇条書きの外では nil
 	)
 
 	lines := strings.Split(strings.ReplaceAll(markdown, "\r\n", "\n"), "\n")
@@ -83,7 +83,7 @@ func parseSpec(markdown string) ([]testCase, error) {
 		}
 
 		if strings.HasPrefix(line, "## ") {
-			current, inTable, inList = nil, false, false
+			current, inTable, field = nil, false, nil
 			if m := headingPattern.FindStringSubmatch(line); m != nil {
 				tests = append(tests, testCase{ID: m[1], Title: plain(m[2])})
 				current = &tests[len(tests)-1]
@@ -109,7 +109,7 @@ func parseSpec(markdown string) ([]testCase, error) {
 
 		switch {
 		case strings.HasPrefix(line, "|"):
-			inList = false
+			field = nil
 			c := cells(line)
 			if len(c) != 3 {
 				return nil, fail("%s の手順の表の列が3つではありません", current.ID)
@@ -135,23 +135,30 @@ func parseSpec(markdown string) ([]testCase, error) {
 			value := plain(m[2])
 			switch m[1] {
 			case "要求":
-				current.Requirements = value
+				field = &current.Requirements
 			case "仕様":
-				current.Design = value
+				field = &current.Design
 			case "対象":
-				current.Target = value
+				field = &current.Target
 			case "準備":
-				current.Precondition = value
+				field = &current.Precondition
 			default:
 				return nil, fail("%s に、扱っていない項目「%s」があります", current.ID, m[1])
 			}
-			inList = true
+			*field = value
 
 		case strings.TrimSpace(line) == "":
-			inList = false
+			field = nil
+
+		// 箇条書きの1段下の項目は、上の項目の値に行として加える。
+		case field != nil && strings.HasPrefix(line, "  - "):
+			if *field != "" {
+				*field += "\n"
+			}
+			*field += "・" + plain(strings.TrimPrefix(line, "  - "))
 
 		default:
-			if inList {
+			if field != nil {
 				return nil, fail("%s の箇条書きの続きは読み取れません", current.ID)
 			}
 			if current.Notes != "" {

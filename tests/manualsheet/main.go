@@ -1,9 +1,12 @@
-// manualsheet は、システムテスト（手動）の仕様書から、テスト仕様と結果を記録する
-// エクセルファイルを作り、tests/results/ に出力する。同じ名前のファイルは上書きしない。
+// manualsheet は、システムテスト（手動）か E2E テスト（手動）の仕様書から、テスト仕様と
+// 結果を記録するエクセルファイルを作り、tests/results/ に出力する。
+// 同じ名前のファイルは上書きしない。
 //
 //	go -C tests run ./manualsheet
-//	go -C tests run ./manualsheet -version v0.1.0-rc.1
+//	go -C tests run ./manualsheet -kind e2e
+//	go -C tests run ./manualsheet -kind e2e -version v0.1.0-rc.1
 //
+// -kind を省略すると、システムテスト（system）になる。
 // -version を省略すると、HEAD のタグ、タグがなければコミットを、ソフトウェアバージョンにする。
 package main
 
@@ -20,33 +23,37 @@ import (
 	"time"
 )
 
-const specPath = "docs/specs/testing/system-manual.md"
-
 func main() {
+	kindName := flag.String("kind", "system", "テストの種類（system か e2e）")
 	version := flag.String("version", "", "ソフトウェアバージョン（省略すると Git から決める）")
 	flag.Parse()
 	if flag.NArg() > 0 {
 		fmt.Fprintln(os.Stderr, "余分な引数があります:", strings.Join(flag.Args(), " "))
 		os.Exit(2)
 	}
-	if err := run(*version); err != nil {
+	kind, ok := kinds[*kindName]
+	if !ok {
+		fmt.Fprintf(os.Stderr, "-kind は system か e2e を指定してください: %q\n", *kindName)
+		os.Exit(2)
+	}
+	if err := run(kind, *version); err != nil {
 		fmt.Fprintln(os.Stderr, "エクセルファイルを作れませんでした:", err)
 		os.Exit(1)
 	}
 }
 
-func run(version string) error {
-	root, err := findRoot()
+func run(kind testKind, version string) error {
+	root, err := findRoot(kind.Spec)
 	if err != nil {
 		return err
 	}
-	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(specPath)))
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(kind.Spec)))
 	if err != nil {
 		return err
 	}
 	tests, err := parseSpec(string(data))
 	if err != nil {
-		return fmt.Errorf("%s: %w", specPath, err)
+		return fmt.Errorf("%s: %w", kind.Spec, err)
 	}
 
 	now := time.Now()
@@ -54,7 +61,7 @@ func run(version string) error {
 	if version == "" {
 		version = gitVersion(root, commit)
 	}
-	book, err := buildWorkbook(tests, bookInfo{Version: version, Commit: commit, Created: now})
+	book, err := buildWorkbook(kind, tests, bookInfo{Version: version, Commit: commit, Created: now})
 	if err != nil {
 		return err
 	}
@@ -65,7 +72,7 @@ func run(version string) error {
 		name = now.Format("20060102")
 	}
 	path, err := writeNew(filepath.Join(root, "tests", "results"),
-		"system-manual-test_"+safeName(name), ".xlsx",
+		kind.FilePrefix+safeName(name), ".xlsx",
 		func(w io.Writer) error { return book.Write(w) })
 	if err != nil {
 		return err
@@ -75,7 +82,7 @@ func run(version string) error {
 }
 
 // findRoot は、今のフォルダーから上にたどり、仕様書のあるリポジトリのルートを返す。
-func findRoot() (string, error) {
+func findRoot(specPath string) (string, error) {
 	dir, err := os.Getwd()
 	if err != nil {
 		return "", err

@@ -16,26 +16,30 @@ type bookInfo struct {
 	Created time.Time
 }
 
+// testKind は、テストの種類ごとに違う内容を表す。
+type testKind struct {
+	Spec          string // 元の仕様書
+	FilePrefix    string // 出力するファイル名の先頭
+	Title         string
+	Attributes    map[string]attribute
+	AppGroup      string   // 表紙の集計で、Wails の版の後に付ける名前
+	Records       []string // 表紙の「実施の記録」の項目
+	Preconditions []string // 表紙の「実施前の確認」の項目
+	Guide         [][2]string
+}
+
 // attribute は、仕様書にない、テストの分類と優先度を表す。
 type attribute struct {
 	Group    string
 	Priority string
-}
-
-// attributes は、ID ごとの分類と優先度（Q-121）。仕様書にテストを加えたら、ここにも加える。
-var attributes = map[string]attribute{
-	"T-152": {"表示設定", "中"},
-	"T-153": {"同期", "高"},
-	"T-154": {"安全性", "高"},
-	"T-155": {"オフライン動作", "中"},
-	"T-156": {"画面の操作", "中"},
-	"T-157": {"About とライセンス", "中"},
-	"T-158": {"同期", "高"},
-	"T-159": {"テスト結果の記録", "中"},
+	App      string // Wails の版ごとに行を分ける場合の、アプリの呼び方
 }
 
 // appTarget は、Wails v3 と v2 の両方で行うテストの「対象」の値。
 const appTarget = "アプリ"
+
+// bothWails は、「対象」にこの語があるテストも、Wails の版ごとに行を分けることを表す。
+const bothWails = "Wails v3 と v2"
 
 const (
 	sheetCover = "表紙"
@@ -60,11 +64,11 @@ type run1 struct {
 	First, Last int // テスト手順シートの行
 }
 
-func environments(target string) []string {
-	if target == appTarget {
+func environments(target, app string) []string {
+	if target == appTarget || strings.Contains(target, bothWails) {
 		return []string{
-			"Windows 11 実機 / Wails v3 の確認用アプリ",
-			"Windows 11 実機 / Wails v2 の確認用アプリ",
+			"Windows 11 実機 / Wails v3 の" + app,
+			"Windows 11 実機 / Wails v2 の" + app,
 		}
 	}
 	return []string{"Windows 11 実機 / " + target}
@@ -260,15 +264,15 @@ func (w *writer) colorResults(sheet, ref string) {
 }
 
 // buildWorkbook は、仕様書のテストから、エクセルファイルを作る。
-func buildWorkbook(tests []testCase, info bookInfo) (*excelize.File, error) {
+func buildWorkbook(kind testKind, tests []testCase, info bookInfo) (*excelize.File, error) {
 	var runs []run1
 	row := 2
 	for _, t := range tests {
-		a, ok := attributes[t.ID]
+		a, ok := kind.Attributes[t.ID]
 		if !ok {
-			return nil, fmt.Errorf("%s の分類と優先度がありません。tests/manualsheet の attributes に加えてください", t.ID)
+			return nil, fmt.Errorf("%s の分類と優先度がありません。tests/manualsheet/kinds.go に加えてください", t.ID)
 		}
-		for _, env := range environments(t.Target) {
+		for _, env := range environments(t.Target, a.App) {
 			runs = append(runs, run1{t, a, env, row, row + len(t.Steps) - 1})
 			row += len(t.Steps)
 		}
@@ -286,8 +290,8 @@ func buildWorkbook(tests []testCase, info bookInfo) (*excelize.File, error) {
 		w.check(err)
 	}
 
-	w.cover(runs, info)
-	w.guide()
+	w.cover(kind, runs, info)
+	w.guide(kind.Guide)
 	w.list(runs)
 	w.steps(runs, info)
 
@@ -397,10 +401,10 @@ func (w *writer) list(runs []run1) {
 	w.colorResults(sheetList, fmt.Sprintf("N2:N%d", last))
 }
 
-func (w *writer) cover(runs []run1, info bookInfo) {
+func (w *writer) cover(kind testKind, runs []run1, info bookInfo) {
 	const s = sheetCover
 	w.sheetSetup(s, []float64{36, 16, 16, 16, 16, 16})
-	w.set(s, 1, 1, "MarkViewKit システムテスト（手動） テスト仕様・結果", "title")
+	w.set(s, 1, 1, kind.Title, "title")
 	row := 3
 
 	section := func(title string) {
@@ -420,14 +424,11 @@ func (w *writer) cover(runs []run1, info bookInfo) {
 	item("ソフトウェアバージョン", info.Version, "text")
 	item("作成時のコミット", info.Commit, "text")
 	item("作成日", info.Created.Format("2006-01-02"), "text")
-	item("元の仕様書", specPath, "text")
+	item("元の仕様書", kind.Spec, "text")
 	row++
 
 	section("実施の記録")
-	for _, label := range []string{
-		"確認したコミット", "実施開始日", "実施終了日", "実施者", "Windows の版", "CPU の種類",
-		"Wails v3 の版", "Wails v2 の版", "WebView2 の版", "確認者", "確認日",
-	} {
+	for _, label := range kind.Records {
 		style := "input"
 		if strings.HasSuffix(label, "日") {
 			style = "date"
@@ -438,11 +439,7 @@ func (w *writer) cover(runs []run1, info bookInfo) {
 
 	section("実施前の確認")
 	first := row
-	for _, label := range []string{
-		"自動テストがすべて合格している",
-		"Wails v3 のコマンドの導入を、始める前にユーザに確認した",
-		"確認用アプリを task app:v3 と task app:v2 でビルドした",
-	} {
+	for _, label := range kind.Preconditions {
 		item(label, nil, "choice")
 		w.check(w.f.SetRowHeight(s, row-1, textHeight(label, 36)))
 	}
@@ -460,8 +457,8 @@ func (w *writer) cover(runs []run1, info bookInfo) {
 	verdict := fmt.Sprintf("'%s'!$N$2:$N$%d", sheetList, last)
 	firstSum := row
 	for _, group := range []struct{ label, pattern string }{
-		{"Wails v3 の確認用アプリ", "*Wails v3*"},
-		{"Wails v2 の確認用アプリ", "*Wails v2*"},
+		{"Wails v3 の" + kind.AppGroup, "*Wails v3*"},
+		{"Wails v2 の" + kind.AppGroup, "*Wails v2*"},
 		{"そのほか", ""},
 	} {
 		w.set(s, 1, row, group.label, "label")
@@ -496,21 +493,13 @@ func (w *writer) cover(runs []run1, info bookInfo) {
 	w.colorResults(s, cellName(2, row))
 }
 
-func (w *writer) guide() {
+func (w *writer) guide(rows [][2]string) {
 	const s = sheetGuide
 	w.sheetSetup(s, []float64{24, 100})
 	w.set(s, 1, 1, "記入方法", "title")
 	w.set(s, 1, 2, "項目", "header")
 	w.set(s, 2, 2, "内容", "header")
-	for i, r := range [][2]string{
-		{"記入する欄", "黄色の欄に書く。表紙の「実施の記録」と「実施前の確認」を先に書く。"},
-		{"始める前", "自動テストがすべて合格していることを確かめる。Wails v3 のコマンドの導入については、始める前にユーザに確認する。"},
-		{"対象が「アプリ」のテスト", "task app:v3 と task app:v2 でビルドした確認用アプリの両方で行う。Wails の版ごとに行がある。"},
-		{"テスト確認結果", "手順ごとに、合格、不合格、未実施、対象外から選ぶ。空欄は未実施として数える。気付いたことは「実測・備考」に書く。"},
-		{"不合格の扱い", "不合格の手順が1つでもあれば、そのテストは不合格とする。直した後は、そのテストの最初の手順からやり直す。不具合番号には、docs/bugs/ のバグ報告書の番号や名前を書く。"},
-		{"テスト一覧と表紙", "判定と件数は数式で求めるので、書き換えない。手順の行は並べ替えない。"},
-		{"優先度", "高: 安全性と、開発者が始めない同期や中断で生成物を壊さないことに関わるテスト。中: そのほか。"},
-	} {
+	for i, r := range rows {
 		row := i + 3
 		w.set(s, 1, row, r[0], "label")
 		w.set(s, 2, row, r[1], "text")
