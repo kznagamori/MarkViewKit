@@ -23,7 +23,7 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 | --- | --- |
 | 同期 | 指定版のソース取得からライブラリ生成までの一連の処理 |
 | 同期元 | 取り込む go_MarkView のリリース |
-| 生成システム | 同期を実行するツール（`cmd/`） |
+| 生成システム | 同期を実行するツール `mvksync`（`cmd/mvksync/`） |
 | 生成ライブラリ | 生成システムが出力する Go ライブラリ（`markview/`） |
 | 利用アプリ | 生成ライブラリを組み込む Wails アプリ |
 | 表示設定（4項目） | テーマ、GitHub view、Diagram Style、Front Matter |
@@ -48,8 +48,8 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 | `docs/features/` | 機能追加の検討資料 |
 | `docs/guide/` | 使用方法ドキュメント（画像は `docs/guide/images/`） |
 | `tests/` | テスト、手動テスト用エクセルファイルの作成スクリプト（出力先は `tests/results/`、Git の管理対象外） |
-| `scripts/` | スクリーンショット撮影用、`CLAUDE.md` 確認用のスクリプト |
-| `THIRD-PARTY-LICENSES.txt` | Third-party ライセンスファイル（同期のたびに生成システムが作成し、手で編集しない） |
+| `scripts/` | 補助のプログラム（`CLAUDE.md` の確認、バージョンの決定、アイコンのコピー、スクリーンショットの撮影） |
+| `THIRD-PARTY-LICENSES.txt` | Third-party ライセンスファイル（同じ内容を `markview/` にも置く。同期のたびに生成システムが作成し、手で編集しない） |
 | `assets/` | アプリのアイコン |
 | `.claude/rules/` | 特定のフォルダーやファイルだけで必要なルール（対象を扱うときに読み込まれる） |
 | `.claude/skills/` | 手順の多い定型作業（使用する場合） |
@@ -60,22 +60,32 @@ MarkViewKit は、GitHub Flavored Markdown（GFM）を描画する Go ライブ�
 
 - Go: 同期元の `go.mod` が要求するバージョン以上
 - 生成ライブラリが使う Go のパッケージ: 同期元と同じバージョン（同期以外では変えない）
-- CSS、JavaScript: 生成ライブラリに同梱する
+- `mvksync`: Go の標準ライブラリだけで作る
+- CSS、JavaScript: ブラウザの標準の ES モジュールと CSS（バンドラーを使わない）。生成ライブラリに同梱する
+- 作業用のコマンド: Task。テスト: `go test`、chromedp、確認用アプリ
 - 対象: Wails v3・v2（生成ライブラリは Wails のパッケージに依存させない）
 
 ```
-cmd/        生成システム（ツール名は未定）
-markview/   生成ライブラリ（生成物。手で編集しない）
+cmd/mvksync/   生成システムの入口
+internal/      sync/（同期の処理）、licenses/（ライセンスの走査）、
+               template/（生成ライブラリに入れる MarkViewKit のファイル、*.tmpl）
+markview/      生成ライブラリ（生成物。手で編集しない）
+scripts/       補助のプログラム
+tests/         ブラウザのテスト。tests/apps/ に Wails v3・v2 の確認用アプリ
 ```
 
 - 利用アプリの import パス: `github.com/kznagamori/MarkViewKit/markview`
-- `go.mod` の構成と、上記以外のコードの配置: 未定
+- `go.mod` は、ルート、`tests/`、`tests/apps/wailsv3/`、`tests/apps/wailsv2/` の4つに分ける。Wails、chromedp、開発ツールをルートの `go.mod` に加えない。
+- 詳細: `docs/specs/design/development.md`
 
 ## ビルド、起動、テストのコマンド
 
-- ビルド: 未定
-- 起動（同期の実行）: 未定
-- テスト: 未定
+`Taskfile.yml` のタスクを使う（実装前のため、まだ実行できない）。
+
+- ビルド: `task build`（確認用アプリは `task app:v3`、`task app:v2`）
+- 同期の実行: `task sync TAG=v1.2.0`（成功した後は `task tidy` でほかのモジュールの依存関係を更新する）
+- テスト: `task test`（`test:unit` と `test:browser`）、`task test:apps`（確認用アプリ）
+- 整形と静的解析: `task lint`
 - `CLAUDE.md` と `.claude/rules/` の確認: `go run scripts/checkclaudemd/main.go`（ルートで実行する。編集後はフックでも実行される）
 
 ## 開発ルール
@@ -84,12 +94,13 @@ markview/   生成ライブラリ（生成物。手で編集しない）
 
 - 仕様書を正とする。仕様と実装が食い違う場合は実装を直す。仕様の誤りが疑われる場合はユーザに確認する。
 - `markview/` を変える場合は、生成システムを直して再生成する。
+- 実装の初めに `docs/specs/design/README.md` の未確認のことを確かめる。問題があれば、仕様を変える前にユーザに確認する。
 
 ### コーディング規約
 
 - コード内のコメント（GoDoc を含む）は日本語で書く。
 - コミットメッセージは「種類: 日本語の説明」（種類: `feat`、`fix`、`docs`、`test`、`ci`、`chore`）。
-- そのほかの規約（整形、静的解析など）: 未定
+- 整形は `gofmt`、静的解析は `go vet` と `staticcheck` に合格させる。`govulncheck` は結果を記録するだけにする。同期元から写した `markview/internal/upstream/` は、どれも対象にしない。
 
 ### ID の付け方
 
@@ -101,13 +112,15 @@ markview/   生成ライブラリ（生成物。手で編集しない）
 | テスト仕様 | `T-01` |
 | 質問と決定事項 | `Q-01` |
 
-- 新しい要求には、`docs/specs/requirements/README.md` の一覧の続きの番号を付ける。欠番になった番号は再利用しない。
+- 新しい項目には、種類ごとの最後の番号の次を付ける。
+- 一度使用した ID は再利用しない。削除した ID は `docs/specs/README.md` に記録する。
+- 仕様の項目を追加、変更、削除したら、`docs/specs/traceability.md` も更新する。
 
 ### テスト方針
 
 - 実機テストは Windows だけで行う。macOS と Linux は GitHub Actions の自動テストだけを行う。
 - テストを通すために、テストの削除や条件の緩和をしない。
-- テストの道具と構成: 未定
+- テストには `go test`、chromedp、確認用アプリを使う（`docs/specs/design/development.md` の D-06）。
 
 ## ブランチの運用: GitHub Flow
 
@@ -137,6 +150,7 @@ markview/   生成ライブラリ（生成物。手で編集しない）
 ## 質問のルール
 
 - 質問する前に `docs/specs/decisions.md` を確認し、回答済みの内容は質問しない。
+- 質問は1つずつ順番にし、すべての回答を得てから成果物を作る。詳しい手順は `docs/specs/decisions.md` の「質問のルール」に従う。
 - 選択肢を示す場合は、どれが推奨かと、その理由も示す。
 - 仕様に関わる回答を得たら、すぐに `docs/specs/decisions.md` に記録する。
 
